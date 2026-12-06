@@ -141,7 +141,7 @@ td{padding:12px 14px;border-bottom:1px solid var(--ru);vertical-align:middle}#ro
 </style>
 <section data-view="fornecedores"><div class="wrap">
   <div class="vh"><div><h1 class="vt">Fornecedores</h1><p class="sm" id="sync"></p></div>
-    <div class="acts"><button class="btn s" id="rel" type="button">Imprimir relatório</button><button class="btn s pri" id="novo" type="button">+ Novo fornecedor</button></div></div>
+    <div class="acts"><button class="btn s" type="button" data-sinc hidden>Buscar documentos recebidos</button><button class="btn s" id="rel" type="button">Imprimir relatório</button><button class="btn s pri" id="novo" type="button">+ Novo fornecedor</button></div></div>
   <div class="dist" id="dist" role="img" aria-label="Distribuição por status"></div>
   <div class="kpis" id="kpis"></div>
   <div class="tools">
@@ -221,6 +221,13 @@ td{padding:12px 14px;border-bottom:1px solid var(--ru);vertical-align:middle}#ro
     <label class="f">Prazo padrão para envio (dias)<input id="cPrazo" type="number" min="1" max="120" inputmode="numeric"></label>
     <label class="f">Link de upload (opcional)<input id="cLink" placeholder="https://"><span class="hint">Pasta do OneDrive, Google Drive ou Dropbox configurada para receber arquivos. Se preenchido, o link vai no e-mail como alternativa ao portal.</span></label>
   </section>
+  <section id="secPortal"><h3>Portal do fornecedor online</h3>
+    <p class="hint" style="margin:0 0 12px">Com o portal online, o fornecedor recebe um <b>link</b> por e-mail, anexa os documentos pelo navegador (computador ou celular) e eles chegam sozinhos na ficha do fornecedor, marcados para conferência. Os arquivos ficam guardados no seu Google Drive. Configuração única, gratuita, com sua conta Google.</p>
+    <p id="apiSt" class="sm" style="margin:0 0 12px"></p>
+    <div class="btns" style="margin-bottom:14px"><button class="btn s pri" type="button" id="apiGuia">Configurar portal online</button><button class="btn s" type="button" id="apiTest">Testar conexão</button></div>
+    <label class="f">URL do aplicativo da Web<input id="cApi" placeholder="https://script.google.com/macros/s/…/exec" inputmode="url"><span class="hint">Gerada no passo 4 da configuração. Termina em /exec.</span></label>
+    <label class="f">Chave de acesso<input id="cChave" autocomplete="off" spellcheck="false"><span class="hint">Já vem no código do script. Só altere para usar a mesma chave em outro computador ou no app do celular.</span></label>
+  </section>
   <section><h3>Dados</h3>
     <div class="btns"><button class="btn s" type="button" id="csv">Baixar CSV</button><button class="btn s" type="button" id="bkp">Backup</button><button class="btn s" type="button" id="imp">Importar backup</button><button class="btn s" type="button" id="impR">Importar retorno do fornecedor</button><button class="btn s ghost" type="button" id="limpEx">Apagar exemplos</button></div>
     <p class="hint">Os dados ficam salvos somente neste navegador e computador. Faça backup com frequência: o arquivo inclui fornecedores, cadastros, configurações e documentos anexados.</p>
@@ -277,7 +284,7 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
       <label class="f w">Produtos ou serviços fornecidos<textarea name="escopo" rows="3"></textarea></label>
     </div></section>
     <section data-p="doc" hidden>
-      <div class="dtop"><p class="sm" id="docsum"></p><div class="btns"><button type="button" class="btn s" id="solBtn">Solicitar ao fornecedor</button><button type="button" class="btn s" id="retBtn">Importar retorno</button></div></div>
+      <div class="dtop"><p class="sm" id="docsum"></p><div class="btns"><button type="button" class="btn s" id="solBtn">Solicitar ao fornecedor</button><button type="button" class="btn s" data-sinc hidden>Buscar recebidos</button><button type="button" class="btn s" id="retBtn">Importar arquivo de retorno</button></div></div>
       <div class="dl" id="dl"></div>
     </section>
     <section data-p="ava" hidden>
@@ -315,9 +322,25 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
     <div class="g"><label class="f">Para<input id="sPara" type="email"></label><label class="f">Prazo para envio<input id="sPrazo" type="date"></label><label class="f w">Assunto<input id="sAss"></label></div>
     <p style="margin:16px 0 8px;font-weight:600">Documentos solicitados</p><div class="cl" id="sDocs"></div>
     <label class="f">Mensagem<textarea id="sMsg" rows="12"></textarea></label>
-    <div class="how"><b>Como funciona</b><ol><li>Clique em <b>Baixar portal</b>: é gerado um arquivo com a lista de documentos para o fornecedor.</li><li>Clique em <b>Abrir e-mail</b> e anexe o arquivo do portal à mensagem.</li><li>O fornecedor abre o portal, anexa os documentos e devolve o arquivo de retorno por e-mail.</li><li>Use <b>Importar retorno</b> na aba Documentos: os arquivos entram na ficha para conferência.</li></ol></div>
+    <div class="how" id="sHow"></div>
   </div>
-  <div class="mdf"><span class="st" id="sSt" aria-live="polite"></span><button class="btn s" type="button" id="sCopy">Copiar mensagem</button><button class="btn s" type="button" id="sPortal">1. Baixar portal</button><button class="btn s pri" type="button" id="sMail">2. Abrir e-mail</button></div>
+  <div class="mdf"><span class="st" id="sSt" aria-live="polite"></span><button class="btn s" type="button" id="sLink">Copiar link</button><button class="btn s" type="button" id="sCopy">Copiar mensagem</button><button class="btn s" type="button" id="sPortal">1. Baixar portal</button><button class="btn s pri" type="button" id="sMail">Abrir e-mail</button></div>
+</div></div>
+
+<div class="md" id="apiMd" hidden role="dialog" aria-label="Configurar portal online"><div class="mdc">
+  <div class="mdh"><div><p class="sm">Configuração única · cerca de 5 minutos</p><h2>Portal do fornecedor online</h2></div><button class="x" type="button" data-close aria-label="Fechar">×</button></div>
+  <div class="mdb">
+    <div class="how"><ol style="margin:0;padding-left:20px;display:grid;gap:8px">
+      <li>Abra <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener"><b>script.google.com › Novo projeto</b></a> com a conta Google onde quer guardar os documentos.</li>
+      <li>Apague o texto que aparece no editor, clique em <b>Copiar código</b> abaixo, cole no editor e clique em <b>Salvar</b> (ícone de disquete). Se quiser, renomeie o projeto para “Portal homologação”.</li>
+      <li>Na barra do editor, escolha a função <b>configurar</b> e clique em <b>Executar</b>. Autorize com sua conta (se aparecer “O Google não verificou este app”, clique em <b>Avançado › Acessar Portal homologação</b>). Isso cria no seu Drive a pasta e a planilha dos documentos recebidos.</li>
+      <li>Clique em <b>Implantar › Nova implantação</b>, na engrenagem escolha <b>Aplicativo da Web</b>, deixe <b>Executar como: Eu</b> e <b>Quem pode acessar: Qualquer pessoa</b>, e clique em <b>Implantar</b>.</li>
+      <li>Copie a <b>URL do app da Web</b> (termina em <b>/exec</b>), cole no campo <b>URL do aplicativo da Web</b> em Configurações e clique em <b>Testar conexão</b>.</li>
+    </ol></div>
+    <label class="f" style="margin-top:14px">Código do script<textarea id="apiCod" rows="8" readonly spellcheck="false" style="font:12px/1.4 ui-monospace,Consolas,monospace"></textarea></label>
+    <p class="sm" style="margin:10px 0 0">Se um dia alterar o código, use <b>Implantar › Gerenciar implantações › Editar › Nova versão</b> para manter a mesma URL.</p>
+  </div>
+  <div class="mdf"><span class="st" id="apiCodSt" aria-live="polite"></span><button class="btn s pri" type="button" id="apiCopiar">Copiar código</button></div>
 </div></div>
 
 <div class="md" id="instMd" hidden role="dialog" aria-label="Instalar o app"><div class="mdc" style="width:min(520px,100%)">
@@ -454,15 +477,20 @@ const LK='homologacao-fornecedores-v1',CK='homologacao-config-v1',DK='homologaca
 const EXEMPLOS=[{"id": "ex1", "exemplo": true, "razao": "Aços Vale do Paraíba Ltda.", "fantasia": "AçoVale", "cnpj": "11.222.333/0001-81", "categoria": "Matéria-prima", "crit": "A", "contato": "Renata Moraes", "email": "comercial@acovale.com.br", "tel": "(12) 3344-5566", "cidade": "Taubaté / SP", "escopo": "Bobinas e chapas de aço laminado a frio.", "avaliador": "Carlos Lima", "dataAval": "2026-11-18", "status": "homologado", "validade": "2027-11-20", "resp": "Juliana Prado", "dataDecisao": "2026-11-20", "parecer": "Atende a todos os requisitos. Reavaliação anual.", "docs": {"contrato": {"ok": true, "venc": ""}, "cartao": {"ok": true, "venc": ""}, "cndf": {"ok": true, "venc": "2027-04-10"}, "cnde": {"ok": true, "venc": "2026-12-28"}, "cndm": {"ok": true, "venc": "2027-02-15"}, "fgts": {"ok": true, "venc": "2026-12-30"}, "cndt": {"ok": true, "venc": "2027-05-02"}, "conduta": {"ok": true, "venc": ""}, "balanco": {"ok": true, "venc": ""}, "iso": {"ok": true, "venc": "2028-03-01"}, "amb": {"ok": true, "venc": "2028-06-30"}}, "notas": {"qual": 9, "prazo": 8, "preco": 7, "tec": 9, "fin": 8, "ssma": 9, "comp": 10}, "criado": "2026-11-10 09:12", "atualizado": "2026-11-20 16:40", "log": [{"t": "2026-11-10 09:12", "m": "Fornecedor cadastrado"}, {"t": "2026-11-20 16:40", "m": "Decisão: Em análise → Homologado · Juliana Prado"}]}, {"id": "ex2", "exemplo": true, "razao": "Rápido Sul Transportes S.A.", "fantasia": "Rápido Sul", "cnpj": "44.555.666/0001-81", "categoria": "Logística", "crit": "B", "contato": "Marcos Teixeira", "email": "marcos@rapidosul.com.br", "tel": "(51) 3222-1100", "cidade": "Porto Alegre / RS", "escopo": "Transporte rodoviário fracionado Sul e Sudeste.", "avaliador": "Carlos Lima", "dataAval": "2026-09-02", "status": "restricao", "validade": "2027-09-05", "resp": "Juliana Prado", "dataDecisao": "2026-09-05", "parecer": "Atrasos recorrentes. Plano de ação: indicador de OTIF semanal por 90 dias.", "docs": {"contrato": {"ok": true, "venc": ""}, "cartao": {"ok": true, "venc": ""}, "cndf": {"ok": true, "venc": "2027-01-20"}, "cnde": {"ok": true, "venc": "2027-03-01"}, "cndm": {"ok": true, "venc": "2027-02-10"}, "fgts": {"ok": true, "venc": "2027-01-08"}, "cndt": {"ok": true, "venc": "2027-03-15"}, "conduta": {"ok": true, "venc": ""}, "balanco": {"ok": false, "venc": ""}, "iso": {"ok": false, "venc": ""}, "amb": {"ok": true, "venc": "2027-08-01"}}, "notas": {"qual": 7, "prazo": 5, "preco": 8, "tec": 7, "fin": 7, "ssma": 7, "comp": 8}, "criado": "2026-08-25 11:03", "atualizado": "2026-09-05 10:15", "log": [{"t": "2026-08-25 11:03", "m": "Fornecedor cadastrado"}, {"t": "2026-09-05 10:15", "m": "Decisão: Em análise → Homologado c/ restrição · Juliana Prado"}]}, {"id": "ex3", "exemplo": true, "razao": "Embalagens Serra Azul Ltda.", "fantasia": "Serra Azul", "cnpj": "77.888.999/0001-81", "categoria": "Embalagens", "crit": "B", "contato": "Patrícia Gomes", "email": "vendas@serraazul.ind.br", "tel": "(31) 3555-7788", "cidade": "Contagem / MG", "escopo": "Caixas de papelão ondulado sob medida.", "avaliador": "", "dataAval": "", "status": "analise", "validade": "", "resp": "", "dataDecisao": "", "parecer": "", "docs": {"contrato": {"ok": true, "venc": ""}, "cartao": {"ok": true, "venc": ""}, "cndf": {"ok": true, "venc": "2027-05-20"}, "cnde": {"ok": false, "venc": ""}, "cndm": {"ok": true, "venc": "2027-01-30"}, "fgts": {"ok": false, "venc": ""}, "cndt": {"ok": true, "venc": "2027-04-11"}, "conduta": {"ok": false, "venc": ""}, "balanco": {"ok": false, "venc": ""}, "iso": {"ok": false, "venc": ""}, "amb": {"ok": false, "venc": ""}}, "notas": {"qual": 8, "prazo": "", "preco": 9, "tec": "", "fin": "", "ssma": "", "comp": ""}, "criado": "2026-12-01 14:30", "atualizado": "2026-12-03 09:50", "log": [{"t": "2026-12-01 14:30", "m": "Fornecedor cadastrado"}]}, {"id": "ex4", "exemplo": true, "razao": "TecnoServ Manutenção Industrial Eireli", "fantasia": "TecnoServ", "cnpj": "22.334.455/0001-86", "categoria": "Manutenção", "crit": "C", "contato": "Roberto Alves", "email": "roberto@tecnoserv.com.br", "tel": "(19) 3888-2020", "cidade": "Campinas / SP", "escopo": "Manutenção preventiva de compressores.", "avaliador": "Carlos Lima", "dataAval": "2025-10-15", "status": "homologado", "validade": "2026-10-20", "resp": "Juliana Prado", "dataDecisao": "2025-10-20", "parecer": "Homologado. Reavaliar em 12 meses.", "docs": {"contrato": {"ok": true, "venc": ""}, "cartao": {"ok": true, "venc": ""}, "cndf": {"ok": true, "venc": "2026-08-01"}, "cnde": {"ok": true, "venc": "2026-09-10"}, "cndm": {"ok": true, "venc": "2026-07-30"}, "fgts": {"ok": true, "venc": "2026-06-15"}, "cndt": {"ok": true, "venc": "2026-10-01"}, "conduta": {"ok": true, "venc": ""}, "balanco": {"ok": false, "venc": ""}, "iso": {"ok": false, "venc": ""}, "amb": {"ok": false, "venc": ""}}, "notas": {"qual": 8, "prazo": 9, "preco": 8, "tec": 8, "fin": 7, "ssma": 8, "comp": 9}, "criado": "2025-10-01 08:00", "atualizado": "2025-10-20 15:00", "log": [{"t": "2025-10-01 08:00", "m": "Fornecedor cadastrado"}, {"t": "2025-10-20 15:00", "m": "Decisão: Em análise → Homologado · Juliana Prado"}]}, {"id": "ex5", "exemplo": true, "razao": "Nuvem Clara Tecnologia Ltda.", "fantasia": "Nuvem Clara", "cnpj": "66.778.899/0001-86", "categoria": "Tecnologia", "crit": "B", "contato": "Felipe Santos", "email": "contato@nuvemclara.com.br", "tel": "(11) 4000-1234", "cidade": "São Paulo / SP", "escopo": "Hospedagem e suporte de ERP.", "avaliador": "Ana Souza", "dataAval": "2026-10-28", "status": "reprovado", "validade": "", "resp": "Juliana Prado", "dataDecisao": "2026-10-30", "parecer": "Sem capacidade técnica comprovada e preço acima do mercado. Pode reapresentar em 6 meses.", "docs": {"contrato": {"ok": true, "venc": ""}, "cartao": {"ok": true, "venc": ""}, "cndf": {"ok": true, "venc": "2027-03-01"}, "cnde": {"ok": true, "venc": "2027-02-01"}, "cndm": {"ok": true, "venc": "2027-02-20"}, "fgts": {"ok": true, "venc": "2027-01-15"}, "cndt": {"ok": true, "venc": "2027-04-01"}, "conduta": {"ok": true, "venc": ""}, "balanco": {"ok": false, "venc": ""}, "iso": {"ok": false, "venc": ""}, "amb": {"ok": false, "venc": ""}}, "notas": {"qual": 6, "prazo": 6, "preco": 4, "tec": 4, "fin": 6, "ssma": 6, "comp": 7}, "criado": "2026-10-20 10:00", "atualizado": "2026-10-30 17:20", "log": [{"t": "2026-10-20 10:00", "m": "Fornecedor cadastrado"}, {"t": "2026-10-30 17:20", "m": "Decisão: Em análise → Reprovado · Juliana Prado"}]}];
 
 let items=[],curId=null,cur=null,isNew=false,arqs={},filtro='todos',delArm=false,ultima=[],solCtx=null;
-const CFG0={tema:'auto',empresa:'',nome:'',emailRetorno:'',linkUpload:'',prazo:10,logoRel:'',logoTela:''};
+const CFG0={tema:'auto',empresa:'',nome:'',emailRetorno:'',linkUpload:'',prazo:10,logoRel:'',logoTela:'',apiUrl:'',apiChave:''};
 let cfg={...CFG0};try{cfg={...CFG0,...JSON.parse(localStorage.getItem(CK)||'{}')}}catch(e){}
+if(!cfg.apiChave)cfg.apiChave=Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,28);
 let cad=clone(CAD0);try{const s=JSON.parse(localStorage.getItem(DK)||'null');if(s&&Array.isArray(s.docs))cad={...cad,...s}}catch(e){}
 
 /* ---------- utilidades ---------- */
-let tt;const toast=t=>{const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,5000)};
-const saveCfg=()=>{try{localStorage.setItem(CK,JSON.stringify(cfg));return true}catch(e){toast('Não foi possível salvar as configurações: a imagem pode ser grande demais.');return false}};
-const saveCad=()=>{try{localStorage.setItem(DK,JSON.stringify(cad))}catch(e){toast('Não foi possível salvar os cadastros.')}buildFicha();render()};
-function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(items))}catch(e){toast('Não foi possível gravar neste navegador: espaço esgotado.')}}
+let tt;const toast=t=>{const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,6000)};
+/* Dados e logomarcas ficam no IndexedDB deste app (espaço próprio e grande). O localStorage, que é
+   dividido com os outros apps do mesmo domínio, guarda só as preferências pequenas. */
+const DB_ITENS='__db/fornecedores',DB_CAD='__db/cadastros',DB_LOGOS='__db/logomarcas';
+const saveCfg=()=>{try{localStorage.setItem(CK,JSON.stringify({...cfg,logoRel:'',logoTela:''}));return true}catch(e){return false}};
+const saveLogos=()=>idb.set(DB_LOGOS,{logoRel:cfg.logoRel||'',logoTela:cfg.logoTela||''});
+const saveCad=()=>{idb.set(DB_CAD,clone(cad)).then(()=>{try{localStorage.removeItem(DK)}catch(e){}}).catch(()=>{try{localStorage.setItem(DK,JSON.stringify(cad))}catch(e){toast('Não foi possível salvar os cadastros.')}});buildFicha();render()};
+function saveLocal(){idb.set(DB_ITENS,clone(items)).then(()=>{try{localStorage.removeItem(LK)}catch(e){}}).catch(()=>{try{localStorage.setItem(LK,JSON.stringify(items))}catch(e){toast('Não foi possível gravar neste navegador: espaço esgotado.')}})}
 const baixar=(nome,conteudo,tipo)=>{const u=URL.createObjectURL(conteudo instanceof Blob?conteudo:new Blob([conteudo],{type:tipo}));const a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)};
 const b2d=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob)});
 function d2b(u){const i=u.indexOf(','),h=u.slice(0,i),t=(h.match(/^data:([^;,]+)/)||[])[1]||'application/octet-stream',s=atob(u.slice(i+1)),a=new Uint8Array(s.length);for(let j=0;j<s.length;j++)a[j]=s.charCodeAt(j);return new Blob([a],{type:t})}
@@ -742,20 +770,21 @@ $('#sair').addEventListener('click',()=>{sairFS();if(!$('#dr').hidden)fechar();$
 $('#voltar').addEventListener('click',()=>{$('#bye').hidden=true;document.body.style.overflow=''});
 
 /* ---------- configurações ---------- */
-function aplicaCfg(){aplicaTema();
+function aplicaCfg(){aplicaTema();apiStatus();
  const lt=$('#logoTela');if(cfg.logoTela){lt.src=cfg.logoTela;lt.hidden=false}else{lt.hidden=true;lt.removeAttribute('src')}
  for(const k of ['logoRel','logoTela']){const pv=$('#pv_'+k);pv.innerHTML='';if(cfg[k]){const im=new Image();im.src=cfg[k];im.alt='';pv.append(im)}else pv.textContent='Nenhuma imagem'}}
-function vCfg(){$('#cEmp').value=cfg.empresa;$('#cNome').value=cfg.nome;$('#cMail').value=cfg.emailRetorno;$('#cPrazo').value=cfg.prazo;$('#cLink').value=cfg.linkUpload;aplicaCfg()}
+function vCfg(){$('#cEmp').value=cfg.empresa;$('#cNome').value=cfg.nome;$('#cMail').value=cfg.emailRetorno;$('#cPrazo').value=cfg.prazo;$('#cLink').value=cfg.linkUpload;$('#cApi').value=cfg.apiUrl;$('#cChave').value=cfg.apiChave;aplicaCfg()}
 [['#cEmp','empresa'],['#cNome','nome'],['#cMail','emailRetorno'],['#cLink','linkUpload']].forEach(([s,k])=>$(s).addEventListener('input',e=>{cfg[k]=e.target.value.trim();saveCfg()}));
 $('#cPrazo').addEventListener('input',e=>{const n=Math.round(Number(e.target.value));if(n>=1&&n<=120){cfg.prazo=n;saveCfg()}});
 function lerLogo(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
  let w=im.naturalWidth||600,h=im.naturalHeight||240;const k=Math.min(1,600/Math.max(w,h));w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k));
- const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res(c.toDataURL('image/png'))};im.src=r.result};r.readAsDataURL(file)})}
+ const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);let u=c.toDataURL('image/png');if(u.length>350000){const wp=c.toDataURL('image/webp',.9);if(wp.startsWith('data:image/webp')&&wp.length<u.length)u=wp}res(u)};im.src=r.result};r.readAsDataURL(file)})}
 $('.lgs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.logo){$('#logoF').dataset.alvo=b.dataset.logo;$('#logoF').click()}
- else if(b.dataset.rmlogo){cfg[b.dataset.rmlogo]='';saveCfg();aplicaCfg()}});
+ else if(b.dataset.rmlogo){cfg[b.dataset.rmlogo]='';saveLogos().catch(()=>{});aplicaCfg()}});
 $('#logoF').addEventListener('change',async e=>{const f=e.target.files[0],k=e.target.dataset.alvo;e.target.value='';if(!f||!k)return;
- try{const ant=cfg[k];cfg[k]=await lerLogo(f);if(!saveCfg())cfg[k]=ant;aplicaCfg()}catch(err){toast('Não foi possível ler esta imagem. Use PNG, JPG ou SVG.')}});
+ let u;try{u=await lerLogo(f)}catch(err){toast('Não foi possível ler esta imagem. Use PNG, JPG ou SVG.');return}
+ const ant=cfg[k];cfg[k]=u;try{await saveLogos();toast('Logomarca salva.')}catch(err){cfg[k]=ant;toast('Não foi possível salvar a logomarca neste navegador.')}aplicaCfg()});
 
 /* dados: CSV, backup, importação */
 $('#csv').addEventListener('click',()=>{const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
@@ -772,7 +801,7 @@ $('#impf').addEventListener('change',async e=>{const fl=e.target.files[0];e.targ
   const ok=arr.filter(x=>x&&typeof x==='object'&&x.id&&x.razao),map=new Map(items.map(x=>[x.id,x]));ok.forEach(x=>map.set(String(x.id),{...x,id:String(x.id)}));
   items=[...map.values()];saveLocal();let n=0;
   for(const a of (j.arquivos||[])){if(a&&a.key&&typeof a.dados==='string'){try{await idb.set(String(a.key),{nome:String(a.nome||'arquivo'),tipo:String(a.tipo||''),blob:d2b(a.dados)});n++}catch(err){}}}
-  if(j.config&&typeof j.config==='object'){cfg={...CFG0,...cfg,...j.config};saveCfg()}
+  if(j.config&&typeof j.config==='object'){cfg={...CFG0,...cfg,...j.config};saveCfg();try{await saveLogos()}catch(err){}}
   if(j.cadastros&&Array.isArray(j.cadastros.docs)){cad={...clone(CAD0),...j.cadastros}}saveCad();aplicaCfg();
   ir(location.hash.slice(1));toast(`Backup importado: ${ok.length} fornecedor(es) e ${n} arquivo(s).`)}
  catch(err){toast('Arquivo de backup inválido.')}});
@@ -780,51 +809,123 @@ $('#limpEx').addEventListener('click',()=>{const ex=items.filter(f=>f.exemplo);i
  items=items.filter(f=>!f.exemplo);ex.forEach(f=>delPrefix(f.id));saveLocal();render();toast(`${ex.length} exemplo(s) apagado(s).`)});
 
 /* retorno do portal */
+const acharForn=(id,cnpj)=>{const cn=String(cnpj||'').replace(/\D/g,'');return items.find(x=>x.id===id)||items.find(x=>cn&&String(x.cnpj).replace(/\D/g,'')===cn)};
+/* Anexa na ficha os documentos recebidos (por arquivo de retorno ou pelo portal online). docs: [{k,nome,tipo,tam,venc,blob}] */
+async function aplicarRetorno(it,docs,meta){
+ it.docs=it.docs||{};it.arqs=it.arqs||{};const t=stamp(),nomes=[];
+ for(const d of docs){const def=cad.docs.find(x=>x.k===d.k);if(!def||!d.blob)continue;
+  try{await idb.set(it.id+'/'+def.k,{nome:String(d.nome||def.n),tipo:String(d.tipo||''),blob:d.blob})}catch(err){continue}
+  it.arqs[def.k]={nome:String(d.nome||def.n).slice(0,200),tipo:String(d.tipo||''),tam:Number(d.tam)||d.blob.size||0,recebido:t,origem:'portal',conferir:true};
+  const x={ok:false,venc:'',...(it.docs[def.k]||{})};if(def.v&&/^\d{4}-\d{2}-\d{2}$/.test(String(d.venc||'')))x.venc=d.venc;it.docs[def.k]=x;nomes.push(def.n)}
+ if(!nomes.length)return 0;
+ it.log=(it.log||[]).slice(-59);it.log.push({t,m:`Retorno do portal: ${nomes.length} documento(s) recebido(s)`+(meta.responsavel?` · enviado por ${String(meta.responsavel).slice(0,80)}`:'')+(meta.obs?` · obs.: ${String(meta.obs).slice(0,300)}`:'')});
+ it.atualizado=t;saveLocal();render();
+ if(curId===it.id&&!$('#dr').hidden){cur=it;arqs=clone(it.arqs);for(const d of cad.docs)if(d.v)fm.elements['dv_'+d.k].value=(it.docs[d.k]||{}).venc||'';fl();histo(cur);live()}
+ return nomes.length}
 $('#impR').addEventListener('click',()=>$('#retf').click());$('#retBtn').addEventListener('click',()=>$('#retf').click());
 $('#retf').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
  let j;try{j=JSON.parse(await file.text())}catch(err){toast('Arquivo inválido.');return}
  if(!j||j.tipo!=='retorno-homologacao'){toast('Este arquivo não é um retorno do portal de documentos.');return}
- const cn=String(j.cnpj||'').replace(/\D/g,'');
- const it=items.find(x=>x.id===j.fornecedorId)||items.find(x=>cn&&String(x.cnpj).replace(/\D/g,'')===cn);
+ const it=acharForn(j.fornecedorId,j.cnpj);
  if(!it){toast('Fornecedor do arquivo não encontrado: '+String(j.razao||j.cnpj||''));return}
- it.docs=it.docs||{};it.arqs=it.arqs||{};const t=stamp(),nomes=[];
- for(const d of (Array.isArray(j.docs)?j.docs:[])){const def=cad.docs.find(x=>x.k===d.k);if(!def||typeof d.dados!=='string')continue;
-  try{await idb.set(it.id+'/'+def.k,{nome:String(d.nome||def.n),tipo:String(d.tipo||''),blob:d2b(d.dados)})}catch(err){continue}
-  it.arqs[def.k]={nome:String(d.nome||def.n).slice(0,200),tipo:String(d.tipo||''),tam:Number(d.tam)||0,recebido:t,origem:'portal',conferir:true};
-  const x={ok:false,venc:'',...(it.docs[def.k]||{})};if(def.v&&/^\d{4}-\d{2}-\d{2}$/.test(String(d.venc||'')))x.venc=d.venc;it.docs[def.k]=x;nomes.push(def.n)}
- it.log=(it.log||[]).slice(-59);it.log.push({t,m:`Retorno do portal: ${nomes.length} documento(s) recebido(s)`+(j.responsavel?` · enviado por ${String(j.responsavel).slice(0,80)}`:'')+(j.obs?` · obs.: ${String(j.obs).slice(0,300)}`:'')});
- it.atualizado=t;saveLocal();render();
- if(curId===it.id&&!$('#dr').hidden){cur=it;arqs=clone(it.arqs);for(const d of cad.docs)if(d.v)fm.elements['dv_'+d.k].value=(it.docs[d.k]||{}).venc||'';fl();histo(cur);live();tab('doc')}
- toast(`${nomes.length} documento(s) de ${it.razao} importado(s). Confira cada arquivo e marque como válido na aba Documentos.`)});
+ const docs=(Array.isArray(j.docs)?j.docs:[]).filter(d=>typeof d.dados==='string').map(d=>{try{return{...d,blob:d2b(d.dados)}}catch(x){return null}}).filter(Boolean);
+ const n=await aplicarRetorno(it,docs,j);if(curId===it.id&&!$('#dr').hidden)tab('doc');
+ toast(`${n} documento(s) de ${it.razao} importado(s). Confira cada arquivo e marque como válido na aba Documentos.`)});
+
+/* portal online (Google Apps Script) */
+const apiOk=()=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]{20,160}\/exec$/.test(cfg.apiUrl||'');
+const apiId=()=>(String(cfg.apiUrl).match(/\/macros\/s\/([\w-]+)\/exec/)||[])[1]||'';
+async function apiGet(params){const u=new URL(cfg.apiUrl);for(const[k,v]of Object.entries(params))u.searchParams.set(k,v);
+ const r=await fetch(u,{cache:'no-store'});const j=await r.json();if(!j.ok)throw new Error(j.erro||'Erro no portal online.');return j}
+async function apiPost(o){const r=await fetch(cfg.apiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)});const j=await r.json();if(!j.ok)throw new Error(j.erro||'Erro no portal online.');return j}
+const b64blob=(b64,tipo)=>{const s=atob(b64),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a],{type:tipo||'application/octet-stream'})};
+let sincRodando=false,sincUlt=0;
+async function sincronizar(silencioso){
+ if(!apiOk()){if(!silencioso)toast('Configure o portal online em Configurações para receber documentos automaticamente.');return}
+ if(sincRodando)return;if(silencioso&&Date.now()-sincUlt<60000)return;
+ sincRodando=true;sincUlt=Date.now();$$('[data-sinc]').forEach(b=>{b.disabled=true});
+ try{const {itens}=await apiGet({acao:'pendentes',chave:cfg.apiChave});
+  if(!itens.length){if(!silencioso)toast('Nenhum documento novo recebido pelo portal.');return}
+  const grupos=new Map();for(const x of itens){const it=acharForn(String(x.fornecedorId),x.cnpj);if(!it)continue;if(!grupos.has(it))grupos.set(it,[]);grupos.get(it).push(x)}
+  let tot=0;const feitos=[],nomesF=[];
+  for(const[it,lst]of grupos){const docs=[];
+   for(const x of lst){try{const a=await apiGet({acao:'arquivo',chave:cfg.apiChave,id:x.arquivoId});docs.push({k:String(x.doc),nome:x.nome||a.nome,tipo:x.tipo||a.tipo,tam:Number(x.tamanho)||0,venc:String(x.validade||''),blob:b64blob(a.dados,x.tipo||a.tipo)});feitos.push(x.id)}catch(err){}}
+   const ult=lst[lst.length-1];const n=await aplicarRetorno(it,docs,{responsavel:ult.responsavel,obs:ult.obs});if(n){tot+=n;nomesF.push(it.razao)}}
+  if(feitos.length)await apiPost({acao:'importados',chave:cfg.apiChave,ids:feitos});
+  const semForn=itens.length-[...grupos.values()].reduce((s,l)=>s+l.length,0);
+  if(tot)toast(`${tot} documento(s) recebido(s) pelo portal (${nomesF.join(', ')}). Confira e marque como válido na aba Documentos.`);
+  else if(!silencioso)toast(semForn?'Há documentos recebidos de fornecedores que não estão cadastrados neste navegador.':'Nenhum documento novo recebido pelo portal.')}
+ catch(err){if(!silencioso)toast('Não foi possível buscar os documentos: '+err.message)}
+ finally{sincRodando=false;$$('[data-sinc]').forEach(b=>{b.disabled=false})}}
+$$('[data-sinc]').forEach(b=>b.addEventListener('click',()=>sincronizar(false)));
 
 /* solicitação de documentos */
 const selDocs=()=>$$('#sDocs input:checked').map(i=>cad.docs.find(d=>d.k===i.value)).filter(Boolean);
 const portalNome=()=>`portal-documentos-${slug(solCtx.f.razao)}.html`;
+const novoToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,20)+Date.now().toString(36);
+const PORTAL_BASE='https://eguilherme88-wq.github.io/homologacao-fornecedores/portal.html';
+const portalLink=()=>{const u=new URL(location.protocol==='https:'?new URL('portal.html',location.href).href:PORTAL_BASE);u.searchParams.set('s',apiId());u.searchParams.set('t',solCtx.token);return u.href};
+const hashTxt=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return t.length+'-'+h.toString(36)};
+function modoSol(){const on=apiOk();solCtx.online=on;$('#sLink').hidden=!on;$('#sPortal').hidden=on;$('#sMail').textContent=on?'Abrir e-mail':'2. Abrir e-mail';
+ $('#sHow').innerHTML=on?'<b>Como funciona</b><ol><li>Clique em <b>Abrir e-mail</b> (ou <b>Copiar link</b> para enviar por WhatsApp, por exemplo). O link do portal já vai na mensagem.</li><li>O fornecedor abre o link no computador ou celular, anexa os documentos e clica em <b>Enviar documentos</b>.</li><li>Os arquivos ficam no seu Google Drive e entram sozinhos na ficha do fornecedor, marcados como <b>recebidos, a conferir</b>. Você também recebe um e-mail de aviso.</li></ol>'
+  :'<b>Como funciona</b><ol><li>Clique em <b>Baixar portal</b>: é gerado um arquivo com a lista de documentos para o fornecedor.</li><li>Clique em <b>Abrir e-mail</b> e anexe o arquivo do portal à mensagem.</li><li>O fornecedor abre o portal, anexa os documentos e devolve o arquivo de retorno por e-mail.</li><li>Use <b>Importar arquivo de retorno</b> na aba Documentos.</li></ol><p class="sm" style="margin:8px 0 0">Para enviar um <b>link</b> em vez do arquivo, com os documentos chegando sozinhos no sistema, configure o <a href="#configuracoes" data-close>portal online em Configurações</a>.</p>'}
 function gerarMsg(){if(!solCtx||solCtx.editado)return;const f=solCtx.f,ds=selDocs(),emp=cfg.empresa?`A ${cfg.empresa}`:'Nossa empresa';
- $('#sMsg').value=`Prezado(a) ${f.contato||'fornecedor'},\n\n${emp} está realizando a homologação da ${f.razao} como fornecedor. Para darmos continuidade, solicitamos o envio dos documentos abaixo até ${br($('#sPrazo').value)}:\n\n${ds.map(d=>`• ${d.n}${d.v?' (dentro da validade)':''}`).join('\n')||'(nenhum documento selecionado)'}\n\nComo enviar:\n1. Abra o arquivo anexo "${portalNome()}" em qualquer navegador (Chrome, Edge, Firefox ou Safari).\n2. Anexe cada documento, informe a validade das certidões e clique em "Gerar arquivo de retorno".\n3. Responda a este e-mail anexando o arquivo de retorno gerado.${cfg.linkUpload?`\n\nSe preferir, envie os arquivos por este link: ${cfg.linkUpload}`:''}\n\nFicamos à disposição para dúvidas.\n\nAtenciosamente,\n${cfg.nome||cfg.empresa||''}${cfg.emailRetorno?'\n'+cfg.emailRetorno:''}`}
+ const lista=ds.map(d=>`• ${d.n}${d.v?' (dentro da validade)':''}`).join('\n')||'(nenhum documento selecionado)';
+ const como=solCtx.online
+  ?`Envie pelo link abaixo, pelo computador ou celular (não precisa de cadastro nem senha):\n${portalLink()}\n\nBasta anexar cada documento, informar a validade das certidões e clicar em "Enviar documentos".`
+  :`Como enviar:\n1. Abra o arquivo anexo "${portalNome()}" em qualquer navegador (Chrome, Edge, Firefox ou Safari).\n2. Anexe cada documento, informe a validade das certidões e clique em "Gerar arquivo de retorno".\n3. Responda a este e-mail anexando o arquivo de retorno gerado.`;
+ $('#sMsg').value=`Prezado(a) ${f.contato||'fornecedor'},\n\n${emp} está realizando a homologação da ${f.razao} como fornecedor. Para darmos continuidade, solicitamos o envio dos documentos abaixo até ${br($('#sPrazo').value)}:\n\n${lista}\n\n${como}${cfg.linkUpload?`\n\nSe preferir, envie os arquivos por este link: ${cfg.linkUpload}`:''}\n\nFicamos à disposição para dúvidas.\n\nAtenciosamente,\n${cfg.nome||cfg.empresa||''}${cfg.emailRetorno?'\n'+cfg.emailRetorno:''}`}
 $('#solBtn').addEventListener('click',()=>{if(!cur||isNew){msg('Salve o fornecedor antes de solicitar documentos.');return}
  const f={...cur,...collect(),id:cur.id},h=hoje(),lim=addDias(h,30);
- solCtx={f,editado:false,registrado:false,token:Math.random().toString(36).slice(2,10)+Date.now().toString(36)};
+ solCtx={f,editado:false,registrado:false,publicado:false,token:novoToken()};
  $('#solT').textContent=f.razao;$('#sPara').value=f.email||'';$('#sAss').value=`Documentos para homologação — ${f.razao}`;$('#sPrazo').value=addDias(h,Number(cfg.prazo)||10);$('#sSt').textContent='';
  $('#sDocs').innerHTML=cad.docs.map(d=>{const x=(f.docs||{})[d.k]||{},pend=!x.ok||(d.v&&x.venc&&x.venc<=lim),rq=req(d,f.crit);
   return`<label class="ck"><input type="checkbox" value="${d.k}"${rq&&pend?' checked':''}><span>${esc(d.n)} <span class="tag ${rq?'o':''}">${rq?'Obrigatório':'Opcional'}</span>${x.ok&&!pend?' <span class="sm">· em dia</span>':''}</span></label>`}).join('');
- gerarMsg();abrirMd('sol')});
-$('#sDocs').addEventListener('change',gerarMsg);$('#sPrazo').addEventListener('input',gerarMsg);$('#sMsg').addEventListener('input',()=>{solCtx.editado=true});
+ modoSol();gerarMsg();abrirMd('sol')});
+const mudouSol=()=>{if(solCtx.publicado){solCtx.publicado=false;solCtx.registrado=false;solCtx.token=novoToken()}gerarMsg()};
+$('#sDocs').addEventListener('change',mudouSol);$('#sPrazo').addEventListener('input',mudouSol);$('#sMsg').addEventListener('input',()=>{solCtx.editado=true});
+$('#sol').addEventListener('click',e=>{if(e.target.closest('a[href="#configuracoes"]')){fecharMd('sol');fechar()}});
 function registrar(){if(solCtx.registrado)return;const it=items.find(x=>x.id===solCtx.f.id);if(!it)return;const ds=selDocs(),t=stamp();
- it.solic={token:solCtx.token,data:t,docs:ds.map(d=>d.k),prazo:$('#sPrazo').value,email:$('#sPara').value.trim()};
- it.log=(it.log||[]).slice(-59);it.log.push({t,m:`Documentos solicitados (${ds.length}) · prazo ${br(it.solic.prazo)}${it.solic.email?' · '+it.solic.email:''}`});it.atualizado=t;saveLocal();render();
+ it.solic={token:solCtx.token,data:t,docs:ds.map(d=>d.k),prazo:$('#sPrazo').value,email:$('#sPara').value.trim(),online:!!solCtx.online};
+ it.log=(it.log||[]).slice(-59);it.log.push({t,m:`Documentos solicitados (${ds.length})${solCtx.online?' pelo portal online':''} · prazo ${br(it.solic.prazo)}${it.solic.email?' · '+it.solic.email:''}`});it.atualizado=t;saveLocal();render();
  if(cur&&cur.id===it.id){cur=it;histo(cur)}solCtx.registrado=true}
+const dadosPortal=ds=>{const f=solCtx.f;return{empresa:cfg.empresa,emailRetorno:cfg.emailRetorno,link:cfg.linkUpload,token:solCtx.token,prazo:$('#sPrazo').value,slug:slug(f.razao),
+  fornecedor:{id:f.id,razao:f.razao,cnpj:f.cnpj},docs:ds.map(d=>({k:d.k,n:d.n,v:d.v,obrig:req(d,f.crit)}))}};
+/* Registra a solicitação no portal online (uma vez por link). */
+async function publicar(){const ds=selDocs();if(!ds.length){$('#sSt').textContent='Selecione ao menos um documento.';return false}
+ if(!solCtx.online){registrar();return true}if(solCtx.publicado)return true;
+ const st=$('#sSt');st.textContent='Gerando o link do portal…';$$('#sol .mdf button').forEach(b=>b.disabled=true);
+ try{const logo=cfg.logoRel||cfg.logoTela||'';await apiPost({acao:'registrar',chave:cfg.apiChave,dados:dadosPortal(ds),logo,logoHash:hashTxt(logo)});
+  solCtx.publicado=true;registrar();st.textContent='Link do portal ativo.';return true}
+ catch(err){st.textContent='Não foi possível gerar o link: '+err.message+' Confira o portal online em Configurações.';return false}
+ finally{$$('#sol .mdf button').forEach(b=>b.disabled=false)}}
 $('#sPortal').addEventListener('click',()=>{const ds=selDocs();if(!ds.length){$('#sSt').textContent='Selecione ao menos um documento.';return}
- const f=solCtx.f,D={empresa:cfg.empresa,logo:cfg.logoRel||cfg.logoTela,emailRetorno:cfg.emailRetorno,link:cfg.linkUpload,token:solCtx.token,prazo:$('#sPrazo').value,slug:slug(f.razao),
-  fornecedor:{id:f.id,razao:f.razao,cnpj:f.cnpj},docs:ds.map(d=>({k:d.k,n:d.n,v:d.v,obrig:req(d,f.crit)}))};
+ const D={...dadosPortal(ds),logo:cfg.logoRel||cfg.logoTela};
  const js=JSON.stringify(D).replace(/</g,'\\u003c');
  const html='<!DOCTYPE html>\n<html lang="pt-BR">'+$('#portalTpl').innerHTML.replace('__DADOS__',()=>js)+'</html>';
  baixar(portalNome(),html,'text/html;charset=utf-8');registrar();$('#sSt').textContent='Portal baixado. Agora abra o e-mail e anexe o arquivo.'});
-$('#sMail').addEventListener('click',()=>{const to=$('#sPara').value.trim().replace(/[^\w.@+\-,;]/g,'');if(!to){$('#sSt').textContent='Informe o e-mail do fornecedor.';$('#sPara').focus();return}
+$('#sMail').addEventListener('click',async()=>{const to=$('#sPara').value.trim().replace(/[^\w.@+\-,;]/g,'');if(!to){$('#sSt').textContent='Informe o e-mail do fornecedor.';$('#sPara').focus();return}
+ if(!await publicar())return;
  const a=document.createElement('a');a.href=`mailto:${to}?subject=${encodeURIComponent($('#sAss').value)}&body=${encodeURIComponent($('#sMsg').value)}`;document.body.appendChild(a);a.click();a.remove();
- registrar();$('#sSt').textContent='Se o programa de e-mail não abrir, use “Copiar mensagem” e cole no seu e-mail.'});
-$('#sCopy').addEventListener('click',async()=>{const t=`Assunto: ${$('#sAss').value}\n\n${$('#sMsg').value}`;
- try{await navigator.clipboard.writeText(t);$('#sSt').textContent='Mensagem copiada.'}catch(e){$('#sMsg').select();$('#sSt').textContent='Selecione o texto e copie com Ctrl+C.'}});
+ $('#sSt').textContent=(solCtx.online?'Link ativo. ':'')+'Se o programa de e-mail não abrir, use “Copiar mensagem” e cole no seu e-mail.'});
+const copiar=async(t,ok)=>{try{await navigator.clipboard.writeText(t);$('#sSt').textContent=ok}catch(e){$('#sMsg').select();$('#sSt').textContent='Selecione o texto e copie com Ctrl+C.'}};
+$('#sCopy').addEventListener('click',async()=>{if(!await publicar())return;copiar(`Assunto: ${$('#sAss').value}\n\n${$('#sMsg').value}`,'Mensagem copiada.')});
+$('#sLink').addEventListener('click',async()=>{if(!await publicar())return;copiar(portalLink(),'Link do portal copiado. Cole no e-mail ou no WhatsApp do fornecedor.')});
+
+/* configuração do portal online */
+function apiStatus(){const ok=apiOk();$$('[data-sinc]').forEach(b=>b.hidden=!ok);
+ $('#apiSt').innerHTML=ok?'<b>Portal online ativo.</b> Os documentos enviados pelos fornecedores são buscados ao abrir o sistema e a cada 5 minutos.':cfg.apiUrl?'<span class="warn">URL inválida: ela deve começar com https://script.google.com/macros/s/ e terminar em /exec.</span>':'Portal online não configurado: hoje o fornecedor recebe um arquivo anexo e devolve outro arquivo.'}
+$('#cApi').addEventListener('input',e=>{cfg.apiUrl=e.target.value.trim().replace(/\/dev$/,'/exec');saveCfg();apiStatus()});
+$('#cChave').addEventListener('change',e=>{const v=e.target.value.trim();if(v.length>=12&&/^[\w-]+$/.test(v)){cfg.apiChave=v;saveCfg();toast('Chave atualizada.')}else{e.target.value=cfg.apiChave;toast('A chave precisa ter ao menos 12 letras ou números.')}});
+$('#apiGuia').addEventListener('click',async()=>{const t=$('#apiCod');t.value='Carregando…';abrirMd('apiMd');
+ try{const r=await fetch('apps-script/Codigo.gs',{cache:'no-cache'});if(!r.ok)throw 0;t.value=(await r.text()).replace('__CHAVE__',cfg.apiChave)}
+ catch(e){t.value='Não foi possível carregar o código. Abra o sistema pelo endereço do GitHub Pages (eguilherme88-wq.github.io/homologacao-fornecedores) e tente de novo.'}});
+$('#apiCopiar').addEventListener('click',async()=>{const t=$('#apiCod');try{await navigator.clipboard.writeText(t.value);$('#apiCodSt').textContent='Código copiado. Cole no editor do Apps Script.'}catch(e){t.select();$('#apiCodSt').textContent='Selecione o texto e copie com Ctrl+C.'}});
+$('#apiTest').addEventListener('click',async()=>{if(!apiOk()){toast('Cole primeiro a URL do aplicativo da Web (termina em /exec).');return}
+ const b=$('#apiTest');b.disabled=true;b.textContent='Testando…';
+ try{await apiGet({acao:'ping',chave:cfg.apiChave});toast('Conexão funcionando. O portal online está pronto para uso.');sincUlt=0;sincronizar(true)}
+ catch(err){toast(/Failed to fetch|NetworkError|Load failed|JSON/i.test(err.message)?'Sem resposta do script. Confira se a implantação está como “Qualquer pessoa” e se a URL termina em /exec.':'Falha: '+err.message)}
+ finally{b.disabled=false;b.textContent='Testar conexão'}});
 
 /* ---------- instalação como app (PWA) ---------- */
 const IK='homologacao-app-instalado';
@@ -852,9 +953,19 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 atualizaInstalar();
 
 /* ---------- início ---------- */
-let raw=null;try{raw=localStorage.getItem(LK)}catch(e){}
-if(raw===null){items=clone(EXEMPLOS);saveLocal()}else{try{items=JSON.parse(raw);if(!Array.isArray(items))items=[]}catch(e){items=[]}}
-buildFicha();aplicaCfg();fsLabel();sbLabel();ir(location.hash.slice(1));
+(async()=>{
+ let it,cd,lg;try{[it,cd,lg]=await Promise.all([idb.get(DB_ITENS),idb.get(DB_CAD),idb.get(DB_LOGOS)])}catch(e){}
+ if(Array.isArray(it))items=it;
+ else{let raw=null;try{raw=localStorage.getItem(LK)}catch(e){}  // migra do armazenamento antigo
+  if(raw===null)items=clone(EXEMPLOS);else{try{items=JSON.parse(raw);if(!Array.isArray(items))items=[]}catch(e){items=[]}}
+  saveLocal()}
+ if(cd&&Array.isArray(cd.docs))cad={...clone(CAD0),...cd};else{try{if(localStorage.getItem(DK)!==null)saveCad()}catch(e){}}
+ if(lg){cfg.logoRel=lg.logoRel||'';cfg.logoTela=lg.logoTela||''}else if(cfg.logoRel||cfg.logoTela){try{await saveLogos()}catch(e){}}
+ saveCfg();
+ buildFicha();aplicaCfg();fsLabel();sbLabel();ir(location.hash.slice(1));
+ sincronizar(true);setInterval(()=>{if(document.visibilityState==='visible')sincronizar(true)},5*60*1000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sincronizar(true)});
+})();
 }
 </script>
 </body></html>
