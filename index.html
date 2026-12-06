@@ -239,14 +239,14 @@ td{padding:12px 14px;border-bottom:1px solid var(--ru);vertical-align:middle}#ro
   </section>
   <section data-perm="dados"><h3>Dados</h3>
     <div class="btns"><button class="btn s" type="button" id="csv" data-perm="relatorios">Baixar CSV</button><button class="btn s" type="button" id="bkp">Backup</button><button class="btn s" type="button" id="imp">Importar backup</button><button class="btn s" type="button" id="impR">Importar retorno do fornecedor</button><button class="btn s ghost" type="button" id="limpEx">Apagar exemplos</button></div>
-    <p class="hint">Os dados ficam salvos somente neste navegador e computador. Faça backup com frequência: o arquivo inclui fornecedores, cadastros, configurações e documentos anexados.</p>
+    <p class="hint">Os dados ficam na nuvem (Firebase) e são compartilhados em tempo real por todos os usuários; os arquivos dos documentos ficam no Google Drive da empresa. O backup gera uma cópia de segurança em arquivo. <span id="migrBox" hidden><br><button class="btn s" type="button" id="migrar" style="margin-top:8px">Enviar dados deste navegador para a nuvem</button></span></p>
   </section>
 </div></section>
 
 <section data-view="usuarios" hidden><div class="wrap cad">
   <div class="vh"><div><h1 class="vt">Usuários</h1><p class="sm" id="usrInfo"></p></div><div class="acts"><button class="btn s pri" type="button" id="usrNovo">+ Novo usuário</button></div></div>
-  <div class="sheet"><table class="stack"><thead><tr><th>Nome</th><th>Usuário</th><th>Nível</th><th>Situação</th><th>Último acesso</th><th></th></tr></thead><tbody id="tUsr"></tbody></table></div>
-  <p class="sm" style="margin-top:12px">Os usuários ficam salvos neste navegador, junto com os dados. Para usar os mesmos usuários em outro computador ou no celular, faça Backup e Importar backup em Configurações. Mantenha ao menos dois administradores: não há como recuperar a senha se o único administrador a esquecer.</p>
+  <div class="sheet"><table class="stack"><thead><tr><th>Nome</th><th>E-mail</th><th>Nível</th><th>Situação</th><th>Último acesso</th><th></th></tr></thead><tbody id="tUsr"></tbody></table></div>
+  <p class="sm" style="margin-top:12px">Cada pessoa entra com o próprio e-mail e senha, em qualquer computador ou celular. Para trocar a senha de alguém, use <b>Redefinir senha</b>: a pessoa recebe um e-mail com o link. Desativar ou excluir bloqueia o acesso na hora.</p>
 </div></section>
 
 <section data-view="acessos" hidden><div class="wrap cad">
@@ -377,11 +377,12 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
   <div class="lgb"><img id="lgLogo" alt="" hidden><div><p class="sm" id="lgEmp"></p><h1>Homologação de fornecedores críticos</h1></div></div>
   <p class="sm" id="lgTxt">Entre com seu usuário e senha.</p>
   <div id="lgSetup" hidden><label class="f">Seu nome<input id="lgNome" autocomplete="name"></label></div>
-  <label class="f">Usuário<input id="lgUser" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+  <label class="f">E-mail<input id="lgUser" type="email" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
   <label class="f">Senha<input id="lgPass" type="password" autocomplete="current-password"></label>
   <div id="lgSetup2" hidden><label class="f">Confirmar senha<input id="lgPass2" type="password" autocomplete="new-password"></label></div>
-  <p class="err" id="lgErr" aria-live="polite"></p>
+  <p class="err" id="lgErr" aria-live="polite"></p><p class="sm" id="lgOk" aria-live="polite" style="margin:0"></p>
   <button class="btn pri" type="submit" id="lgBtn" style="width:100%;justify-content:center">Entrar</button>
+  <button class="btn s ghost" type="button" id="lgEsq" style="justify-content:center">Esqueci minha senha</button>
   <button class="btn s ghost" type="button" id="lgInst" hidden style="justify-content:center"><svg class="i"><use href="#i-inst"/></svg>Instalar app neste dispositivo</button>
   <p class="sm lgft">© <span class="anoT">2026</span> Partner Sistemas Modulares</p>
 </form></div>
@@ -390,7 +391,7 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
   <div class="mdh"><div><p class="sm" id="umSub">Usuário</p><h2 id="umT">Novo usuário</h2></div><button class="x" type="button" data-close aria-label="Fechar">×</button></div>
   <form class="mdb" id="umF" novalidate><div class="g">
     <label class="f w" data-um="dados">Nome<input id="umNome" autocomplete="off"></label>
-    <label class="f" data-um="dados">Usuário (login)<input id="umLogin" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+    <label class="f" data-um="dados">E-mail (login)<input id="umLogin" type="email" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
     <label class="f" data-um="dados">Nível<select id="umNivel"></select></label>
     <label class="ckl w" data-um="dados"><input type="checkbox" id="umAtivo" checked>Acesso ativo</label>
     <label class="f w" data-um="atual">Senha atual<input id="umAtual" type="password" autocomplete="current-password"></label>
@@ -638,10 +639,18 @@ let tt;const toast=t=>{const el=$('#toast');el.textContent=t;el.hidden=false;cle
 /* Dados e logomarcas ficam no IndexedDB deste app (espaço próprio e grande). O localStorage, que é
    dividido com os outros apps do mesmo domínio, guarda só as preferências pequenas. */
 const DB_ITENS='__db/fornecedores',DB_CAD='__db/cadastros',DB_LOGOS='__db/logomarcas',DB_CFG='__db/config';
-const saveCfg=()=>{const c={...cfg,logoRel:'',logoTela:''};idb.set(DB_CFG,c).catch(()=>{});try{localStorage.setItem(CK,JSON.stringify({tema:c.tema}))}catch(e){}return true};
-const saveLogos=()=>idb.set(DB_LOGOS,{logoRel:cfg.logoRel||'',logoTela:cfg.logoTela||''});
-const saveCad=()=>{idb.set(DB_CAD,clone(cad)).then(()=>{try{localStorage.removeItem(DK)}catch(e){}}).catch(()=>{try{localStorage.setItem(DK,JSON.stringify(cad))}catch(e){toast('Não foi possível salvar os cadastros.')}});buildFicha();render()};
-function saveLocal(){idb.set(DB_ITENS,clone(items)).then(()=>{try{localStorage.removeItem(LK)}catch(e){}}).catch(()=>{try{localStorage.setItem(LK,JSON.stringify(items))}catch(e){toast('Não foi possível gravar neste navegador: espaço esgotado.')}})}
+const cfgNuvem=()=>{const c={...cfg};delete c.tema;delete c.logoRel;delete c.logoTela;return c};
+const saveCfg=()=>{try{localStorage.setItem(CK,JSON.stringify({tema:cfg.tema}))}catch(e){}
+ if(!db||!usu||!cfgPronto||!(pode('config')||pode('dados')))return true;const j=JSON.stringify(cfgNuvem());if(j===cfgSalvo)return true;cfgSalvo=j;
+ FB.F.setDoc(dref('sistema','config'),JSON.parse(j)).catch(e=>toast(erroFs(e)));idb.set(DB_CFG,JSON.parse(j)).catch(()=>{});return true};
+const saveLogos=async()=>{if(!db||!usu)throw new Error('sem conexão');const o={logoRel:cfg.logoRel||'',logoTela:cfg.logoTela||''};idb.set(DB_LOGOS,o).catch(()=>{});await FB.F.setDoc(dref('sistema','logos'),o)};
+const saveCad=()=>{if(db&&usu&&cadPronto){const j=JSON.stringify(cad);if(j!==cadSalvo){cadSalvo=j;FB.F.setDoc(dref('sistema','cadastros'),JSON.parse(j)).catch(e=>toast(erroFs(e)))}}buildFicha();render()};
+let salvo=new Map();
+/* grava na nuvem só os fornecedores que mudaram (e apaga os removidos) */
+function saveLocal(){if(!db||!usu)return;const ops=[],ids=new Set();
+ for(const it of items){ids.add(it.id);const j=JSON.stringify(it);if(salvo.get(it.id)!==j){const o=JSON.parse(j);ops.push(b=>b.set(dref('fornecedores',it.id),o));salvo.set(it.id,j)}}
+ for(const id of [...salvo.keys()])if(!ids.has(id)){ops.push(b=>b.delete(dref('fornecedores',id)));salvo.delete(id)}
+ if(ops.length)gravarLotes(ops).catch(e=>toast(erroFs(e)))}
 const baixar=(nome,conteudo,tipo)=>{const u=URL.createObjectURL(conteudo instanceof Blob?conteudo:new Blob([conteudo],{type:tipo}));const a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)};
 const b2d=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob)});
 function d2b(u){const i=u.indexOf(','),h=u.slice(0,i),t=(h.match(/^data:([^;,]+)/)||[])[1]||'application/octet-stream',s=atob(u.slice(i+1)),a=new Uint8Array(s.length);for(let j=0;j<s.length;j++)a[j]=s.charCodeAt(j);return new Blob([a],{type:t})}
@@ -720,7 +729,7 @@ function render(){
  const em=$('#empty');em.hidden=r.length>0;
  em.textContent=items.length?'Nenhum fornecedor corresponde aos filtros.':'Nenhum fornecedor cadastrado ainda. Use “+ Novo fornecedor” para começar.';
  $('#exnote').hidden=!items.some(f=>f.exemplo);
- $('#sync').textContent=(cfg.empresa?cfg.empresa+' · ':'')+'Dados salvos neste navegador. Faça backup em Configurações.';
+ $('#sync').textContent=(cfg.empresa?cfg.empresa+' · ':'')+'Dados na nuvem, sincronizados em tempo real entre todos os usuários.';
 }
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filtro=b.dataset.f;render()}});
 ['#q','#fcat','#ord'].forEach(s=>$(s).addEventListener('input',render));
@@ -780,15 +789,27 @@ const msg=t=>{$('#msg').textContent=t};
 
 /* arquivos anexados */
 function syncArqs(){const it=items.find(x=>x.id===curId);if(it){it.arqs=clone(arqs);saveLocal();render()}fl();live()}
+/* arquivos ficam no Google Drive da empresa (pelo script do portal); sem portal configurado, ficam neste navegador */
+async function enviarDrive(forn,k,blob,nome){const dados=(await b2d(blob)).split(',')[1]||'';
+ const r=await apiPost({acao:'anexar',chave:cfg.apiChave,fornecedor:{razao:String(forn.razao||'Sem nome'),cnpj:String(forn.cnpj||'')},k,nome:String(nome||'arquivo'),tipo:blob.type||'',dados});return r.id}
+async function abrirArquivo(a,chaveLocal){const w=window.open('','_blank');if(w){w.document.title=a.nome||'Arquivo';w.document.body.style.font='14px system-ui';w.document.body.textContent='Abrindo '+(a.nome||'arquivo')+'…'}
+ try{let blob=null;
+  if(a.driveId){const r=await apiGet({acao:'arquivo',chave:cfg.apiChave,id:a.driveId});blob=b64blob(r.dados,r.tipo||a.tipo)}
+  else{const v=await idb.get(chaveLocal);if(v)blob=v.blob}
+  if(!blob){if(w)w.close();msg('Arquivo não encontrado. Ele foi anexado em outro navegador antes da integração com a nuvem.');return}
+  if(!/^(application\/pdf|image\/|text\/)/.test(blob.type||a.tipo||'')){if(w)w.close();baixar(a.nome||'arquivo',blob);return}
+  const u=URL.createObjectURL(blob);if(w)w.location.href=u;else baixar(a.nome||'arquivo',blob);setTimeout(()=>URL.revokeObjectURL(u),120000)}
+ catch(err){if(w)w.close();msg('Não foi possível abrir o arquivo: '+err.message)}}
 $('#dl').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.anx){$('#docFile').dataset.k=b.dataset.anx;$('#docFile').click()}
- else if(b.dataset.ver){try{const v=await idb.get(curId+'/'+b.dataset.ver);if(!v){msg('Arquivo não encontrado neste navegador.');return}
-   const u=URL.createObjectURL(v.blob),w=window.open(u,'_blank');if(!w)baixar(v.nome,v.blob);setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(err){msg('Não foi possível abrir o arquivo.')}}
- else if(b.dataset.rm){const k=b.dataset.rm;try{await idb.del(curId+'/'+k)}catch(err){}delete arqs[k];syncArqs();msg('Arquivo removido.')}});
+ else if(b.dataset.ver){const a=arqs[b.dataset.ver];if(a)abrirArquivo(a,curId+'/'+b.dataset.ver)}
+ else if(b.dataset.rm){const k=b.dataset.rm;try{await idb.del(curId+'/'+k)}catch(err){}delete arqs[k];syncArqs();msg('Arquivo removido da ficha.')}});
 $('#docFile').addEventListener('change',async e=>{const f=e.target.files[0],k=e.target.dataset.k;e.target.value='';if(!f||!k)return;
  if(f.size>15*1048576){msg('Arquivo maior que 15 MB.');return}
- try{await idb.set(curId+'/'+k,{nome:f.name,tipo:f.type,blob:f});arqs[k]={nome:f.name,tipo:f.type,tam:f.size,recebido:stamp(),origem:'manual'};syncArqs();msg('Arquivo anexado.')}
- catch(err){msg('Não foi possível guardar o arquivo neste navegador.')}});
+ const forn={razao:fm.elements.razao.value||(cur&&cur.razao),cnpj:fm.elements.cnpj.value||(cur&&cur.cnpj)};
+ try{if(apiOk()){msg('Enviando arquivo para o Google Drive…');const id=await enviarDrive(forn,k,f,f.name);arqs[k]={nome:f.name,tipo:f.type,tam:f.size,recebido:stamp(),origem:'manual',driveId:id};syncArqs();msg('Arquivo anexado.')}
+  else{await idb.set(curId+'/'+k,{nome:f.name,tipo:f.type,blob:f});arqs[k]={nome:f.name,tipo:f.type,tam:f.size,recebido:stamp(),origem:'manual'};syncArqs();msg('Arquivo guardado só neste navegador: configure o portal online para guardar no Google Drive.')}}
+ catch(err){msg('Não foi possível anexar o arquivo: '+err.message)}});
 
 /* gravação */
 const semMeta=f=>{const o={};for(const k of FIELDS)o[k]=f[k]??'';o.docs=f.docs||{};o.notas=f.notas||{};return JSON.stringify(o)};
@@ -941,7 +962,7 @@ $('#csv').addEventListener('click',()=>{const q=v=>`"${String(v??'').replace(/"/
  baixar(`fornecedores-${hoje()}.csv`,'﻿'+lines.join('\r\n'),'text/csv;charset=utf-8')});
 $('#bkp').addEventListener('click',async()=>{const b=$('#bkp');b.disabled=true;b.textContent='Gerando…';const arquivos=[];
  try{for(const k of await idb.keys()){const v=await idb.get(k);if(v&&v.blob)arquivos.push({key:String(k),nome:v.nome,tipo:v.tipo,dados:await b2d(v.blob)})}}catch(e){}
- baixar(`backup-homologacao-${hoje()}.json`,JSON.stringify({tipo:'backup-homologacao',versao:3,exportado:stamp(),config:cfg,cadastros:cad,fornecedores:items,acesso:ACC,arquivos}),'application/json');
+ baixar(`backup-homologacao-${hoje()}.json`,JSON.stringify({tipo:'backup-homologacao',versao:3,exportado:stamp(),config:cfg,cadastros:cad,fornecedores:items,arquivos}),'application/json');
  b.disabled=false;b.textContent='Backup';toast(`Backup gerado: ${items.length} fornecedor(es) e ${arquivos.length} arquivo(s).`)});
 $('#imp').addEventListener('click',()=>$('#impf').click());
 $('#impf').addEventListener('change',async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;
@@ -949,9 +970,8 @@ $('#impf').addEventListener('change',async e=>{const fl=e.target.files[0];e.targ
   const ok=arr.filter(x=>x&&typeof x==='object'&&x.id&&x.razao),map=new Map(items.map(x=>[x.id,x]));ok.forEach(x=>map.set(String(x.id),{...x,id:String(x.id)}));
   items=[...map.values()];saveLocal();let n=0;
   for(const a of (j.arquivos||[])){if(a&&a.key&&typeof a.dados==='string'){try{await idb.set(String(a.key),{nome:String(a.nome||'arquivo'),tipo:String(a.tipo||''),blob:d2b(a.dados)});n++}catch(err){}}}
-  if(j.config&&typeof j.config==='object'){cfg={...CFG0,...cfg,...j.config};saveCfg();try{await saveLogos()}catch(err){}}
+  if(j.config&&typeof j.config==='object'){cfg={...CFG0,...cfg,...j.config,tema:cfg.tema};saveCfg();if(pode('config')){try{await saveLogos()}catch(err){}}}
   if(j.cadastros&&Array.isArray(j.cadastros.docs)){cad={...clone(CAD0),...j.cadastros}}saveCad();aplicaCfg();
-  if(j.acesso&&Array.isArray(j.acesso.usuarios)){const m=new Map(ACC.usuarios.map(u=>[u.id,u]));j.acesso.usuarios.forEach(u=>{if(u&&u.id&&u.login&&u.hash)m.set(u.id,u)});ACC.usuarios=[...m.values()];if(j.acesso.matriz)ACC.matriz={...ACC.matriz,...j.acesso.matriz};await saveAcc()}
   ir(location.hash.slice(1));toast(`Backup importado: ${ok.length} fornecedor(es) e ${n} arquivo(s).`)}
  catch(err){toast('Arquivo de backup inválido.')}});
 $('#limpEx').addEventListener('click',()=>{const ex=items.filter(f=>f.exemplo);if(!ex.length){toast('Não há registros de exemplo.');return}
@@ -966,9 +986,9 @@ function normData(v){v=String(v||'').trim();let m=v.match(/^(\d{4})-(\d{2})-(\d{
 /* Anexa na ficha os documentos recebidos (por arquivo de retorno ou pelo portal online). docs: [{k,nome,tipo,tam,venc,blob}] */
 async function aplicarRetorno(it,docs,meta){
  it.docs=it.docs||{};it.arqs=it.arqs||{};const t=stamp(),nomes=[];
- for(const d of docs){const def=cad.docs.find(x=>x.k===d.k);if(!def||!d.blob)continue;
-  try{await idb.set(it.id+'/'+def.k,{nome:String(d.nome||def.n),tipo:String(d.tipo||''),blob:d.blob})}catch(err){continue}
-  it.arqs[def.k]={nome:String(d.nome||def.n).slice(0,200),tipo:String(d.tipo||''),tam:Number(d.tam)||d.blob.size||0,recebido:t,origem:'portal',conferir:true};
+ for(const d of docs){const def=cad.docs.find(x=>x.k===d.k);if(!def||(!d.blob&&!d.driveId))continue;
+  if(!d.driveId){try{await idb.set(it.id+'/'+def.k,{nome:String(d.nome||def.n),tipo:String(d.tipo||''),blob:d.blob})}catch(err){continue}}
+  it.arqs[def.k]={nome:String(d.nome||def.n).slice(0,200),tipo:String(d.tipo||''),tam:Number(d.tam)||(d.blob&&d.blob.size)||0,recebido:t,origem:'portal',conferir:true,...(d.driveId?{driveId:d.driveId}:{})};
   const x={ok:false,venc:'',...(it.docs[def.k]||{})},vn=normData(d.venc);if(def.v&&vn)x.venc=vn;it.docs[def.k]=x;nomes.push(def.n)}
  if(!nomes.length)return 0;
  it.log=(it.log||[]).slice(-59);it.log.push({t,m:`Retorno do portal: ${nomes.length} documento(s) recebido(s)`+(meta.responsavel?` · enviado por ${String(meta.responsavel).slice(0,80)}`:'')+(meta.obs?` · obs.: ${String(meta.obs).slice(0,300)}`:'')});
@@ -982,6 +1002,7 @@ $('#retf').addEventListener('change',async e=>{const file=e.target.files[0];e.ta
  const it=acharForn(j.fornecedorId,j.cnpj);
  if(!it){toast('Fornecedor do arquivo não encontrado: '+String(j.razao||j.cnpj||''));return}
  const docs=(Array.isArray(j.docs)?j.docs:[]).filter(d=>typeof d.dados==='string').map(d=>{try{return{...d,blob:d2b(d.dados)}}catch(x){return null}}).filter(Boolean);
+ if(apiOk()){toast('Enviando os arquivos para o Google Drive…');for(const d of docs){try{d.driveId=await enviarDrive(it,d.k,d.blob,d.nome);delete d.blob}catch(x){}}}
  const n=await aplicarRetorno(it,docs,j);if(curId===it.id&&!$('#dr').hidden)tab('doc');
  toast(`${n} documento(s) de ${it.razao} importado(s). Confira cada arquivo e marque como válido na aba Documentos.`)});
 
@@ -994,6 +1015,7 @@ async function apiPost(o){const r=await fetch(cfg.apiUrl,{method:'POST',headers:
 const b64blob=(b64,tipo)=>{const s=atob(b64),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a],{type:tipo||'application/octet-stream'})};
 let sincRodando=false,sincUlt=0;
 async function sincronizar(silencioso){
+ if(!usu||!pode('docs.validar'))return;
  if(!apiOk()){if(!silencioso)toast('Configure o portal online em Configurações para receber documentos automaticamente.');return}
  if(sincRodando)return;if(silencioso&&Date.now()-sincUlt<60000)return;
  sincRodando=true;sincUlt=Date.now();$$('[data-sinc]').forEach(b=>{b.disabled=true});
@@ -1002,12 +1024,12 @@ async function sincronizar(silencioso){
   const grupos=new Map();for(const x of itens){const it=acharForn(String(x.fornecedorId),x.cnpj);if(!it)continue;if(!grupos.has(it))grupos.set(it,[]);grupos.get(it).push(x)}
   let tot=0;const feitos=[],nomesF=[];
   for(const[it,lst]of grupos){const docs=[];
-   for(const x of lst){try{const a=await apiGet({acao:'arquivo',chave:cfg.apiChave,id:x.arquivoId});docs.push({k:String(x.doc),nome:x.nome||a.nome,tipo:x.tipo||a.tipo,tam:Number(x.tamanho)||0,venc:String(x.validade||''),blob:b64blob(a.dados,x.tipo||a.tipo)});feitos.push(x.id)}catch(err){}}
+   for(const x of lst){docs.push({k:String(x.doc),nome:x.nome,tipo:x.tipo,tam:Number(x.tamanho)||0,venc:String(x.validade||''),driveId:String(x.arquivoId)});feitos.push(x.id)}
    const ult=lst[lst.length-1];const n=await aplicarRetorno(it,docs,{responsavel:ult.responsavel,obs:ult.obs});if(n){tot+=n;nomesF.push(it.razao)}}
   if(feitos.length)await apiPost({acao:'importados',chave:cfg.apiChave,ids:feitos});
   const semForn=itens.length-[...grupos.values()].reduce((s,l)=>s+l.length,0);
   if(tot)toast(`${tot} documento(s) recebido(s) pelo portal (${nomesF.join(', ')}). Confira e marque como válido na aba Documentos.`);
-  else if(!silencioso)toast(semForn?'Há documentos recebidos de fornecedores que não estão cadastrados neste navegador.':'Nenhum documento novo recebido pelo portal.')}
+  else if(!silencioso)toast(semForn?'Há documentos recebidos de fornecedores que não estão mais cadastrados.':'Nenhum documento novo recebido pelo portal.')}
  catch(err){if(!silencioso)toast('Não foi possível buscar os documentos: '+err.message)}
  finally{sincRodando=false;$$('[data-sinc]').forEach(b=>{b.disabled=false})}}
 $$('[data-sinc]').forEach(b=>b.addEventListener('click',()=>sincronizar(false)));
@@ -1081,8 +1103,11 @@ $('#apiTest').addEventListener('click',async()=>{if(!apiOk()){toast('Cole primei
  catch(err){toast(/Failed to fetch|NetworkError|Load failed|JSON/i.test(err.message)?'Sem resposta do script. Confira se a implantação está como “Qualquer pessoa” e se a URL termina em /exec.':'Falha: '+err.message)}
  finally{b.disabled=false;b.textContent='Testar conexão'}});
 
-/* ---------- usuários, login e matriz de acessos ---------- */
-const DB_ACC='__db/acesso',SK='homologacao-sessao',INATIVO=60*60*1000;
+/* ---------- nuvem (Firebase): login, usuários, matriz de acessos e dados compartilhados ---------- */
+const FB_CONFIG={apiKey:'__FB_API_KEY__',authDomain:'partner-homologacao-essencis.firebaseapp.com',projectId:'partner-homologacao-essencis',storageBucket:'partner-homologacao-essencis.firebasestorage.app'};
+const FB_URL='https://www.gstatic.com/firebasejs/11.10.0/';
+const EMU=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).has('emu');
+const INATIVO=60*60*1000;
 const NIVEIS={admin:'Administrador',master:'Master',usuario:'Usuário'};
 const PERMS=[
  ['Fornecedores','forn.editar','Cadastrar e editar dados do fornecedor'],
@@ -1101,101 +1126,158 @@ const PERMS=[
  ['Administração','usuarios','Gerenciar usuários e matriz de acessos do nível Usuário']];
 const MATRIZ0={master:Object.fromEntries(PERMS.map(([,k])=>[k,k!=='dados'])),
  usuario:Object.fromEntries(PERMS.map(([,k])=>[k,['forn.editar','docs.validar','docs.solicitar','aval.avaliar','relatorios'].includes(k)]))};
-let ACC={usuarios:[],matriz:clone(MATRIZ0)},usu=null;
-const saveAcc=()=>idb.set(DB_ACC,clone(ACC));
+let FB=null,db=null,auth=null,auth2=null,usu=null,ACC={usuarios:[],matriz:clone(MATRIZ0)},desliga=[],criandoAdmin=false;
 const pode=p=>!!usu&&(usu.nivel==='admin'||!!(ACC.matriz[usu.nivel]||{})[p]);
 const gereUsr=()=>!!usu&&(usu.nivel==='admin'||(usu.nivel==='master'&&pode('usuarios')));
 function podeVer(v){if(!usu)return false;return({fornecedores:true,categorias:pode('cad.categorias'),criticidade:pode('cad.criticidade'),documentos:pode('cad.documentos'),avaliacao:pode('cad.avaliacao'),
  configuracoes:pode('config')||pode('dados'),usuarios:gereUsr(),acessos:gereUsr()})[v]??false}
 const quem=()=>usu?` · por ${usu.nome}`:'';
-const hex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,'0')).join('');
-async function hashSenha(senha,sal){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveBits']);
- const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(sal),iterations:150000,hash:'SHA-256'},k,256);
- return btoa(String.fromCharCode(...new Uint8Array(b)))}
-async function defineSenha(u,senha){u.sal=hex(16);u.hash=await hashSenha(senha,u.sal)}
-const loginNorm=v=>String(v||'').trim().toLowerCase();
+const emailNorm=v=>String(v||'').trim().toLowerCase();
+const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+const dref=(...p)=>FB.F.doc(db,...p);
+function erroFs(e){const c=String(e&&(e.code||e.message)||e);
+ if(/permission/i.test(c))return'Sem permissão para esta ação.';
+ if(/unavailable|offline|network/i.test(c))return'Sem conexão com a internet. A alteração será enviada quando a conexão voltar.';
+ return'Não foi possível salvar: '+c}
+function erroAuth(e){const c=String(e&&e.code||'');
+ return({'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.','auth/invalid-email':'E-mail inválido.',
+  'auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos ou use "Esqueci minha senha".','auth/email-already-in-use':'Este e-mail já possui conta no sistema.',
+  'auth/weak-password':'A senha precisa ter ao menos 6 caracteres.','auth/network-request-failed':'Sem conexão com a internet.','auth/requires-recent-login':'Por segurança, saia e entre novamente antes de trocar a senha.'})[c]||('Não foi possível concluir: '+(e&&e.message||c))}
+async function carregarFB(){if(FB)return FB;
+ const [A,U,F]=await Promise.all(['app','auth','firestore'].map(m=>import(FB_URL+'firebase-'+m+'.js')));
+ const app=A.initializeApp(FB_CONFIG);auth=U.getAuth(app);auth.languageCode='pt';
+ try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
+ if(EMU){U.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});F.connectFirestoreEmulator(db,'127.0.0.1',8080)}
+ FB={A,U,F,app};return FB}
+function authSec(){if(auth2)return auth2;const a=FB.A.initializeApp(FB_CONFIG,'cadastro');auth2=FB.U.initializeAuth(a,{persistence:FB.U.inMemoryPersistence});auth2.languageCode='pt';
+ if(EMU)FB.U.connectAuthEmulator(auth2,'http://127.0.0.1:9099',{disableWarnings:true});return auth2}
+async function gravarLotes(ops){const F=FB.F;for(let i=0;i<ops.length;i+=400){const b=F.writeBatch(db);ops.slice(i,i+400).forEach(o=>o(b));await b.commit()}}
+
+/* escuta as mudanças feitas por qualquer usuário */
+let cfgSalvo='',cadSalvo='',primeiraSinc=true,cfgPronto=false,cadPronto=false;
+function ouvir(){const F=FB.F;desliga.forEach(f=>f());desliga=[];
+ const on=(ref,fn)=>desliga.push(F.onSnapshot(ref,fn,e=>{if(usu)console.warn(e)}));
+ on(F.collection(db,'fornecedores'),s=>{items=s.docs.map(d=>d.data());salvo=new Map(items.map(i=>[i.id,JSON.stringify(i)]));
+  if(cur&&!$('#dr').hidden){const n=items.find(x=>x.id===cur.id);if(n)cur=n}
+  render();const v=location.hash.slice(1);if(v==='categorias')vCats();if(v==='criticidade')vCrit()});
+ on(dref('sistema','cadastros'),d=>{cadPronto=true;if(d.exists()){cad={...clone(CAD0),...d.data()};cadSalvo=JSON.stringify(cad)}
+  if($('#dr').hidden)buildFicha();render();const v=location.hash.slice(1);({categorias:vCats,criticidade:vCrit,documentos:vDocs,avaliacao:vAva})[v]?.()});
+ on(dref('sistema','config'),d=>{cfgPronto=true;if(d.exists()){cfg={...CFG0,...cfg,...d.data(),tema:cfg.tema,logoRel:cfg.logoRel,logoTela:cfg.logoTela};cfgSalvo=JSON.stringify(cfgNuvem());idb.set(DB_CFG,cfgNuvem()).catch(()=>{})}
+  aplicaCfg();if(location.hash==='#configuracoes'&&!document.activeElement.closest('.cfg'))vCfg();
+  if(primeiraSinc){primeiraSinc=false;setTimeout(()=>sincronizar(true),1500)}});
+ on(dref('sistema','logos'),d=>{if(d.exists()){const o=d.data();cfg.logoRel=o.logoRel||'';cfg.logoTela=o.logoTela||'';idb.set(DB_LOGOS,o).catch(()=>{})}aplicaCfg()});
+ on(dref('sistema','matriz'),d=>{if(d.exists()){const m=d.data();ACC.matriz={master:{...MATRIZ0.master,...m.master},usuario:{...MATRIZ0.usuario,...m.usuario}}}
+  aplicaPerm();if(!$('#dr').hidden)permFicha();if(location.hash==='#acessos')vAc();if(!podeVer(location.hash.slice(1)||'fornecedores'))ir('fornecedores')});
+ on(F.collection(db,'usuarios'),s=>{ACC.usuarios=s.docs.map(d=>({id:d.id,...d.data()}));const eu=ACC.usuarios.find(u=>u.id===usu.id);
+  if(!eu||eu.ativo===false||eu.excluido){sairSessao('Seu acesso foi desativado. Fale com o administrador.');return}
+  const mudou=eu.nivel!==usu.nivel;usu={...usu,...eu};aplicaPerm();if(mudou&&!$('#dr').hidden)permFicha();if(location.hash==='#usuarios')vUsr()})}
+
 /* aplica as permissões na interface */
 function aplicaPerm(){
  $$('.sb a[data-v]').forEach(a=>a.hidden=!podeVer(a.dataset.v));
  $$('.sbg[data-g]').forEach(g=>g.hidden=!$$(`.sb a[data-g="${g.dataset.g}"]`).some(a=>!a.hidden));
  $$('[data-perm]').forEach(el=>el.hidden=!pode(el.dataset.perm));
  if(usu){$('#usrNome').textContent=usu.nome;$('#usrNivel').textContent=NIVEIS[usu.nivel]}
- apiStatus()}
+ $('#migrBox').hidden=!(usu&&usu.nivel==='admin');apiStatus()}
 function permFicha(){const trava=(sel,ok)=>$$(sel).forEach(el=>{el.disabled=!ok});
- trava('[data-p="cad"] input,[data-p="cad"] select,[data-p="cad"] textarea',pode('forn.editar')||(isNew&&pode('forn.editar')));
+ trava('[data-p="cad"] input,[data-p="cad"] select,[data-p="cad"] textarea',pode('forn.editar'));
  trava('#dl input',pode('docs.validar'));$('#dl').classList.toggle('ro',!pode('docs.validar'));
  trava('#ev select,[name="avaliador"],[name="dataAval"]',pode('aval.avaliar'));
  trava('[data-p="par"] input,[data-p="par"] select,[data-p="par"] textarea',pode('parecer.decidir'));$('#sug').classList.toggle('ro',!pode('parecer.decidir'));
  $('#salvar').hidden=!['forn.editar','docs.validar','aval.avaliar','parecer.decidir'].some(pode);
  $('#solBtn').hidden=!pode('docs.solicitar');$('#retBtn').hidden=!pode('docs.validar');$('#impFicha').hidden=!pode('relatorios')}
+
 /* sessão */
-function lembra(){try{sessionStorage.setItem(SK,JSON.stringify({id:usu.id,t:Date.now()}))}catch(e){}}
-let ultAtiv=0;['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(usu&&Date.now()-ultAtiv>30000){ultAtiv=Date.now();lembra()}},{passive:true}));
-setInterval(()=>{if(!usu)return;let s=null;try{s=JSON.parse(sessionStorage.getItem(SK)||'null')}catch(e){}if(s&&Date.now()-s.t>INATIVO){sairSessao();$('#lgErr').textContent='Sessão encerrada por inatividade. Entre novamente.'}},60000);
-function entrar(u){usu=u;u.ultimo=stamp();saveAcc().catch(()=>{});lembra();document.body.classList.remove('locked');$('#login').hidden=true;
- aplicaPerm();ir(location.hash.slice(1))}
-function sairSessao(){try{sessionStorage.removeItem(SK)}catch(e){}if(!$('#dr').hidden)fechar();$$('.md').forEach(m=>m.hidden=true);document.body.style.overflow='';usu=null;mostraLogin()}
-function mostraLogin(){const setup=!ACC.usuarios.some(u=>u.nivel==='admin'&&u.ativo!==false);
- document.body.classList.add('locked');$('#login').hidden=false;
- const lg=$('#lgLogo'),src=cfg.logoTela||cfg.logoRel;if(src){lg.src=src;lg.hidden=false}else lg.hidden=true;
- $('#lgEmp').textContent=cfg.empresa||'';$('#lgSetup').hidden=$('#lgSetup2').hidden=!setup;
- $('#lgTxt').textContent=setup?'Primeiro acesso: crie o usuário Administrador. Ele terá acesso a tudo e definirá os acessos dos demais.':'Entre com seu usuário e senha.';
+let ultAtiv=Date.now();['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{ultAtiv=Date.now()},{passive:true}));
+setInterval(()=>{if(usu&&Date.now()-ultAtiv>INATIVO)sairSessao('Sessão encerrada por inatividade. Entre novamente.')},60000);
+async function entrar(u){usu=u;ultAtiv=Date.now();
+ try{const m=await FB.F.getDoc(dref('sistema','matriz'));if(m.exists()){const d=m.data();ACC.matriz={master:{...MATRIZ0.master,...d.master},usuario:{...MATRIZ0.usuario,...d.usuario}}}}catch(e){}
+ ouvir();FB.F.updateDoc(dref('usuarios',u.id),{ultimo:stamp()}).catch(()=>{});
+ document.body.classList.remove('locked');$('#login').hidden=true;aplicaPerm();ir(location.hash.slice(1))}
+function sairSessao(msgTxt){desliga.forEach(f=>f());desliga=[];primeiraSinc=true;cfgPronto=cadPronto=false;
+ if(!$('#dr').hidden)fechar();$$('.md').forEach(m=>m.hidden=true);document.body.style.overflow='';
+ usu=null;items=[];salvo=new Map();render();if(FB)FB.U.signOut(auth).catch(()=>{});mostraLogin(msgTxt)}
+async function mostraLogin(msgTxt){document.body.classList.add('locked');$('#login').hidden=false;
+ const lg=$('#lgLogo'),src=cfg.logoTela||cfg.logoRel;if(src){lg.src=src;lg.hidden=false}else lg.hidden=true;$('#lgEmp').textContent=cfg.empresa||'';
+ $('#lgErr').textContent=msgTxt||'';$('#lgOk').textContent='';
+ let setup=false;if(FB){try{setup=!(await FB.F.getDoc(dref('sistema','bootstrap'))).exists()}catch(e){}}
+ $('#lgSetup').hidden=$('#lgSetup2').hidden=!setup;$('#lgEsq').hidden=setup;
+ $('#lgTxt').textContent=setup?'Primeiro acesso: crie o usuário Administrador. Ele terá acesso a tudo e definirá os acessos dos demais.':'Entre com seu e-mail e senha.';
  $('#lgBtn').textContent=setup?'Criar administrador e entrar':'Entrar';$('#lgPass').autocomplete=setup?'new-password':'current-password';
  $('#lgPass').value='';$('#lgPass2').value='';setTimeout(()=>(setup?$('#lgNome'):$('#lgUser')).focus(),50)}
-$('#lgF').addEventListener('submit',async e=>{e.preventDefault();const err=$('#lgErr'),b=$('#lgBtn');err.textContent='';
- const setup=!$('#lgSetup').hidden,login=loginNorm($('#lgUser').value),senha=$('#lgPass').value;
+$('#lgF').addEventListener('submit',async e=>{e.preventDefault();const err=$('#lgErr'),b=$('#lgBtn');err.textContent='';$('#lgOk').textContent='';
+ if(!FB){err.textContent='Sem conexão com o servidor. Verifique a internet e recarregue a página.';return}
+ const setup=!$('#lgSetup').hidden,email=emailNorm($('#lgUser').value),senha=$('#lgPass').value;
+ if(!emailOk(email)){err.textContent='Informe um e-mail válido.';return}
  if(setup){const nome=$('#lgNome').value.trim();
-  if(!nome||!login){err.textContent='Informe seu nome e um usuário.';return}
-  if(!/^[a-z0-9._@-]{3,40}$/.test(login)){err.textContent='Usuário: de 3 a 40 letras, números, ponto, hífen ou @, sem espaços.';return}
+  if(!nome){err.textContent='Informe seu nome.';return}
   if(senha.length<6){err.textContent='A senha precisa ter ao menos 6 caracteres.';return}
   if(senha!==$('#lgPass2').value){err.textContent='As senhas não conferem.';return}
-  b.disabled=true;const u={id:novoId('u'),nome,login,nivel:'admin',ativo:true,criado:stamp()};await defineSenha(u,senha);ACC.usuarios.push(u);
-  try{await saveAcc()}catch(x){b.disabled=false;err.textContent='Não foi possível salvar o usuário neste navegador.';return}
-  b.disabled=false;toast('Administrador criado. Cadastre os demais em Administração › Usuários.');entrar(u);return}
- const u=ACC.usuarios.find(x=>x.login===login);b.disabled=true;
- const ok=u&&u.hash===await hashSenha(senha,u.sal);await new Promise(r=>setTimeout(r,ok?0:600));b.disabled=false;
- if(!ok){err.textContent='Usuário ou senha incorretos.';$('#lgPass').select();return}
- if(u.ativo===false){err.textContent='Este acesso está desativado. Fale com o administrador.';return}
- $('#lgPass').value='';entrar(u)});
+  b.disabled=true;criandoAdmin=true;
+  try{const cred=await FB.U.createUserWithEmailAndPassword(auth,email,senha),uid=cred.user.uid,p={nome,email,nivel:'admin',ativo:true,criado:stamp()};
+   const bt=FB.F.writeBatch(db);bt.set(dref('usuarios',uid),p);bt.set(dref('sistema','bootstrap'),{uid,criado:stamp()});await bt.commit();
+   await FB.F.setDoc(dref('sistema','matriz'),MATRIZ0);
+   await entrar({id:uid,...p});toast('Administrador criado. Cadastre os demais em Administração › Usuários.');migrarLocal(true)}
+  catch(x){err.textContent=x&&x.code&&x.code.startsWith('auth/')?erroAuth(x):erroFs(x);try{await FB.U.signOut(auth)}catch(y){}}
+  finally{b.disabled=false;criandoAdmin=false}return}
+ b.disabled=true;try{await FB.U.signInWithEmailAndPassword(auth,email,senha);$('#lgPass').value=''}catch(x){err.textContent=erroAuth(x);$('#lgPass').select()}finally{b.disabled=false}});
+$('#lgEsq').addEventListener('click',async()=>{const email=emailNorm($('#lgUser').value);$('#lgErr').textContent='';
+ if(!emailOk(email)){$('#lgErr').textContent='Digite seu e-mail no campo acima e clique de novo em "Esqueci minha senha".';$('#lgUser').focus();return}
+ try{await FB.U.sendPasswordResetEmail(auth,email)}catch(x){if(x.code==='auth/network-request-failed'){$('#lgErr').textContent=erroAuth(x);return}}
+ $('#lgOk').textContent='Se este e-mail estiver cadastrado, você receberá em instantes um link para criar uma nova senha (confira também o spam).'});
+
 /* tela de usuários */
+const ativos=()=>ACC.usuarios.filter(u=>!u.excluido);
 const podeGerir=u=>!!usu&&(usu.nivel==='admin'||(gereUsr()&&u.nivel==='usuario'));
-function vUsr(){const lst=ACC.usuarios.slice().sort((a,b)=>Object.keys(NIVEIS).indexOf(a.nivel)-Object.keys(NIVEIS).indexOf(b.nivel)||a.nome.localeCompare(b.nome,'pt-BR'));
+function vUsr(){const lst=ativos().sort((a,b)=>Object.keys(NIVEIS).indexOf(a.nivel)-Object.keys(NIVEIS).indexOf(b.nivel)||String(a.nome).localeCompare(b.nome,'pt-BR'));
  $('#usrInfo').textContent=usu.nivel==='admin'?'Você pode cadastrar administradores, masters e usuários.':'Como Master, você pode cadastrar e editar usuários do nível Usuário.';
- $('#tUsr').innerHTML=lst.map(u=>`<tr><td><b>${esc(u.nome)}</b>${u.id===usu.id?' <span class="sm">(você)</span>':''}</td><td>${esc(u.login)}</td><td><span class="nv ${u.nivel}">${NIVEIS[u.nivel]}</span></td>
+ $('#tUsr').innerHTML=lst.map(u=>`<tr><td><b>${esc(u.nome)}</b>${u.id===usu.id?' <span class="sm">(você)</span>':''}</td><td>${esc(u.email)}</td><td><span class="nv ${u.nivel}">${NIVEIS[u.nivel]}</span></td>
   <td class="${u.ativo===false?'off':''}">${u.ativo===false?'Desativado':'Ativo'}</td><td class="sm">${u.ultimo?esc(brs(u.ultimo)):'Nunca'}</td>
-  <td class="num">${podeGerir(u)?`<button type="button" class="mini" data-ued="${u.id}">Editar</button> ${u.id!==usu.id?`<button type="button" class="mini del" data-udel="${u.id}">Excluir</button>`:''}`:''}</td></tr>`).join('')}
+  <td class="num">${podeGerir(u)?`<button type="button" class="mini" data-ued="${u.id}">Editar</button> <button type="button" class="mini" data-urs="${u.id}">Redefinir senha</button>${u.id!==usu.id?` <button type="button" class="mini del" data-udel="${u.id}">Excluir</button>`:''}`:''}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Nenhum usuário.</td></tr>'}
 let umCtx=null;
 function abreUsr(modo,u){umCtx={modo,u};const nv=$('#umNivel');
  nv.innerHTML=Object.entries(NIVEIS).filter(([k])=>usu.nivel==='admin'||k==='usuario').map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
- $$('#umF [data-um]').forEach(el=>{const t=el.dataset.um;el.hidden=modo==='minha'?t==='dados':t==='atual'});
- $('#umErr').textContent='';$('#umAtual').value=$('#umSenha').value=$('#umSenha2').value='';
+ $$('#umF [data-um]').forEach(el=>{const t=el.dataset.um;el.hidden=modo==='minha'?t==='dados':modo==='editar'?t!=='dados':t==='atual'});
+ $('#umErr').textContent='';$('#umAtual').value=$('#umSenha').value=$('#umSenha2').value='';$('#umLogin').disabled=modo==='editar';
  if(modo==='minha'){$('#umSub').textContent=`${usu.nome} · ${NIVEIS[usu.nivel]}`;$('#umT').textContent='Alterar minha senha';$('#umSenhaL').textContent='Nova senha';$('#umHint').textContent='Mínimo de 6 caracteres.'}
- else{$('#umSub').textContent='Usuário';$('#umT').textContent=u?'Editar usuário':'Novo usuário';$('#umSenhaL').textContent=u?'Nova senha':'Senha';
-  $('#umHint').textContent=u?'Deixe em branco para manter a senha atual.':'Mínimo de 6 caracteres. Informe a senha à pessoa e peça que a troque no primeiro acesso.';
-  $('#umNome').value=u?u.nome:'';$('#umLogin').value=u?u.login:'';nv.value=u?u.nivel:'usuario';$('#umAtivo').checked=u?u.ativo!==false:true;
-  const proprio=u&&u.id===usu.id;nv.disabled=proprio;$('#umAtivo').disabled=proprio}
+ else{$('#umSub').textContent='Usuário';$('#umT').textContent=u?'Editar usuário':'Novo usuário';$('#umSenhaL').textContent='Senha inicial';
+  $('#umHint').textContent='Mínimo de 6 caracteres. Informe a senha à pessoa; ela pode trocá-la depois clicando no próprio nome.';
+  $('#umNome').value=u?u.nome:'';$('#umLogin').value=u?u.email:'';nv.value=u?u.nivel:'usuario';$('#umAtivo').checked=u?u.ativo!==false:true;
+  const proprio=u&&u.id===usu.id;nv.disabled=!!proprio;$('#umAtivo').disabled=!!proprio}
  abrirMd('usrMd');setTimeout(()=>(modo==='minha'?$('#umAtual'):$('#umNome')).focus(),50)}
 $('#usrChip').addEventListener('click',()=>abreUsr('minha'));
 $('#usrNovo').addEventListener('click',()=>abreUsr('novo',null));
-$('#tUsr').addEventListener('click',async e=>{const ed=e.target.closest('[data-ued]'),dl=e.target.closest('[data-udel]');
+$('#tUsr').addEventListener('click',async e=>{const ed=e.target.closest('[data-ued]'),rs=e.target.closest('[data-urs]'),dl=e.target.closest('[data-udel]');
  if(ed){abreUsr('editar',ACC.usuarios.find(u=>u.id===ed.dataset.ued));return}
+ if(rs){const u=ACC.usuarios.find(x=>x.id===rs.dataset.urs);if(!u||!confirma(rs,'Redefinir senha'))return;
+  try{await FB.U.sendPasswordResetEmail(auth,u.email);toast(`Enviamos para ${u.email} um link para criar uma nova senha.`)}catch(x){toast(erroAuth(x))}return}
  if(dl){const u=ACC.usuarios.find(x=>x.id===dl.dataset.udel);if(!u||!podeGerir(u)||!confirma(dl))return;
-  if(u.nivel==='admin'&&ACC.usuarios.filter(x=>x.nivel==='admin'&&x.id!==u.id&&x.ativo!==false).length<1){toast('Não é possível excluir o último administrador.');return}
-  ACC.usuarios=ACC.usuarios.filter(x=>x.id!==u.id);await saveAcc();vUsr();toast(`Usuário ${u.nome} excluído.`)}});
-$('#umF').addEventListener('submit',async e=>{e.preventDefault();const err=$('#umErr'),{modo,u}=umCtx,s1=$('#umSenha').value,s2=$('#umSenha2').value;err.textContent='';
- if(modo==='minha'){if(usu.hash!==await hashSenha($('#umAtual').value,usu.sal)){err.textContent='Senha atual incorreta.';return}
-  if(s1.length<6){err.textContent='A nova senha precisa ter ao menos 6 caracteres.';return}if(s1!==s2){err.textContent='As senhas não conferem.';return}
-  await defineSenha(usu,s1);await saveAcc();fecharMd('usrMd');toast('Senha alterada.');return}
- const nome=$('#umNome').value.trim(),login=loginNorm($('#umLogin').value),nivel=$('#umNivel').value,ativo=$('#umAtivo').checked;
- if(!nome||!login){err.textContent='Informe nome e usuário.';return}
- if(!/^[a-z0-9._@-]{3,40}$/.test(login)){err.textContent='Usuário: de 3 a 40 letras, números, ponto, hífen ou @, sem espaços.';return}
- if(ACC.usuarios.some(x=>x.login===login&&(!u||x.id!==u.id))){err.textContent='Já existe um usuário com esse login.';return}
+  if(u.nivel==='admin'&&ativos().filter(x=>x.nivel==='admin'&&x.id!==u.id&&x.ativo!==false).length<1){toast('Não é possível excluir o último administrador.');return}
+  try{await FB.F.updateDoc(dref('usuarios',u.id),{ativo:false,excluido:true});toast(`Acesso de ${u.nome} excluído.`)}catch(x){toast(erroFs(x))}}});
+$('#umF').addEventListener('submit',async e=>{e.preventDefault();const err=$('#umErr'),{modo,u}=umCtx,s1=$('#umSenha').value,s2=$('#umSenha2').value,ok=$('#umOk');err.textContent='';
+ if(modo==='minha'){if(s1.length<6){err.textContent='A nova senha precisa ter ao menos 6 caracteres.';return}if(s1!==s2){err.textContent='As senhas não conferem.';return}
+  ok.disabled=true;try{await FB.U.reauthenticateWithCredential(auth.currentUser,FB.U.EmailAuthProvider.credential(auth.currentUser.email,$('#umAtual').value));
+   await FB.U.updatePassword(auth.currentUser,s1);fecharMd('usrMd');toast('Senha alterada.')}
+  catch(x){err.textContent=/credential|wrong-password/.test(x.code||'')?'Senha atual incorreta.':erroAuth(x)}finally{ok.disabled=false}return}
+ const nome=$('#umNome').value.trim(),email=emailNorm($('#umLogin').value),nivel=$('#umNivel').value,ativo=$('#umAtivo').checked;
+ if(!nome){err.textContent='Informe o nome.';return}
  if(usu.nivel!=='admin'&&nivel!=='usuario'){err.textContent='Você só pode cadastrar usuários do nível Usuário.';return}
- if(!u||s1){if(s1.length<6){err.textContent='A senha precisa ter ao menos 6 caracteres.';return}if(s1!==s2){err.textContent='As senhas não conferem.';return}}
- if(u&&u.nivel==='admin'&&(nivel!=='admin'||!ativo)&&ACC.usuarios.filter(x=>x.nivel==='admin'&&x.id!==u.id&&x.ativo!==false).length<1){err.textContent='É preciso manter ao menos um administrador ativo.';return}
- const alvo=u||{id:novoId('u'),criado:stamp()};Object.assign(alvo,{nome,login,nivel:u&&u.id===usu.id?u.nivel:nivel,ativo:u&&u.id===usu.id?true:ativo});
- if(s1)await defineSenha(alvo,s1);if(!u)ACC.usuarios.push(alvo);await saveAcc();
- if(alvo.id===usu.id)aplicaPerm();fecharMd('usrMd');vUsr();toast(u?'Usuário atualizado.':`Usuário ${nome} criado.`)});
+ ok.disabled=true;
+ try{if(modo==='editar'){
+   if(u.nivel==='admin'&&(nivel!=='admin'||!ativo)&&ativos().filter(x=>x.nivel==='admin'&&x.id!==u.id&&x.ativo!==false).length<1){err.textContent='É preciso manter ao menos um administrador ativo.';return}
+   const prop=u.id===usu.id;await FB.F.updateDoc(dref('usuarios',u.id),{nome,nivel:prop?u.nivel:nivel,ativo:prop?true:ativo});fecharMd('usrMd');toast('Usuário atualizado.');return}
+  if(!emailOk(email)){err.textContent='Informe um e-mail válido.';return}
+  if(s1.length<6){err.textContent='A senha inicial precisa ter ao menos 6 caracteres.';return}if(s1!==s2){err.textContent='As senhas não conferem.';return}
+  const velho=ACC.usuarios.find(x=>x.email===email);
+  if(velho&&!velho.excluido){err.textContent='Já existe um usuário com esse e-mail.';return}
+  try{const a2=authSec(),cred=await FB.U.createUserWithEmailAndPassword(a2,email,s1);await FB.U.signOut(a2);
+   await FB.F.setDoc(dref('usuarios',cred.user.uid),{nome,email,nivel,ativo,criado:stamp(),criadoPor:usu.nome});
+   fecharMd('usrMd');toast(`Usuário ${nome} criado. Ele já pode entrar com o e-mail e a senha inicial.`)}
+  catch(x){if(x.code==='auth/email-already-in-use'&&velho){await FB.F.updateDoc(dref('usuarios',velho.id),{nome,nivel,ativo:true,excluido:false});await FB.U.sendPasswordResetEmail(auth,email);
+    fecharMd('usrMd');toast(`Acesso de ${nome} reativado. Enviamos para ${email} um link para definir a senha.`)}
+   else err.textContent=x.code&&x.code.startsWith('auth/')?erroAuth(x):erroFs(x)}}
+ catch(x){err.textContent=erroFs(x)}finally{ok.disabled=false}});
+
 /* matriz de acessos */
 function vAc(){const adm=usu.nivel==='admin';let g='';
  $('#acInfo').textContent=adm?'Defina o que os níveis Master e Usuário podem fazer. O Administrador tem acesso a tudo.':'Como Master, você define os acessos do nível Usuário, dentro das permissões que você possui.';
@@ -1208,13 +1290,36 @@ function vAc(){const adm=usu.nivel==='admin';let g='';
 $('#tAc').addEventListener('change',async e=>{const t=e.target;if(!t.dataset.n)return;const n=t.dataset.n,k=t.dataset.k;
  if(n==='master'&&usu.nivel!=='admin'){t.checked=!t.checked;return}
  if(n==='usuario'&&(k==='usuarios'||(usu.nivel!=='admin'&&!ACC.matriz.master[k]))){t.checked=!t.checked;return}
- ACC.matriz[n][k]=t.checked;await saveAcc();if(n==='master')vAc();toast('Acesso atualizado.')});
-$('#acPadrao').addEventListener('click',async e=>{if(!confirma(e.target,'Restaurar padrão'))return;ACC.matriz=clone(MATRIZ0);await saveAcc();vAc();toast('Matriz restaurada para o padrão.')});
-async function iniciarAcesso(){try{const a=await idb.get(DB_ACC);if(a&&Array.isArray(a.usuarios))ACC={usuarios:a.usuarios,matriz:{...clone(MATRIZ0),...(a.matriz||{})}}}catch(e){}
- for(const n of ['master','usuario'])ACC.matriz[n]={...MATRIZ0[n],...ACC.matriz[n]};
- let s=null;try{s=JSON.parse(sessionStorage.getItem(SK)||'null')}catch(e){}
- const u=s&&Date.now()-s.t<INATIVO&&ACC.usuarios.find(x=>x.id===s.id&&x.ativo!==false);
- if(u)entrar(u);else mostraLogin()}
+ const novo=clone(ACC.matriz);novo[n][k]=t.checked;
+ try{await FB.F.setDoc(dref('sistema','matriz'),usu.nivel==='admin'?novo:{master:ACC.matriz.master,usuario:novo.usuario});toast('Acesso atualizado.')}catch(x){t.checked=!t.checked;toast(erroFs(x))}});
+$('#acPadrao').addEventListener('click',async e=>{if(!confirma(e.target,'Restaurar padrão'))return;try{await FB.F.setDoc(dref('sistema','matriz'),MATRIZ0);toast('Matriz restaurada para o padrão.')}catch(x){toast(erroFs(x))}});
+
+/* leva os dados que estavam só neste navegador para a nuvem (somente administrador) */
+async function migrarLocal(auto){if(!usu||usu.nivel!=='admin')return;
+ for(let i=0;i<50&&!(cfgPronto&&cadPronto);i++)await new Promise(r=>setTimeout(r,200));
+ let it=null,cd=null,cg=null,lg=null;try{[it,cd,cg,lg]=await Promise.all([idb.get(DB_ITENS),idb.get(DB_CAD),idb.get(DB_CFG),idb.get(DB_LOGOS)])}catch(e){}
+ if(!Array.isArray(it)){try{it=JSON.parse(localStorage.getItem(LK)||'null')}catch(e){}}
+ const reais=(Array.isArray(it)?it:[]).filter(f=>f&&f.id&&!f.exemplo&&!items.some(x=>x.id===f.id));
+ if(cg&&typeof cg==='object'){cfg={...CFG0,...cfg,...cg,tema:cfg.tema};cfgSalvo='';saveCfg()}
+ if(lg&&(lg.logoRel||lg.logoTela)){cfg.logoRel=lg.logoRel||'';cfg.logoTela=lg.logoTela||'';try{await saveLogos()}catch(e){}}
+ if(cd&&Array.isArray(cd.docs))cad={...clone(CAD0),...cd};cadSalvo='';saveCad();
+ if(!reais.length){if(!auto)toast('Não há dados deste navegador para enviar: tudo já está na nuvem.');return}
+ toast(`Enviando ${reais.length} fornecedor(es) deste navegador para a nuvem…`);let arqN=0;
+ for(const f of reais)for(const[k,a]of Object.entries(f.arqs||{})){if(a.driveId)continue;
+  try{const v=await idb.get(f.id+'/'+k);if(v&&v.blob&&apiOk()){a.driveId=await enviarDrive({razao:f.razao,cnpj:f.cnpj},k,v.blob,a.nome||v.nome);arqN++}}catch(e){}}
+ items=[...items,...reais];saveLocal();toast(`${reais.length} fornecedor(es) e ${arqN} arquivo(s) enviados para a nuvem.`)}
+$('#migrar').addEventListener('click',()=>migrarLocal(false));
+
+async function iniciarAcesso(){
+ if(FB_CONFIG.apiKey.startsWith('__')){mostraLogin('Sistema ainda não conectado ao banco de dados. Fale com o administrador.');return}
+ try{await carregarFB()}catch(e){mostraLogin('Não foi possível conectar ao servidor. Verifique a internet e recarregue a página.');return}
+ let primeira=true;
+ FB.U.onAuthStateChanged(auth,async user=>{if(criandoAdmin)return;
+  if(!user){if(usu)sairSessao();else if(primeira)mostraLogin();primeira=false;return}primeira=false;
+  try{const p=await FB.F.getDoc(dref('usuarios',user.uid));
+   if(!p.exists()||p.data().ativo===false||p.data().excluido){await FB.U.signOut(auth);mostraLogin('Este acesso está desativado ou não existe. Fale com o administrador.');return}
+   if(!usu)await entrar({id:user.uid,...p.data()})}
+  catch(e){mostraLogin('Não foi possível carregar seu acesso: '+erroFs(e))}})}
 
 /* ---------- instalação como app (PWA) ---------- */
 const IK='homologacao-app-instalado';
@@ -1244,17 +1349,11 @@ atualizaInstalar();
 
 /* ---------- início ---------- */
 (async()=>{
- let it,cd,lg,cg;try{[it,cd,lg,cg]=await Promise.all([idb.get(DB_ITENS),idb.get(DB_CAD),idb.get(DB_LOGOS),idb.get(DB_CFG)])}catch(e){}
- if(cg&&typeof cg==='object')cfg={...CFG0,...cfg,...cg,logoRel:cfg.logoRel,logoTela:cfg.logoTela};
- if(Array.isArray(it))items=it;
- else{let raw=null;try{raw=localStorage.getItem(LK)}catch(e){}  // migra do armazenamento antigo
-  if(raw===null)items=clone(EXEMPLOS);else{try{items=JSON.parse(raw);if(!Array.isArray(items))items=[]}catch(e){items=[]}}
-  saveLocal()}
- if(cd&&Array.isArray(cd.docs))cad={...clone(CAD0),...cd};else{try{if(localStorage.getItem(DK)!==null)saveCad()}catch(e){}}
- if(lg){cfg.logoRel=lg.logoRel||'';cfg.logoTela=lg.logoTela||''}else if(cfg.logoRel||cfg.logoTela){try{await saveLogos()}catch(e){}}
- saveCfg();
- buildFicha();aplicaCfg();fsLabel();sbLabel();await iniciarAcesso();
- sincronizar(true);setInterval(()=>{if(document.visibilityState==='visible')sincronizar(true)},5*60*1000);
+ let lg,cg;try{[lg,cg]=await Promise.all([idb.get(DB_LOGOS),idb.get(DB_CFG)])}catch(e){}
+ if(cg&&typeof cg==='object')cfg={...CFG0,...cfg,...cg,tema:cfg.tema};
+ if(lg){cfg.logoRel=lg.logoRel||'';cfg.logoTela=lg.logoTela||''}
+ buildFicha();aplicaCfg();fsLabel();sbLabel();render();await iniciarAcesso();
+ setInterval(()=>{if(document.visibilityState==='visible')sincronizar(true)},5*60*1000);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sincronizar(true)});
 })();
 }

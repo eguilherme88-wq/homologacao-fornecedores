@@ -12,13 +12,18 @@ Sistema de homologação e qualificação de fornecedores em um único arquivo H
 - Backup/importação em JSON e exportação CSV
 - Tema claro/escuro
 
+## Dados na nuvem (Firebase)
+- Projeto Firebase **partner-homologacao-essencis** (Firestore em São Paulo + Authentication por e-mail e senha).
+- Fornecedores, cadastros, configurações, usuários e matriz de acessos ficam no Firestore e são sincronizados em tempo real entre todos os usuários e dispositivos (funciona offline e envia quando a conexão volta).
+- Os arquivos dos documentos ficam no Google Drive da empresa, pelo script do portal (`apps-script/Codigo.gs`).
+- As regras de segurança (`firestore.rules`) aplicam a matriz de acessos no servidor.
+- No primeiro acesso, o sistema pede a criação do Administrador e envia para a nuvem os dados que estavam no navegador.
+
 ## Usuários e matriz de acessos
-- No primeiro acesso, o sistema pede a criação do **Administrador**.
 - **Administrador**: acesso a tudo; cadastra administradores, masters e usuários; define na Matriz de acessos o que Master e Usuário podem fazer.
-- **Master**: o que o administrador liberar; se tiver a permissão "Gerenciar usuários", cadastra usuários do nível Usuário e define os acessos deles, sem ultrapassar as próprias permissões.
+- **Master**: o que o administrador liberar; com "Gerenciar usuários", cadastra usuários do nível Usuário e define os acessos deles.
 - **Usuário**: o que estiver liberado na matriz.
-- Senhas guardadas com PBKDF2 (SHA-256). Sessão encerrada após 60 minutos sem uso. O histórico da ficha registra quem fez cada alteração.
-- Os usuários ficam no navegador junto com os dados e vão no Backup. O controle é feito no próprio navegador: protege contra uso indevido no dia a dia, mas não substitui um servidor com autenticação.
+- Login por e-mail e senha; "Esqueci minha senha" e "Redefinir senha" enviam link por e-mail. Desativar ou excluir bloqueia o acesso na hora. O histórico da ficha registra quem fez cada alteração.
 
 ## Portal do fornecedor online
 Ao solicitar documentos, o fornecedor recebe um **link** (por e-mail ou WhatsApp), anexa os arquivos pelo navegador e eles chegam sozinhos na ficha do fornecedor, marcados como *recebidos, a conferir*. Os arquivos ficam no Google Drive de quem configurou.

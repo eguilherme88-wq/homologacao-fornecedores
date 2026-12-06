@@ -2,7 +2,7 @@
    Os caches usam o prefixo exclusivo "homologacao-fornecedores-" e só esses são apagados
    na atualização: os outros apps publicados no mesmo domínio (github.io) não são afetados. */
 const PREFIXO = 'homologacao-fornecedores-';
-const CACHE = PREFIXO + 'v5';
+const CACHE = PREFIXO + 'v6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-192.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './portal.html', './apps-script/Codigo.gs'];
 const ESCOPO = new URL('./', self.location).href;
@@ -21,7 +21,8 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET') return;
   const url = new URL(r.url);
-  const fonte = url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com';
+  const fonte = url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com'
+    || (url.host === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/'));
   if (!r.url.startsWith(ESCOPO) && !fonte) return; // nada fora deste app
 
   // Páginas: rede primeiro (recebe atualizações), cache se estiver offline.
