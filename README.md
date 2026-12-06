@@ -1,4 +1,4 @@
-# Homologação de fornecedores
+# Homologação de fornecedores críticos
 
 Sistema de homologação e qualificação de fornecedores em um único arquivo HTML, sem servidor.
 

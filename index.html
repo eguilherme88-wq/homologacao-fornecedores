@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Homologação de fornecedores</title>
+<title>Homologação de fornecedores críticos</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -107,7 +107,7 @@ body.col .sb .lb{display:none}body.col .sb a{justify-content:center;padding:0;ma
 
 <div class="app">
 <header class="tb">
-  <div class="brand"><img id="logoTela" class="logo" alt="Logomarca" hidden><span class="tt">Homologação de fornecedores</span></div>
+  <div class="brand"><img id="logoTela" class="logo" alt="Logomarca" hidden><span class="tt">Homologação de fornecedores críticos</span></div>
   <div class="tbr">
     <button class="out inst" id="instalar" type="button" title="Instalar app" aria-label="Instalar app" hidden><svg class="i"><use href="#i-inst"/></svg><span>Instalar app</span></button>
     <span class="sep" id="instSep" hidden></span>
@@ -365,7 +365,7 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
 </div></div>
 
 <div class="md" id="instMd" hidden role="dialog" aria-label="Instalar o app"><div class="mdc" style="width:min(520px,100%)">
-  <div class="mdh"><div><p class="sm">Instalar o app</p><h2>Homologação de fornecedores</h2></div><button class="x" type="button" data-close aria-label="Fechar">×</button></div>
+  <div class="mdh"><div><p class="sm">Instalar o app</p><h2>Homologação de fornecedores críticos</h2></div><button class="x" type="button" data-close aria-label="Fechar">×</button></div>
   <div class="mdb">
     <div class="how" id="instPassos"></div>
     <p class="sm" style="margin:14px 0 0">No iPhone e no iPad, o app instalado guarda os dados separados do navegador. Para levar o que já está cadastrado, use <b>Configurações › Dados › Backup</b> aqui e <b>Importar backup</b> no app.</p>
@@ -374,7 +374,7 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
 </div></div>
 
 <div class="lg" id="login" hidden><form class="lgc" id="lgF" autocomplete="on" novalidate>
-  <div class="lgb"><img id="lgLogo" alt="" hidden><div><p class="sm" id="lgEmp"></p><h1>Homologação de fornecedores</h1></div></div>
+  <div class="lgb"><img id="lgLogo" alt="" hidden><div><p class="sm" id="lgEmp"></p><h1>Homologação de fornecedores críticos</h1></div></div>
   <p class="sm" id="lgTxt">Entre com seu usuário e senha.</p>
   <div id="lgSetup" hidden><label class="f">Seu nome<input id="lgNome" autocomplete="name"></label></div>
   <label class="f">Usuário<input id="lgUser" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
@@ -878,7 +878,7 @@ $('#tAva').addEventListener('click',e=>{const b=e.target.closest('[data-del]');i
 
 /* ---------- relatórios ---------- */
 function cab(t){return`<div class="ph">${cfg.logoRel?`<img src="${esc(cfg.logoRel)}" alt="">`:''}<div>${cfg.empresa?`<b>${esc(cfg.empresa)}</b>`:''}<h1>${esc(t)}</h1></div><span>Emitido em ${esc(brs(stamp()))}</span></div>`}
-const rod=()=>`<p class="pf">Sistema de homologação de fornecedores · © ${ANO} Partner Sistemas Modulares</p>`;
+const rod=()=>`<p class="pf">Sistema de homologação de fornecedores críticos · © ${ANO} Partner Sistemas Modulares</p>`;
 function fichaHtml(f){const di=docInfo(f),s=nota(f),st=stAt(f),h=hoje(),row=(a,b)=>`<tr><th>${a}</th><td>${esc(b||'—')}</td></tr>`;
  return cab('Ficha de homologação de fornecedor')+`<h2>${esc(f.razao||'Sem nome')}</h2><p>Status: <b>${ST[st]}</b> · Nota final: <b>${nf(s)}</b> · Válido até: <b>${br(f.validade)}</b></p>
  <h3>Dados cadastrais</h3><table class="kv">${row('Razão social',f.razao)}${row('Nome fantasia',f.fantasia)}${row('CNPJ',f.cnpj)}${row('Categoria',f.categoria)}${row('Criticidade',critNome(f.crit))}${row('Contato',[f.contato,f.email,f.tel].filter(Boolean).join(' · '))}${row('Cidade / UF',f.cidade)}${row('Produtos ou serviços',f.escopo)}</table>

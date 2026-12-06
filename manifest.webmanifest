@@ -1,8 +1,8 @@
 {
   "id": "/homologacao-fornecedores/",
-  "name": "Homologação de fornecedores",
+  "name": "Homologação de fornecedores críticos",
   "short_name": "Homologação",
-  "description": "Cadastro, documentação, avaliação e parecer de homologação de fornecedores.",
+  "description": "Cadastro, documentação, avaliação e parecer de homologação de fornecedores críticos.",
   "lang": "pt-BR",
   "dir": "ltr",
   "start_url": "./",
