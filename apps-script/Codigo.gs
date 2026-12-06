@@ -11,6 +11,8 @@
  *  4. Copie a URL que termina em /exec e cole em Configurações › Portal online, no sistema.
  */
 const CHAVE = '__CHAVE__';
+// ID da pasta do Google Drive onde os documentos serão guardados (vazio = cria uma pasta nova).
+const PASTA_ID = '__PASTA__';
 const NOME_PASTA = 'Homologação de fornecedores — documentos recebidos';
 const NOME_PLANILHA = 'Homologação de fornecedores — portal';
 const LIMITE = 10 * 1024 * 1024;
@@ -43,6 +45,7 @@ function planilha_() {
 
 function pasta_() {
   const p = props_();
+  if (PASTA_ID && PASTA_ID.indexOf('__') !== 0) return DriveApp.getFolderById(PASTA_ID);
   const id = p.getProperty('PASTA');
   if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
   const f = DriveApp.createFolder(NOME_PASTA);
