@@ -38,7 +38,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
-<script>try{if(innerWidth<760||localStorage.getItem('homologacao-ui-col')==='1')document.body.classList.add('col')}catch(e){}</script>
+<script>document.body.classList.add('locked');try{if(innerWidth<760||localStorage.getItem('homologacao-ui-col')==='1')document.body.classList.add('col')}catch(e){}</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
 <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></symbol>
@@ -52,6 +52,9 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <symbol id="i-fsx" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
 <symbol id="i-exit" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/></symbol>
 <symbol id="i-inst" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
 <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v13M8 7l4-4 4 4M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></symbol>
 <symbol id="i-plusq" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></symbol>
@@ -88,11 +91,14 @@ body.col .sb .lb{display:none}body.col .sb a{justify-content:center;padding:0;ma
 <nav class="sb" id="sb" aria-label="Menu principal">
   <div class="sbh"><span class="lb">Menu</span></div>
   <a href="#fornecedores" data-v="fornecedores" title="Fornecedores"><svg class="i"><use href="#i-list"/></svg><span class="lb">Fornecedores</span></a>
-  <p class="sbg"><span class="lb">Cadastros</span></p>
-  <a href="#categorias" data-v="categorias" title="Categorias"><svg class="i"><use href="#i-tag"/></svg><span class="lb">Categorias</span></a>
-  <a href="#criticidade" data-v="criticidade" title="Criticidade"><svg class="i"><use href="#i-alert"/></svg><span class="lb">Criticidade</span></a>
-  <a href="#documentos" data-v="documentos" title="Documentos"><svg class="i"><use href="#i-doc"/></svg><span class="lb">Documentos</span></a>
-  <a href="#avaliacao" data-v="avaliacao" title="Avaliação"><svg class="i"><use href="#i-star"/></svg><span class="lb">Avaliação</span></a>
+  <p class="sbg" data-g="cad"><span class="lb">Cadastros</span></p>
+  <a href="#categorias" data-v="categorias" data-g="cad" title="Categorias"><svg class="i"><use href="#i-tag"/></svg><span class="lb">Categorias</span></a>
+  <a href="#criticidade" data-v="criticidade" data-g="cad" title="Criticidade"><svg class="i"><use href="#i-alert"/></svg><span class="lb">Criticidade</span></a>
+  <a href="#documentos" data-v="documentos" data-g="cad" title="Documentos"><svg class="i"><use href="#i-doc"/></svg><span class="lb">Documentos</span></a>
+  <a href="#avaliacao" data-v="avaliacao" data-g="cad" title="Avaliação"><svg class="i"><use href="#i-star"/></svg><span class="lb">Avaliação</span></a>
+  <p class="sbg" data-g="adm"><span class="lb">Administração</span></p>
+  <a href="#usuarios" data-v="usuarios" data-g="adm" title="Usuários"><svg class="i"><use href="#i-users"/></svg><span class="lb">Usuários</span></a>
+  <a href="#acessos" data-v="acessos" data-g="adm" title="Matriz de acessos"><svg class="i"><use href="#i-lock"/></svg><span class="lb">Matriz de acessos</span></a>
   <div class="sbsp"></div>
   <a href="#configuracoes" data-v="configuracoes" title="Configurações"><svg class="i"><use href="#i-gear"/></svg><span class="lb">Configurações</span></a>
   <button class="sbt" id="sbt" type="button" aria-controls="sb"><svg class="i"><use href="#i-chev"/></svg></button>
@@ -105,6 +111,8 @@ body.col .sb .lb{display:none}body.col .sb a{justify-content:center;padding:0;ma
   <div class="tbr">
     <button class="out inst" id="instalar" type="button" title="Instalar app" aria-label="Instalar app" hidden><svg class="i"><use href="#i-inst"/></svg><span>Instalar app</span></button>
     <span class="sep" id="instSep" hidden></span>
+    <button class="out usr" id="usrChip" type="button" title="Minha conta · alterar senha"><svg class="i"><use href="#i-user"/></svg><span id="usrNome"></span><em id="usrNivel"></em></button>
+    <span class="sep"></span>
     <button class="ib" id="tLight" type="button" title="Tema claro" aria-label="Tema claro"><svg class="i"><use href="#i-sun"/></svg></button>
     <button class="ib" id="tDark" type="button" title="Tema escuro" aria-label="Tema escuro"><svg class="i"><use href="#i-moon"/></svg></button>
     <button class="ib" id="fs" type="button" title="Tela cheia" aria-label="Tela cheia"><svg class="i"><use id="fsIco" href="#i-fs"/></svg></button>
@@ -141,7 +149,7 @@ td{padding:12px 14px;border-bottom:1px solid var(--ru);vertical-align:middle}#ro
 </style>
 <section data-view="fornecedores"><div class="wrap">
   <div class="vh"><div><h1 class="vt">Fornecedores</h1><p class="sm" id="sync"></p></div>
-    <div class="acts"><button class="btn s" type="button" data-sinc hidden>Buscar documentos recebidos</button><button class="btn s" id="rel" type="button">Imprimir relatório</button><button class="btn s pri" id="novo" type="button">+ Novo fornecedor</button></div></div>
+    <div class="acts"><button class="btn s" type="button" data-sinc hidden>Buscar documentos recebidos</button><button class="btn s" id="rel" type="button" data-perm="relatorios">Imprimir relatório</button><button class="btn s pri" id="novo" type="button" data-perm="forn.editar">+ Novo fornecedor</button></div></div>
   <div class="dist" id="dist" role="img" aria-label="Distribuição por status"></div>
   <div class="kpis" id="kpis"></div>
   <div class="tools">
@@ -208,20 +216,20 @@ td{padding:12px 14px;border-bottom:1px solid var(--ru);vertical-align:middle}#ro
 </style>
 <section data-view="configuracoes" hidden><div class="wrap cad cfg">
   <div class="vh"><div><h1 class="vt">Configurações</h1></div></div>
-  <section><h3>Empresa e logomarcas</h3>
+  <section data-perm="config"><h3>Empresa e logomarcas</h3>
     <label class="f">Nome da empresa<input id="cEmp" placeholder="Ex.: Indústria Exemplo S.A."><span class="hint">Aparece nos relatórios, no e-mail e no portal do fornecedor.</span></label>
     <div class="lgs">
       <div><b>Logomarca dos relatórios</b><span class="hint">Sai na ficha impressa, no relatório geral e no portal do fornecedor.</span><div class="pv" id="pv_logoRel"></div><div class="btns"><button class="btn s" type="button" data-logo="logoRel">Enviar imagem</button><button class="btn s ghost" type="button" data-rmlogo="logoRel">Remover</button></div></div>
       <div><b>Logomarca da tela</b><span class="hint">Aparece no canto superior esquerdo do sistema.</span><div class="pv" id="pv_logoTela"></div><div class="btns"><button class="btn s" type="button" data-logo="logoTela">Enviar imagem</button><button class="btn s ghost" type="button" data-rmlogo="logoTela">Remover</button></div></div>
     </div>
   </section>
-  <section><h3>Solicitação de documentos</h3>
+  <section data-perm="config"><h3>Solicitação de documentos</h3>
     <label class="f">Seu nome ou setor (assinatura do e-mail)<input id="cNome" placeholder="Ex.: Juliana Prado — Suprimentos"></label>
     <label class="f">E-mail para retorno dos documentos<input id="cMail" type="email" placeholder="suprimentos@suaempresa.com.br"></label>
     <label class="f">Prazo padrão para envio (dias)<input id="cPrazo" type="number" min="1" max="120" inputmode="numeric"></label>
     <label class="f">Link de upload (opcional)<input id="cLink" placeholder="https://"><span class="hint">Pasta do OneDrive, Google Drive ou Dropbox configurada para receber arquivos. Se preenchido, o link vai no e-mail como alternativa ao portal.</span></label>
   </section>
-  <section id="secPortal"><h3>Portal do fornecedor online</h3>
+  <section id="secPortal" data-perm="config"><h3>Portal do fornecedor online</h3>
     <p class="hint" style="margin:0 0 12px">Com o portal online, o fornecedor recebe um <b>link</b> por e-mail, anexa os documentos pelo navegador (computador ou celular) e eles chegam sozinhos na ficha do fornecedor, marcados para conferência. Os arquivos ficam guardados no seu Google Drive. Configuração única, gratuita, com sua conta Google.</p>
     <p id="apiSt" class="sm" style="margin:0 0 12px"></p>
     <div class="btns" style="margin-bottom:14px"><button class="btn s pri" type="button" id="apiGuia">Configurar portal online</button><button class="btn s" type="button" id="apiTest">Testar conexão</button></div>
@@ -229,10 +237,22 @@ td{padding:12px 14px;border-bottom:1px solid var(--ru);vertical-align:middle}#ro
     <label class="f">Pasta do Google Drive (opcional)<input id="cPasta" placeholder="Cole o link da pasta" inputmode="url"><span class="hint">Pasta onde os documentos recebidos serão guardados. Deixe vazio para o script criar uma pasta nova. Depois de alterar, copie o código do script de novo.</span></label>
     <label class="f">Chave de acesso<input id="cChave" autocomplete="off" spellcheck="false"><span class="hint">Já vem no código do script. Só altere para usar a mesma chave em outro computador ou no app do celular.</span></label>
   </section>
-  <section><h3>Dados</h3>
-    <div class="btns"><button class="btn s" type="button" id="csv">Baixar CSV</button><button class="btn s" type="button" id="bkp">Backup</button><button class="btn s" type="button" id="imp">Importar backup</button><button class="btn s" type="button" id="impR">Importar retorno do fornecedor</button><button class="btn s ghost" type="button" id="limpEx">Apagar exemplos</button></div>
+  <section data-perm="dados"><h3>Dados</h3>
+    <div class="btns"><button class="btn s" type="button" id="csv" data-perm="relatorios">Baixar CSV</button><button class="btn s" type="button" id="bkp">Backup</button><button class="btn s" type="button" id="imp">Importar backup</button><button class="btn s" type="button" id="impR">Importar retorno do fornecedor</button><button class="btn s ghost" type="button" id="limpEx">Apagar exemplos</button></div>
     <p class="hint">Os dados ficam salvos somente neste navegador e computador. Faça backup com frequência: o arquivo inclui fornecedores, cadastros, configurações e documentos anexados.</p>
   </section>
+</div></section>
+
+<section data-view="usuarios" hidden><div class="wrap cad">
+  <div class="vh"><div><h1 class="vt">Usuários</h1><p class="sm" id="usrInfo"></p></div><div class="acts"><button class="btn s pri" type="button" id="usrNovo">+ Novo usuário</button></div></div>
+  <div class="sheet"><table class="stack"><thead><tr><th>Nome</th><th>Usuário</th><th>Nível</th><th>Situação</th><th>Último acesso</th><th></th></tr></thead><tbody id="tUsr"></tbody></table></div>
+  <p class="sm" style="margin-top:12px">Os usuários ficam salvos neste navegador, junto com os dados. Para usar os mesmos usuários em outro computador ou no celular, faça Backup e Importar backup em Configurações. Mantenha ao menos dois administradores: não há como recuperar a senha se o único administrador a esquecer.</p>
+</div></section>
+
+<section data-view="acessos" hidden><div class="wrap cad">
+  <div class="vh"><div><h1 class="vt">Matriz de acessos</h1><p class="sm" id="acInfo"></p></div><div class="acts"><button class="btn s ghost" type="button" id="acPadrao">Restaurar padrão</button></div></div>
+  <div class="sheet"><table class="mtz"><thead><tr><th>Permissão</th><th class="c">Administrador</th><th class="c">Master</th><th class="c">Usuário</th></tr></thead><tbody id="tAc"></tbody></table></div>
+  <p class="sm" style="margin-top:12px">Consultar fornecedores é permitido a todos. As alterações valem a partir do próximo acesso de cada pessoa.</p>
 </div></section>
 </main>
 <footer class="ft">© <span id="ano">2026</span> Partner Sistemas Modulares. Todos os direitos reservados.</footer>
@@ -285,7 +305,7 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
       <label class="f w">Produtos ou serviços fornecidos<textarea name="escopo" rows="3"></textarea></label>
     </div></section>
     <section data-p="doc" hidden>
-      <div class="dtop"><p class="sm" id="docsum"></p><div class="btns"><button type="button" class="btn s" id="solBtn">Solicitar ao fornecedor</button><button type="button" class="btn s" data-sinc hidden>Buscar recebidos</button><button type="button" class="btn s" id="retBtn">Importar arquivo de retorno</button></div></div>
+      <div class="dtop"><p class="sm" id="docsum"></p><div class="btns"><button type="button" class="btn s" id="solBtn" data-perm="docs.solicitar">Solicitar ao fornecedor</button><button type="button" class="btn s" data-sinc hidden>Buscar recebidos</button><button type="button" class="btn s" id="retBtn" data-perm="docs.validar">Importar arquivo de retorno</button></div></div>
       <div class="dl" id="dl"></div>
     </section>
     <section data-p="ava" hidden>
@@ -305,7 +325,7 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
     </section>
     <section data-p="his" hidden><ul class="log" id="log"></ul></section>
   </form>
-  <div class="drf"><button type="button" class="btn s ghost" id="del">Excluir</button><span id="msg" aria-live="polite"></span><button type="button" class="btn s" id="impFicha">Imprimir ficha</button><button class="btn s pri" id="salvar" type="submit" form="fm">Salvar</button></div>
+  <div class="drf"><button type="button" class="btn s ghost" id="del">Excluir</button><span id="msg" aria-live="polite"></span><button type="button" class="btn s" id="impFicha" data-perm="relatorios">Imprimir ficha</button><button class="btn s pri" id="salvar" type="submit" form="fm">Salvar</button></div>
 </aside>
 
 <style>
@@ -353,13 +373,54 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
   <div class="mdf"><span class="st"></span><button class="btn s ghost" type="button" id="instJa">Já instalei</button><button class="btn s pri" type="button" data-close>Entendi</button></div>
 </div></div>
 
-<div class="bye" id="bye" hidden><div><img id="byeLogo" alt="" hidden><h2>Você saiu do sistema</h2><p>Seus dados continuam salvos neste navegador. Você já pode fechar esta aba ou janela.</p><button class="btn pri" type="button" id="voltar">Entrar novamente</button><p class="sm" style="margin-top:28px">© <span class="anoT">2026</span> Partner Sistemas Modulares. Todos os direitos reservados.</p></div></div>
+<div class="lg" id="login" hidden><form class="lgc" id="lgF" autocomplete="on" novalidate>
+  <div class="lgb"><img id="lgLogo" alt="" hidden><div><p class="sm" id="lgEmp"></p><h1>Homologação de fornecedores</h1></div></div>
+  <p class="sm" id="lgTxt">Entre com seu usuário e senha.</p>
+  <div id="lgSetup" hidden><label class="f">Seu nome<input id="lgNome" autocomplete="name"></label></div>
+  <label class="f">Usuário<input id="lgUser" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+  <label class="f">Senha<input id="lgPass" type="password" autocomplete="current-password"></label>
+  <div id="lgSetup2" hidden><label class="f">Confirmar senha<input id="lgPass2" type="password" autocomplete="new-password"></label></div>
+  <p class="err" id="lgErr" aria-live="polite"></p>
+  <button class="btn pri" type="submit" id="lgBtn" style="width:100%;justify-content:center">Entrar</button>
+  <button class="btn s ghost" type="button" id="lgInst" hidden style="justify-content:center"><svg class="i"><use href="#i-inst"/></svg>Instalar app neste dispositivo</button>
+  <p class="sm lgft">© <span class="anoT">2026</span> Partner Sistemas Modulares</p>
+</form></div>
+
+<div class="md" id="usrMd" hidden role="dialog" aria-label="Usuário"><div class="mdc" style="width:min(480px,100%)">
+  <div class="mdh"><div><p class="sm" id="umSub">Usuário</p><h2 id="umT">Novo usuário</h2></div><button class="x" type="button" data-close aria-label="Fechar">×</button></div>
+  <form class="mdb" id="umF" novalidate><div class="g">
+    <label class="f w" data-um="dados">Nome<input id="umNome" autocomplete="off"></label>
+    <label class="f" data-um="dados">Usuário (login)<input id="umLogin" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+    <label class="f" data-um="dados">Nível<select id="umNivel"></select></label>
+    <label class="ckl w" data-um="dados"><input type="checkbox" id="umAtivo" checked>Acesso ativo</label>
+    <label class="f w" data-um="atual">Senha atual<input id="umAtual" type="password" autocomplete="current-password"></label>
+    <label class="f" data-um="senha"><span id="umSenhaL">Senha</span><input id="umSenha" type="password" autocomplete="new-password"></label>
+    <label class="f" data-um="senha">Confirmar senha<input id="umSenha2" type="password" autocomplete="new-password"></label>
+    <span class="hint w" data-um="senha" id="umHint">Mínimo de 6 caracteres.</span>
+  </div></form>
+  <div class="mdf"><span class="st err" id="umErr" aria-live="polite"></span><button class="btn s ghost" type="button" data-close>Cancelar</button><button class="btn s pri" type="submit" form="umF" id="umOk">Salvar</button></div>
+</div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <input type="file" id="impf" accept=".json,application/json" hidden>
 <input type="file" id="retf" accept=".json,application/json" hidden>
 <input type="file" id="logoF" accept="image/*" hidden>
 <input type="file" id="docFile" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx" hidden>
 
+<style id="ui3">
+body.locked .app,body.locked .sb,body.locked .scrim{visibility:hidden}
+#instMd{z-index:70}
+.lg{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}
+.lgc{width:min(380px,100%);background:var(--pn);border:1px solid var(--line,var(--ru));border-radius:12px;padding:26px 26px 18px;box-shadow:0 12px 40px rgb(0 0 0/.08);display:grid;gap:12px}
+.lgb{display:flex;gap:12px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line,var(--ru))}.lgb img{max-height:42px;max-width:130px;object-fit:contain}.lgb h1{font-size:18px}.lgb .sm{margin:0}
+.lgc>.sm{margin:0}.lgc .err{margin:0;min-height:1em}.lgft{text-align:center;font-size:11px!important}
+.out.usr{gap:6px;font-weight:500}.out.usr em{font-style:normal;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:4px;background:var(--so);color:var(--mu)}
+@media(max-width:600px){.out.usr em{display:none}}
+.mtz td{padding:8px 12px}.mtz .c{text-align:center;width:120px}.mtz input{width:18px;height:18px;min-height:0;accent-color:var(--ink);cursor:pointer}.mtz input:disabled{cursor:not-allowed;opacity:.5}
+.mtz tr.grp td{background:var(--so);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);font-weight:600;padding:6px 12px}
+.nv{font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;background:var(--so);border:1px solid var(--ru)}.nv.admin{background:var(--ink);color:var(--bg);border-color:var(--ink)}.nv.master{border-color:var(--ink)}
+.off{color:var(--mu)}
+#dl.ro [data-anx],#dl.ro [data-rm]{display:none}#sug.ro #aplicar{display:none}
+</style>
 <style id="ui2">
 /* ===== Refinamento visual: escala compacta e acabamento profissional ===== */
 :root{--bg:light-dark(#efede9,#151412);--pn:light-dark(#fff,#1e1c1a);--so:light-dark(#f6f5f2,#272421);--ru:light-dark(#dedad3,#35312c);--line:light-dark(#ebe8e2,#2c2925);
@@ -619,15 +680,15 @@ const maskCnpj=v=>v.replace(/\D/g,'').slice(0,14).replace(/^(\d{2})(\d)/,'$1.$2'
 const allCats=()=>[...new Set([...cad.cats,...items.map(f=>f.categoria).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'pt-BR'));
 
 /* ---------- menu e telas ---------- */
-const VIEWS=['fornecedores','categorias','criticidade','documentos','avaliacao','configuracoes'];
+const VIEWS=['fornecedores','categorias','criticidade','documentos','avaliacao','configuracoes','usuarios','acessos'];
 const mobile=()=>innerWidth<=760;
 function sbLabel(){const col=document.body.classList.contains('col');$('#sbt').setAttribute('aria-label',col?'Abrir menu':'Recolher menu');$('#sbt').setAttribute('aria-expanded',String(!col))}
 $('#sbt').addEventListener('click',()=>{document.body.classList.toggle('col');if(!mobile())try{localStorage.setItem(UK,document.body.classList.contains('col')?'1':'0')}catch(e){}sbLabel()});
 $('#scrim').addEventListener('click',()=>{document.body.classList.add('col');sbLabel()});
-function ir(v){if(!VIEWS.includes(v))v='fornecedores';
+function ir(v){if(!VIEWS.includes(v)||!podeVer(v))v='fornecedores';if(!usu)return;
  $$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);
  $$('.sb a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- ({categorias:vCats,criticidade:vCrit,documentos:vDocs,avaliacao:vAva,configuracoes:vCfg,fornecedores:render})[v]();
+ ({categorias:vCats,criticidade:vCrit,documentos:vDocs,avaliacao:vAva,configuracoes:vCfg,fornecedores:render,usuarios:vUsr,acessos:vAc})[v]();
  if(mobile()){document.body.classList.add('col');sbLabel()}window.scrollTo(0,0)}
 addEventListener('hashchange',()=>ir(location.hash.slice(1)));
 
@@ -674,7 +735,7 @@ function buildFicha(){
  $('#limTxt').textContent=`Média ponderada de 0 a 10 · mínimo ${nfl(cad.lim.restr)} com restrição, ${nfl(cad.lim.plena)} para homologação plena`;
 }
 $('#stsel').innerHTML=['analise','homologado','restricao','reprovado','suspenso'].map(k=>`<option value="${k}">${ST[k]}</option>`).join('');
-function collect(){const fd=new FormData(fm),g=k=>String(fd.get(k)??'').trim(),o={};
+function collect(){const g=k=>String((fm.elements[k]&&fm.elements[k].value)??'').trim(),o={};
  for(const k of FIELDS)o[k]=g(k);
  o.docs=clone(cur&&cur.docs);for(const d of cad.docs)o.docs[d.k]={ok:fm.elements['dok_'+d.k].checked,venc:d.v?g('dv_'+d.k):''};
  o.notas=clone(cur&&cur.notas);for(const c of cad.aval){const v=g('n_'+c.k);o.notas[c.k]=v===''?'':Number(v)}
@@ -710,8 +771,8 @@ function histo(f){const l=(f&&f.log)||[];$('#log').innerHTML=l.length?l.slice().
 function abrir(id){cur=id?items.find(x=>x.id===id)||null:null;isNew=!cur;curId=cur?cur.id:novoId('f');
  arqs=clone(cur&&cur.arqs);fm.reset();fill(cur||{crit:critPad(),status:'analise'});fl();
  $('#drt').textContent=cur?cur.razao||'Sem nome':'Novo fornecedor';$('#drsub').textContent=cur?`${ST[stAt(cur)]} · atualizado em ${br(cur.atualizado)}`:'Ficha de homologação';
- $('#del').hidden=!cur;delArm=false;$('#del').textContent='Excluir';histo(cur);tab('cad');live();msg('');
- $('#ov').hidden=$('#dr').hidden=false;document.body.style.overflow='hidden';document.body.classList.add('drw');setTimeout(()=>fm.elements.razao.focus(),50)}
+ $('#del').hidden=!cur||!pode('forn.excluir');delArm=false;$('#del').textContent='Excluir';histo(cur);tab('cad');permFicha();live();msg('');
+ $('#ov').hidden=$('#dr').hidden=false;document.body.style.overflow='hidden';document.body.classList.add('drw');setTimeout(()=>{if(!fm.elements.razao.disabled)fm.elements.razao.focus()},50)}
 function fechar(){if(isNew&&curId&&!items.some(x=>x.id===curId))delPrefix(curId);
  $('#ov').hidden=$('#dr').hidden=true;document.body.style.overflow='';document.body.classList.remove('drw');curId=cur=null;isNew=false}
 $('#novo').addEventListener('click',()=>abrir(null));$('#fechar').addEventListener('click',fechar);$('#ov').addEventListener('click',fechar);
@@ -742,9 +803,9 @@ fm.addEventListener('submit',e=>{e.preventDefault();
  const mudouArq=cur&&JSON.stringify(cur.arqs||{})!==JSON.stringify(arqs);
  if(cur&&semMeta(cur)===semMeta(o)&&!mudouArq){msg('Nada foi alterado.');return}
  const t=stamp(),log=((cur&&cur.log)||[]).slice(-59),prevSt=cur?cur.status||'analise':null;
- if(!cur)log.push({t,m:'Fornecedor cadastrado'});
- if(prevSt!==o.status&&(cur||o.status!=='analise'))log.push({t,m:`Decisão: ${prevSt?ST[prevSt]+' → ':''}${ST[o.status]}${o.resp?' · '+o.resp:''}`});
- else if(cur)log.push({t,m:'Ficha atualizada'+(nota(o)!==nota(cur)?` · nota ${nf(nota(cur))} → ${nf(nota(o))}`:'')});
+ if(!cur)log.push({t,m:'Fornecedor cadastrado'+quem()});
+ if(prevSt!==o.status&&(cur||o.status!=='analise'))log.push({t,m:`Decisão: ${prevSt?ST[prevSt]+' → ':''}${ST[o.status]}${o.resp?' · '+o.resp:''}${quem()}`});
+ else if(cur)log.push({t,m:'Ficha atualizada'+(nota(o)!==nota(cur)?` · nota ${nf(nota(cur))} → ${nf(nota(o))}`:'')+quem()});
  const rec={...(cur||{}),...o,id:curId,arqs:clone(arqs),nota:nota(o),log,criado:(cur&&cur.criado)||t,atualizado:t};
  const i=items.findIndex(x=>x.id===curId);if(i<0)items.push(rec);else items[i]=rec;saveLocal();render();
  cur=rec;isNew=false;$('#drt').textContent=o.razao;$('#del').hidden=false;histo(cur);fl();live();msg('Salvo.')});
@@ -854,10 +915,7 @@ function sairFS(){if(emFS()){const p=(document.exitFullscreen||document.webkitEx
 $('#fs').addEventListener('click',()=>{if(emFS())sairFS();else{const el=document.documentElement,p=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(p&&p.catch)p.catch(()=>toast('O navegador não permitiu a tela cheia.'))}});
 const fsLabel=()=>{const on=emFS(),t=on?'Sair da tela cheia':'Tela cheia';$('#fs').title=t;$('#fs').setAttribute('aria-label',t);$('#fs').setAttribute('aria-pressed',on);$('#fsIco').setAttribute('href',on?'#i-fsx':'#i-fs')};
 document.addEventListener('fullscreenchange',fsLabel);document.addEventListener('webkitfullscreenchange',fsLabel);
-$('#sair').addEventListener('click',()=>{sairFS();if(!$('#dr').hidden)fechar();$$('.md').forEach(m=>m.hidden=true);
- const bl=$('#byeLogo');if(cfg.logoTela||cfg.logoRel){bl.src=cfg.logoTela||cfg.logoRel;bl.hidden=false}else bl.hidden=true;
- $('#bye').hidden=false;document.body.style.overflow='hidden';try{window.close()}catch(e){}});
-$('#voltar').addEventListener('click',()=>{$('#bye').hidden=true;document.body.style.overflow=''});
+$('#sair').addEventListener('click',()=>{sairFS();sairSessao()});
 
 /* ---------- configurações ---------- */
 function aplicaCfg(){aplicaTema();apiStatus();
@@ -883,7 +941,7 @@ $('#csv').addEventListener('click',()=>{const q=v=>`"${String(v??'').replace(/"/
  baixar(`fornecedores-${hoje()}.csv`,'﻿'+lines.join('\r\n'),'text/csv;charset=utf-8')});
 $('#bkp').addEventListener('click',async()=>{const b=$('#bkp');b.disabled=true;b.textContent='Gerando…';const arquivos=[];
  try{for(const k of await idb.keys()){const v=await idb.get(k);if(v&&v.blob)arquivos.push({key:String(k),nome:v.nome,tipo:v.tipo,dados:await b2d(v.blob)})}}catch(e){}
- baixar(`backup-homologacao-${hoje()}.json`,JSON.stringify({tipo:'backup-homologacao',versao:3,exportado:stamp(),config:cfg,cadastros:cad,fornecedores:items,arquivos}),'application/json');
+ baixar(`backup-homologacao-${hoje()}.json`,JSON.stringify({tipo:'backup-homologacao',versao:3,exportado:stamp(),config:cfg,cadastros:cad,fornecedores:items,acesso:ACC,arquivos}),'application/json');
  b.disabled=false;b.textContent='Backup';toast(`Backup gerado: ${items.length} fornecedor(es) e ${arquivos.length} arquivo(s).`)});
 $('#imp').addEventListener('click',()=>$('#impf').click());
 $('#impf').addEventListener('change',async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;
@@ -893,6 +951,7 @@ $('#impf').addEventListener('change',async e=>{const fl=e.target.files[0];e.targ
   for(const a of (j.arquivos||[])){if(a&&a.key&&typeof a.dados==='string'){try{await idb.set(String(a.key),{nome:String(a.nome||'arquivo'),tipo:String(a.tipo||''),blob:d2b(a.dados)});n++}catch(err){}}}
   if(j.config&&typeof j.config==='object'){cfg={...CFG0,...cfg,...j.config};saveCfg();try{await saveLogos()}catch(err){}}
   if(j.cadastros&&Array.isArray(j.cadastros.docs)){cad={...clone(CAD0),...j.cadastros}}saveCad();aplicaCfg();
+  if(j.acesso&&Array.isArray(j.acesso.usuarios)){const m=new Map(ACC.usuarios.map(u=>[u.id,u]));j.acesso.usuarios.forEach(u=>{if(u&&u.id&&u.login&&u.hash)m.set(u.id,u)});ACC.usuarios=[...m.values()];if(j.acesso.matriz)ACC.matriz={...ACC.matriz,...j.acesso.matriz};await saveAcc()}
   ir(location.hash.slice(1));toast(`Backup importado: ${ok.length} fornecedor(es) e ${n} arquivo(s).`)}
  catch(err){toast('Arquivo de backup inválido.')}});
 $('#limpEx').addEventListener('click',()=>{const ex=items.filter(f=>f.exemplo);if(!ex.length){toast('Não há registros de exemplo.');return}
@@ -981,7 +1040,7 @@ $('#sDocs').addEventListener('change',mudouSol);$('#sPrazo').addEventListener('i
 $('#sol').addEventListener('click',e=>{if(e.target.closest('a[href="#configuracoes"]')){fecharMd('sol');fechar()}});
 function registrar(){if(solCtx.registrado)return;const it=items.find(x=>x.id===solCtx.f.id);if(!it)return;const ds=selDocs(),t=stamp();
  it.solic={token:solCtx.token,data:t,docs:ds.map(d=>d.k),prazo:$('#sPrazo').value,email:$('#sPara').value.trim(),online:!!solCtx.online};
- it.log=(it.log||[]).slice(-59);it.log.push({t,m:`Documentos solicitados (${ds.length})${solCtx.online?' pelo portal online':''} · prazo ${br(it.solic.prazo)}${it.solic.email?' · '+it.solic.email:''}`});it.atualizado=t;saveLocal();render();
+ it.log=(it.log||[]).slice(-59);it.log.push({t,m:`Documentos solicitados (${ds.length})${solCtx.online?' pelo portal online':''} · prazo ${br(it.solic.prazo)}${it.solic.email?' · '+it.solic.email:''}${quem()}`});it.atualizado=t;saveLocal();render();
  if(cur&&cur.id===it.id){cur=it;histo(cur)}solCtx.registrado=true}
 const dadosPortal=ds=>{const f=solCtx.f;return{empresa:cfg.empresa,emailRetorno:cfg.emailRetorno,link:cfg.linkUpload,token:solCtx.token,prazo:$('#sPrazo').value,slug:slug(f.razao),
   fornecedor:{id:f.id,razao:f.razao,cnpj:f.cnpj},docs:ds.map(d=>({k:d.k,n:d.n,v:d.v,obrig:req(d,f.crit)}))}};
@@ -1007,7 +1066,7 @@ $('#sCopy').addEventListener('click',async()=>{if(!await publicar())return;copia
 $('#sLink').addEventListener('click',async()=>{if(!await publicar())return;copiar(portalLink(),'Link do portal copiado. Cole no e-mail ou no WhatsApp do fornecedor.')});
 
 /* configuração do portal online */
-function apiStatus(){const ok=apiOk();$$('[data-sinc]').forEach(b=>b.hidden=!ok);
+function apiStatus(){const ok=apiOk();$$('[data-sinc]').forEach(b=>b.hidden=!ok||!pode('docs.validar'));
  $('#apiSt').innerHTML=ok?'<b>Portal online ativo.</b> Os documentos enviados pelos fornecedores são buscados ao abrir o sistema e a cada 5 minutos.':cfg.apiUrl?'<span class="warn">URL inválida: ela deve começar com https://script.google.com/macros/s/ e terminar em /exec.</span>':'Portal online não configurado: hoje o fornecedor recebe um arquivo anexo e devolve outro arquivo.'}
 $('#cApi').addEventListener('input',e=>{cfg.apiUrl=e.target.value.trim().replace(/\/dev$/,'/exec');saveCfg();apiStatus()});
 $('#cPasta').addEventListener('change',e=>{const v=e.target.value.trim(),m=v.match(/folders\/([\w-]{10,})/)||v.match(/^([\w-]{10,})$/);cfg.pastaId=m?m[1]:'';saveCfg();e.target.value=cfg.pastaId?'https://drive.google.com/drive/folders/'+cfg.pastaId:'';if(v&&!m)toast('Link de pasta não reconhecido. Copie o endereço da pasta no Google Drive.')});
@@ -1022,6 +1081,141 @@ $('#apiTest').addEventListener('click',async()=>{if(!apiOk()){toast('Cole primei
  catch(err){toast(/Failed to fetch|NetworkError|Load failed|JSON/i.test(err.message)?'Sem resposta do script. Confira se a implantação está como “Qualquer pessoa” e se a URL termina em /exec.':'Falha: '+err.message)}
  finally{b.disabled=false;b.textContent='Testar conexão'}});
 
+/* ---------- usuários, login e matriz de acessos ---------- */
+const DB_ACC='__db/acesso',SK='homologacao-sessao',INATIVO=60*60*1000;
+const NIVEIS={admin:'Administrador',master:'Master',usuario:'Usuário'};
+const PERMS=[
+ ['Fornecedores','forn.editar','Cadastrar e editar dados do fornecedor'],
+ ['Fornecedores','forn.excluir','Excluir fornecedores'],
+ ['Documentos','docs.validar','Anexar, conferir e validar documentos; buscar recebidos'],
+ ['Documentos','docs.solicitar','Solicitar documentos ao fornecedor (portal)'],
+ ['Avaliação e parecer','aval.avaliar','Lançar notas de avaliação'],
+ ['Avaliação e parecer','parecer.decidir','Registrar decisão, validade e parecer'],
+ ['Relatórios','relatorios','Imprimir relatório e ficha; baixar CSV'],
+ ['Cadastros','cad.categorias','Categorias'],
+ ['Cadastros','cad.criticidade','Níveis de criticidade'],
+ ['Cadastros','cad.documentos','Documentos exigidos'],
+ ['Cadastros','cad.avaliacao','Critérios e limites de avaliação'],
+ ['Configurações','config','Empresa, logomarcas, e-mail e portal online'],
+ ['Configurações','dados','Backup, importação e exclusão de exemplos'],
+ ['Administração','usuarios','Gerenciar usuários e matriz de acessos do nível Usuário']];
+const MATRIZ0={master:Object.fromEntries(PERMS.map(([,k])=>[k,k!=='dados'])),
+ usuario:Object.fromEntries(PERMS.map(([,k])=>[k,['forn.editar','docs.validar','docs.solicitar','aval.avaliar','relatorios'].includes(k)]))};
+let ACC={usuarios:[],matriz:clone(MATRIZ0)},usu=null;
+const saveAcc=()=>idb.set(DB_ACC,clone(ACC));
+const pode=p=>!!usu&&(usu.nivel==='admin'||!!(ACC.matriz[usu.nivel]||{})[p]);
+const gereUsr=()=>!!usu&&(usu.nivel==='admin'||(usu.nivel==='master'&&pode('usuarios')));
+function podeVer(v){if(!usu)return false;return({fornecedores:true,categorias:pode('cad.categorias'),criticidade:pode('cad.criticidade'),documentos:pode('cad.documentos'),avaliacao:pode('cad.avaliacao'),
+ configuracoes:pode('config')||pode('dados'),usuarios:gereUsr(),acessos:gereUsr()})[v]??false}
+const quem=()=>usu?` · por ${usu.nome}`:'';
+const hex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,'0')).join('');
+async function hashSenha(senha,sal){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveBits']);
+ const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(sal),iterations:150000,hash:'SHA-256'},k,256);
+ return btoa(String.fromCharCode(...new Uint8Array(b)))}
+async function defineSenha(u,senha){u.sal=hex(16);u.hash=await hashSenha(senha,u.sal)}
+const loginNorm=v=>String(v||'').trim().toLowerCase();
+/* aplica as permissões na interface */
+function aplicaPerm(){
+ $$('.sb a[data-v]').forEach(a=>a.hidden=!podeVer(a.dataset.v));
+ $$('.sbg[data-g]').forEach(g=>g.hidden=!$$(`.sb a[data-g="${g.dataset.g}"]`).some(a=>!a.hidden));
+ $$('[data-perm]').forEach(el=>el.hidden=!pode(el.dataset.perm));
+ if(usu){$('#usrNome').textContent=usu.nome;$('#usrNivel').textContent=NIVEIS[usu.nivel]}
+ apiStatus()}
+function permFicha(){const trava=(sel,ok)=>$$(sel).forEach(el=>{el.disabled=!ok});
+ trava('[data-p="cad"] input,[data-p="cad"] select,[data-p="cad"] textarea',pode('forn.editar')||(isNew&&pode('forn.editar')));
+ trava('#dl input',pode('docs.validar'));$('#dl').classList.toggle('ro',!pode('docs.validar'));
+ trava('#ev select,[name="avaliador"],[name="dataAval"]',pode('aval.avaliar'));
+ trava('[data-p="par"] input,[data-p="par"] select,[data-p="par"] textarea',pode('parecer.decidir'));$('#sug').classList.toggle('ro',!pode('parecer.decidir'));
+ $('#salvar').hidden=!['forn.editar','docs.validar','aval.avaliar','parecer.decidir'].some(pode);
+ $('#solBtn').hidden=!pode('docs.solicitar');$('#retBtn').hidden=!pode('docs.validar');$('#impFicha').hidden=!pode('relatorios')}
+/* sessão */
+function lembra(){try{sessionStorage.setItem(SK,JSON.stringify({id:usu.id,t:Date.now()}))}catch(e){}}
+let ultAtiv=0;['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(usu&&Date.now()-ultAtiv>30000){ultAtiv=Date.now();lembra()}},{passive:true}));
+setInterval(()=>{if(!usu)return;let s=null;try{s=JSON.parse(sessionStorage.getItem(SK)||'null')}catch(e){}if(s&&Date.now()-s.t>INATIVO){sairSessao();$('#lgErr').textContent='Sessão encerrada por inatividade. Entre novamente.'}},60000);
+function entrar(u){usu=u;u.ultimo=stamp();saveAcc().catch(()=>{});lembra();document.body.classList.remove('locked');$('#login').hidden=true;
+ aplicaPerm();ir(location.hash.slice(1))}
+function sairSessao(){try{sessionStorage.removeItem(SK)}catch(e){}if(!$('#dr').hidden)fechar();$$('.md').forEach(m=>m.hidden=true);document.body.style.overflow='';usu=null;mostraLogin()}
+function mostraLogin(){const setup=!ACC.usuarios.some(u=>u.nivel==='admin'&&u.ativo!==false);
+ document.body.classList.add('locked');$('#login').hidden=false;
+ const lg=$('#lgLogo'),src=cfg.logoTela||cfg.logoRel;if(src){lg.src=src;lg.hidden=false}else lg.hidden=true;
+ $('#lgEmp').textContent=cfg.empresa||'';$('#lgSetup').hidden=$('#lgSetup2').hidden=!setup;
+ $('#lgTxt').textContent=setup?'Primeiro acesso: crie o usuário Administrador. Ele terá acesso a tudo e definirá os acessos dos demais.':'Entre com seu usuário e senha.';
+ $('#lgBtn').textContent=setup?'Criar administrador e entrar':'Entrar';$('#lgPass').autocomplete=setup?'new-password':'current-password';
+ $('#lgPass').value='';$('#lgPass2').value='';setTimeout(()=>(setup?$('#lgNome'):$('#lgUser')).focus(),50)}
+$('#lgF').addEventListener('submit',async e=>{e.preventDefault();const err=$('#lgErr'),b=$('#lgBtn');err.textContent='';
+ const setup=!$('#lgSetup').hidden,login=loginNorm($('#lgUser').value),senha=$('#lgPass').value;
+ if(setup){const nome=$('#lgNome').value.trim();
+  if(!nome||!login){err.textContent='Informe seu nome e um usuário.';return}
+  if(!/^[a-z0-9._@-]{3,40}$/.test(login)){err.textContent='Usuário: de 3 a 40 letras, números, ponto, hífen ou @, sem espaços.';return}
+  if(senha.length<6){err.textContent='A senha precisa ter ao menos 6 caracteres.';return}
+  if(senha!==$('#lgPass2').value){err.textContent='As senhas não conferem.';return}
+  b.disabled=true;const u={id:novoId('u'),nome,login,nivel:'admin',ativo:true,criado:stamp()};await defineSenha(u,senha);ACC.usuarios.push(u);
+  try{await saveAcc()}catch(x){b.disabled=false;err.textContent='Não foi possível salvar o usuário neste navegador.';return}
+  b.disabled=false;toast('Administrador criado. Cadastre os demais em Administração › Usuários.');entrar(u);return}
+ const u=ACC.usuarios.find(x=>x.login===login);b.disabled=true;
+ const ok=u&&u.hash===await hashSenha(senha,u.sal);await new Promise(r=>setTimeout(r,ok?0:600));b.disabled=false;
+ if(!ok){err.textContent='Usuário ou senha incorretos.';$('#lgPass').select();return}
+ if(u.ativo===false){err.textContent='Este acesso está desativado. Fale com o administrador.';return}
+ $('#lgPass').value='';entrar(u)});
+/* tela de usuários */
+const podeGerir=u=>!!usu&&(usu.nivel==='admin'||(gereUsr()&&u.nivel==='usuario'));
+function vUsr(){const lst=ACC.usuarios.slice().sort((a,b)=>Object.keys(NIVEIS).indexOf(a.nivel)-Object.keys(NIVEIS).indexOf(b.nivel)||a.nome.localeCompare(b.nome,'pt-BR'));
+ $('#usrInfo').textContent=usu.nivel==='admin'?'Você pode cadastrar administradores, masters e usuários.':'Como Master, você pode cadastrar e editar usuários do nível Usuário.';
+ $('#tUsr').innerHTML=lst.map(u=>`<tr><td><b>${esc(u.nome)}</b>${u.id===usu.id?' <span class="sm">(você)</span>':''}</td><td>${esc(u.login)}</td><td><span class="nv ${u.nivel}">${NIVEIS[u.nivel]}</span></td>
+  <td class="${u.ativo===false?'off':''}">${u.ativo===false?'Desativado':'Ativo'}</td><td class="sm">${u.ultimo?esc(brs(u.ultimo)):'Nunca'}</td>
+  <td class="num">${podeGerir(u)?`<button type="button" class="mini" data-ued="${u.id}">Editar</button> ${u.id!==usu.id?`<button type="button" class="mini del" data-udel="${u.id}">Excluir</button>`:''}`:''}</td></tr>`).join('')}
+let umCtx=null;
+function abreUsr(modo,u){umCtx={modo,u};const nv=$('#umNivel');
+ nv.innerHTML=Object.entries(NIVEIS).filter(([k])=>usu.nivel==='admin'||k==='usuario').map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+ $$('#umF [data-um]').forEach(el=>{const t=el.dataset.um;el.hidden=modo==='minha'?t==='dados':t==='atual'});
+ $('#umErr').textContent='';$('#umAtual').value=$('#umSenha').value=$('#umSenha2').value='';
+ if(modo==='minha'){$('#umSub').textContent=`${usu.nome} · ${NIVEIS[usu.nivel]}`;$('#umT').textContent='Alterar minha senha';$('#umSenhaL').textContent='Nova senha';$('#umHint').textContent='Mínimo de 6 caracteres.'}
+ else{$('#umSub').textContent='Usuário';$('#umT').textContent=u?'Editar usuário':'Novo usuário';$('#umSenhaL').textContent=u?'Nova senha':'Senha';
+  $('#umHint').textContent=u?'Deixe em branco para manter a senha atual.':'Mínimo de 6 caracteres. Informe a senha à pessoa e peça que a troque no primeiro acesso.';
+  $('#umNome').value=u?u.nome:'';$('#umLogin').value=u?u.login:'';nv.value=u?u.nivel:'usuario';$('#umAtivo').checked=u?u.ativo!==false:true;
+  const proprio=u&&u.id===usu.id;nv.disabled=proprio;$('#umAtivo').disabled=proprio}
+ abrirMd('usrMd');setTimeout(()=>(modo==='minha'?$('#umAtual'):$('#umNome')).focus(),50)}
+$('#usrChip').addEventListener('click',()=>abreUsr('minha'));
+$('#usrNovo').addEventListener('click',()=>abreUsr('novo',null));
+$('#tUsr').addEventListener('click',async e=>{const ed=e.target.closest('[data-ued]'),dl=e.target.closest('[data-udel]');
+ if(ed){abreUsr('editar',ACC.usuarios.find(u=>u.id===ed.dataset.ued));return}
+ if(dl){const u=ACC.usuarios.find(x=>x.id===dl.dataset.udel);if(!u||!podeGerir(u)||!confirma(dl))return;
+  if(u.nivel==='admin'&&ACC.usuarios.filter(x=>x.nivel==='admin'&&x.id!==u.id&&x.ativo!==false).length<1){toast('Não é possível excluir o último administrador.');return}
+  ACC.usuarios=ACC.usuarios.filter(x=>x.id!==u.id);await saveAcc();vUsr();toast(`Usuário ${u.nome} excluído.`)}});
+$('#umF').addEventListener('submit',async e=>{e.preventDefault();const err=$('#umErr'),{modo,u}=umCtx,s1=$('#umSenha').value,s2=$('#umSenha2').value;err.textContent='';
+ if(modo==='minha'){if(usu.hash!==await hashSenha($('#umAtual').value,usu.sal)){err.textContent='Senha atual incorreta.';return}
+  if(s1.length<6){err.textContent='A nova senha precisa ter ao menos 6 caracteres.';return}if(s1!==s2){err.textContent='As senhas não conferem.';return}
+  await defineSenha(usu,s1);await saveAcc();fecharMd('usrMd');toast('Senha alterada.');return}
+ const nome=$('#umNome').value.trim(),login=loginNorm($('#umLogin').value),nivel=$('#umNivel').value,ativo=$('#umAtivo').checked;
+ if(!nome||!login){err.textContent='Informe nome e usuário.';return}
+ if(!/^[a-z0-9._@-]{3,40}$/.test(login)){err.textContent='Usuário: de 3 a 40 letras, números, ponto, hífen ou @, sem espaços.';return}
+ if(ACC.usuarios.some(x=>x.login===login&&(!u||x.id!==u.id))){err.textContent='Já existe um usuário com esse login.';return}
+ if(usu.nivel!=='admin'&&nivel!=='usuario'){err.textContent='Você só pode cadastrar usuários do nível Usuário.';return}
+ if(!u||s1){if(s1.length<6){err.textContent='A senha precisa ter ao menos 6 caracteres.';return}if(s1!==s2){err.textContent='As senhas não conferem.';return}}
+ if(u&&u.nivel==='admin'&&(nivel!=='admin'||!ativo)&&ACC.usuarios.filter(x=>x.nivel==='admin'&&x.id!==u.id&&x.ativo!==false).length<1){err.textContent='É preciso manter ao menos um administrador ativo.';return}
+ const alvo=u||{id:novoId('u'),criado:stamp()};Object.assign(alvo,{nome,login,nivel:u&&u.id===usu.id?u.nivel:nivel,ativo:u&&u.id===usu.id?true:ativo});
+ if(s1)await defineSenha(alvo,s1);if(!u)ACC.usuarios.push(alvo);await saveAcc();
+ if(alvo.id===usu.id)aplicaPerm();fecharMd('usrMd');vUsr();toast(u?'Usuário atualizado.':`Usuário ${nome} criado.`)});
+/* matriz de acessos */
+function vAc(){const adm=usu.nivel==='admin';let g='';
+ $('#acInfo').textContent=adm?'Defina o que os níveis Master e Usuário podem fazer. O Administrador tem acesso a tudo.':'Como Master, você define os acessos do nível Usuário, dentro das permissões que você possui.';
+ $('#acPadrao').hidden=!adm;
+ $('#tAc').innerHTML=PERMS.map(([grp,k,l])=>{const linha=(g!==grp?`<tr class="grp"><td colspan="4">${esc(grp)}</td></tr>`:'');g=grp;
+  const mOk=adm,uOk=(adm||ACC.matriz.master[k])&&k!=='usuarios';
+  return linha+`<tr><td>${esc(l)}</td><td class="c"><input type="checkbox" checked disabled aria-label="Administrador: ${esc(l)}"></td>
+   <td class="c"><input type="checkbox" data-n="master" data-k="${k}" ${ACC.matriz.master[k]?'checked':''} ${mOk?'':'disabled'} aria-label="Master: ${esc(l)}"></td>
+   <td class="c"><input type="checkbox" data-n="usuario" data-k="${k}" ${ACC.matriz.usuario[k]?'checked':''} ${uOk?'':'disabled'} aria-label="Usuário: ${esc(l)}"></td></tr>`}).join('')}
+$('#tAc').addEventListener('change',async e=>{const t=e.target;if(!t.dataset.n)return;const n=t.dataset.n,k=t.dataset.k;
+ if(n==='master'&&usu.nivel!=='admin'){t.checked=!t.checked;return}
+ if(n==='usuario'&&(k==='usuarios'||(usu.nivel!=='admin'&&!ACC.matriz.master[k]))){t.checked=!t.checked;return}
+ ACC.matriz[n][k]=t.checked;await saveAcc();if(n==='master')vAc();toast('Acesso atualizado.')});
+$('#acPadrao').addEventListener('click',async e=>{if(!confirma(e.target,'Restaurar padrão'))return;ACC.matriz=clone(MATRIZ0);await saveAcc();vAc();toast('Matriz restaurada para o padrão.')});
+async function iniciarAcesso(){try{const a=await idb.get(DB_ACC);if(a&&Array.isArray(a.usuarios))ACC={usuarios:a.usuarios,matriz:{...clone(MATRIZ0),...(a.matriz||{})}}}catch(e){}
+ for(const n of ['master','usuario'])ACC.matriz[n]={...MATRIZ0[n],...ACC.matriz[n]};
+ let s=null;try{s=JSON.parse(sessionStorage.getItem(SK)||'null')}catch(e){}
+ const u=s&&Date.now()-s.t<INATIVO&&ACC.usuarios.find(x=>x.id===s.id&&x.ativo!==false);
+ if(u)entrar(u);else mostraLogin()}
+
 /* ---------- instalação como app (PWA) ---------- */
 const IK='homologacao-app-instalado';
 const emApp=()=>['standalone','window-controls-overlay','fullscreen','minimal-ui'].some(m=>matchMedia(`(display-mode: ${m})`).matches)||navigator.standalone===true;
@@ -1031,7 +1225,7 @@ const ehSafariMac=!ehIOS&&/Macintosh/.test(UA)&&/Version\/(1[7-9]|[2-9]\d)/.test
 let promptInst=null;
 function atualizaInstalar(){let ja=false;try{ja=localStorage.getItem(IK)==='1'}catch(e){}
  const mostra=!emApp()&&(!!promptInst||((ehIOS||ehSafariMac)&&!ja));
- $('#instalar').hidden=$('#instSep').hidden=!mostra}
+ $('#instalar').hidden=$('#instSep').hidden=$('#lgInst').hidden=!mostra}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInst=e;try{localStorage.removeItem(IK)}catch(err){}atualizaInstalar()});
 addEventListener('appinstalled',()=>{promptInst=null;try{localStorage.setItem(IK,'1')}catch(e){}atualizaInstalar();toast('App instalado. Abra “Homologação” pelo menu Iniciar, área de trabalho ou tela inicial.')});
 matchMedia('(display-mode: standalone)').addEventListener?.('change',atualizaInstalar);
@@ -1042,6 +1236,7 @@ $('#instalar').addEventListener('click',async()=>{
   ?`<b>No iPhone ou iPad</b><ol><li>Toque em <b>Compartilhar</b> ${ic('i-share')} (no Safari fica na barra de baixo ou de cima; no Chrome, ao lado do endereço).</li><li>Role e escolha <b>Adicionar à Tela de Início</b> ${ic('i-plusq')}.</li><li>Confirme o nome <b>Homologação</b> e toque em <b>Adicionar</b>.</li></ol>`
   :`<b>No Mac (Safari)</b><ol><li>No menu <b>Arquivo</b>, escolha <b>Adicionar ao Dock…</b> (ou use ${ic('i-share')} Compartilhar › Adicionar ao Dock).</li><li>Confirme o nome <b>Homologação</b> e clique em <b>Adicionar</b>.</li></ol>`;
  abrirMd('instMd')});
+$('#lgInst').addEventListener('click',()=>$('#instalar').click());
 $('#instJa').addEventListener('click',()=>{try{localStorage.setItem(IK,'1')}catch(e){}fecharMd('instMd');atualizaInstalar();toast('Botão de instalar ocultado neste navegador.')});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))
  addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}));
@@ -1058,7 +1253,7 @@ atualizaInstalar();
  if(cd&&Array.isArray(cd.docs))cad={...clone(CAD0),...cd};else{try{if(localStorage.getItem(DK)!==null)saveCad()}catch(e){}}
  if(lg){cfg.logoRel=lg.logoRel||'';cfg.logoTela=lg.logoTela||''}else if(cfg.logoRel||cfg.logoTela){try{await saveLogos()}catch(e){}}
  saveCfg();
- buildFicha();aplicaCfg();fsLabel();sbLabel();ir(location.hash.slice(1));
+ buildFicha();aplicaCfg();fsLabel();sbLabel();await iniciarAcesso();
  sincronizar(true);setInterval(()=>{if(document.visibilityState==='visible')sincronizar(true)},5*60*1000);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sincronizar(true)});
 })();
