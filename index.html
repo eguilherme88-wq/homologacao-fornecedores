@@ -52,6 +52,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <symbol id="i-fsx" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
 <symbol id="i-exit" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+<symbol id="i-flow" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="5" rx="1"/><rect x="2" y="17" width="8" height="5" rx="1"/><rect x="14" y="17" width="8" height="5" rx="1"/><path d="M12 7v5M6 17v-2.5h12V17M6 14.5h12"/></symbol>
 <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/></symbol>
@@ -91,6 +92,7 @@ body.col .sb .lb{display:none}body.col .sb a{justify-content:center;padding:0;ma
 <nav class="sb" id="sb" aria-label="Menu principal">
   <div class="sbh"><span class="lb">Menu</span></div>
   <a href="#fornecedores" data-v="fornecedores" title="Fornecedores"><svg class="i"><use href="#i-list"/></svg><span class="lb">Fornecedores</span></a>
+  <a href="#fluxograma" data-v="fluxograma" title="Fluxograma do processo"><svg class="i"><use href="#i-flow"/></svg><span class="lb">Fluxograma</span></a>
   <p class="sbg" data-g="cad"><span class="lb">Cadastros</span></p>
   <a href="#categorias" data-v="categorias" data-g="cad" title="Categorias"><svg class="i"><use href="#i-tag"/></svg><span class="lb">Categorias</span></a>
   <a href="#criticidade" data-v="criticidade" data-g="cad" title="Criticidade"><svg class="i"><use href="#i-alert"/></svg><span class="lb">Criticidade</span></a>
@@ -241,6 +243,13 @@ td{padding:12px 14px;border-bottom:1px solid var(--ru);vertical-align:middle}#ro
     <div class="btns"><button class="btn s" type="button" id="csv" data-perm="relatorios">Baixar CSV</button><button class="btn s" type="button" id="bkp">Backup</button><button class="btn s" type="button" id="imp">Importar backup</button><button class="btn s" type="button" id="impR">Importar retorno do fornecedor</button><button class="btn s ghost" type="button" id="limpEx">Apagar exemplos</button></div>
     <p class="hint">Os dados ficam na nuvem (Firebase) e são compartilhados em tempo real por todos os usuários; os arquivos dos documentos ficam no Google Drive da empresa. O backup gera uma cópia de segurança em arquivo. <span id="migrBox" hidden><br><button class="btn s" type="button" id="migrar" style="margin-top:8px">Enviar dados deste navegador para a nuvem</button></span></p>
   </section>
+</div></section>
+
+<section data-view="fluxograma" hidden><div class="wrap" style="max-width:1040px">
+  <div class="vh"><div><h1 class="vt">Fluxograma da homologação</h1><p class="sm">Etapas do processo de homologação de fornecedores críticos, como funcionam neste sistema. Os limites de nota seguem o cadastro de Avaliação e Criticidade.</p></div>
+    <div class="acts"><button class="btn s" type="button" id="fxImp" data-perm="relatorios">Imprimir fluxograma</button></div></div>
+  <div class="fxleg"><span><i class="lg-e"></i>Equipe de suprimentos</span><span><i class="lg-f"></i>Fornecedor</span><span><i class="lg-s"></i>Sistema (automático)</span><span><i class="lg-d"></i>Decisão</span></div>
+  <div class="sheet fxbox" id="fxSvg"></div>
 </div></section>
 
 <section data-view="usuarios" hidden><div class="wrap cad">
@@ -407,6 +416,17 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
 <input type="file" id="logoF" accept="image/*" hidden>
 <input type="file" id="docFile" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx" hidden>
 
+<style id="fx">
+.fxleg{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 12px;font-size:12.5px;color:var(--mu)}.fxleg span{display:inline-flex;align-items:center;gap:7px}
+.fxleg i{width:18px;height:12px;border-radius:3px;border:1.5px solid var(--ink);background:var(--pn)}.fxleg .lg-f{border-style:dashed}.fxleg .lg-s{background:var(--so);border-color:var(--mid)}.fxleg .lg-d{transform:rotate(45deg);width:11px;height:11px;border-radius:2px;border-color:var(--acc)}
+.fxbox{padding:12px;overflow-x:auto}.fxbox svg{display:block;width:100%;min-width:640px;height:auto}
+.fx text{font-family:"Schibsted Grotesk",system-ui,sans-serif;fill:var(--ink)}.fx .t{font-size:15px;font-weight:700}.fx .d{font-size:12.5px;fill:var(--mu)}.fx .lb{font-size:12px;font-weight:700;fill:var(--mu)}
+.fx .n{fill:var(--pn);stroke:var(--ink);stroke-width:1.5}.fx .nf{stroke-dasharray:6 4}.fx .ns{fill:var(--so);stroke:var(--mid)}
+.fx .dz{fill:var(--pn);stroke:var(--acc);stroke-width:1.8}.fx .ok{fill:var(--ink)}.fx .ok+text,.fx .okt{fill:var(--bg)}
+.fx .wr{fill:var(--pn);stroke:var(--ink);stroke-width:2}.fx .bad{fill:var(--acc)}.fx .badt{fill:#fff}
+.fx .ar{fill:none;stroke:var(--mid);stroke-width:1.6}.fx .lp{fill:none;stroke:var(--mid);stroke-width:1.4;stroke-dasharray:5 4}
+.fx .num{fill:var(--ink)}.fx .numt{fill:var(--bg);font-size:12px;font-weight:700}.fx .pill{fill:var(--ink)}
+</style>
 <style id="ui3">
 body.locked .app,body.locked .sb,body.locked .scrim{visibility:hidden}
 #instMd{z-index:70}
@@ -522,6 +542,7 @@ label.ck{padding:8px 0;font-size:13.5px;border-bottom-color:var(--line)}.ck inpu
  #print .kv th{width:26%;background:#f4f4f4;font-weight:600}#print .r{text-align:right}#print .tot td{font-weight:700}#print tr{break-inside:avoid;background:none!important}#print .par{white-space:pre-wrap;border:1px solid #999;padding:8px;min-height:60px}
  #print .ass{display:flex;gap:40px;margin-top:56px;break-inside:avoid}#print .ass div{flex:1;border-top:1px solid #000;padding-top:4px;text-align:center;font-size:9pt}
  #print .pf{margin-top:24px;font-size:8pt;color:#555;text-align:center}
+ #print .fxp svg{width:100%;height:auto;max-height:235mm}
 }
 </style>
 <div id="print"></div>
@@ -689,7 +710,7 @@ const maskCnpj=v=>v.replace(/\D/g,'').slice(0,14).replace(/^(\d{2})(\d)/,'$1.$2'
 const allCats=()=>[...new Set([...cad.cats,...items.map(f=>f.categoria).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'pt-BR'));
 
 /* ---------- menu e telas ---------- */
-const VIEWS=['fornecedores','categorias','criticidade','documentos','avaliacao','configuracoes','usuarios','acessos'];
+const VIEWS=['fornecedores','fluxograma','categorias','criticidade','documentos','avaliacao','configuracoes','usuarios','acessos'];
 const mobile=()=>innerWidth<=760;
 function sbLabel(){const col=document.body.classList.contains('col');$('#sbt').setAttribute('aria-label',col?'Abrir menu':'Recolher menu');$('#sbt').setAttribute('aria-expanded',String(!col))}
 $('#sbt').addEventListener('click',()=>{document.body.classList.toggle('col');if(!mobile())try{localStorage.setItem(UK,document.body.classList.contains('col')?'1':'0')}catch(e){}sbLabel()});
@@ -697,7 +718,7 @@ $('#scrim').addEventListener('click',()=>{document.body.classList.add('col');sbL
 function ir(v){if(!VIEWS.includes(v)||!podeVer(v))v='fornecedores';if(!usu)return;
  $$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);
  $$('.sb a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- ({categorias:vCats,criticidade:vCrit,documentos:vDocs,avaliacao:vAva,configuracoes:vCfg,fornecedores:render,usuarios:vUsr,acessos:vAc})[v]();
+ ({categorias:vCats,criticidade:vCrit,documentos:vDocs,avaliacao:vAva,configuracoes:vCfg,fornecedores:render,fluxograma:vFluxo,usuarios:vUsr,acessos:vAc})[v]();
  if(mobile()){document.body.classList.add('col');sbLabel()}window.scrollTo(0,0)}
 addEventListener('hashchange',()=>ir(location.hash.slice(1)));
 
@@ -918,6 +939,58 @@ function imprimir(html){$('#print').innerHTML=html;setTimeout(()=>window.print()
 $('#rel').addEventListener('click',()=>{if(!ultima.length){toast('Nenhum fornecedor na lista para imprimir.');return}imprimir(listaHtml(ultima))});
 $('#impFicha').addEventListener('click',()=>imprimir(fichaHtml({...(cur||{}),...collect(),arqs})));
 
+
+/* ---------- fluxograma do processo ---------- */
+function fluxoSVG(){const L=cad.lim,cA=critOf((cad.crits[0]||{}).k),mn=cA?Number(cA.min)||0:0,nf1=x=>nfl(x);
+ const W=1000,cx=420,bw=340,bh=66,X=cx-bw/2;
+ const txt=(x,y,linhas,cls)=>linhas.map((l,i)=>`<text x="${x}" y="${y+i*17}" text-anchor="middle" class="${cls[i]||cls[cls.length-1]}">${esc(l)}</text>`).join('');
+ const box=(x,y,n,tit,sub,tipo,cl='n')=>`<g><rect x="${x-bw/2}" y="${y}" width="${bw}" height="${bh}" rx="9" class="${cl}${tipo==='f'?' nf':tipo==='s'?' ns':''}"/>
+  ${n?`<circle cx="${x-bw/2+22}" cy="${y+22}" r="12" class="num"/><text x="${x-bw/2+22}" y="${y+26}" text-anchor="middle" class="numt">${n}</text>`:''}
+  ${txt(x+(n?10:0),y+28,[tit,sub],['t','d'])}</g>`;
+ const out=(x,y,tit,sub,cl,tcl)=>`<g><rect x="${x-130}" y="${y}" width="260" height="${bh}" rx="9" class="${cl}"/>${txt(x,y+28,[tit,sub],[tcl+' t',tcl+' d'])}</g>`;
+ const dia=(x,y,l1,l2)=>`<g><path d="M${x} ${y-62}L${x+165} ${y}L${x} ${y+62}L${x-165} ${y}Z" class="dz"/>${txt(x,y-4,[l1,l2],['t','d'])}</g>`;
+ const ar=(d,cl='ar')=>`<path d="${d}" class="${cl}" marker-end="url(#fxa)"/>`;
+ const lb=(x,y,t,a='start')=>`<text x="${x}" y="${y}" class="lb" text-anchor="${a}">${esc(t)}</text>`;
+ const y0=24,y1=104,y2=204,y3=304,y4=404,yd1=556,y5=664,yd2=812,yd3=968,yR=1100,yP=1214,yM=1324,ox=790;
+ return`<svg class="fx" viewBox="0 0 ${W} 1430" role="img" aria-label="Fluxograma do processo de homologação de fornecedores críticos">
+ <defs><marker id="fxa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mid)"/></marker></defs>
+ <rect x="${cx-150}" y="${y0}" width="300" height="44" rx="22" class="pill"/><text x="${cx}" y="${y0+27}" text-anchor="middle" class="t okt">Início: novo fornecedor crítico</text>
+ ${ar(`M${cx} ${y0+44}V${y1}`)}
+ ${box(cx,y1,1,'Cadastro do fornecedor','Razão social, CNPJ, categoria e criticidade','e')}
+ ${ar(`M${cx} ${y1+bh}V${y2}`)}
+ ${box(cx,y2,2,'Solicitação de documentos','Link do portal por e-mail ou WhatsApp','e')}
+ ${ar(`M${cx} ${y2+bh}V${y3}`)}
+ ${box(cx,y3,3,'Envio pelo portal','Anexa arquivos e informa as validades','f')}
+ ${ar(`M${cx} ${y3+bh}V${y4}`)}
+ ${box(cx,y4,4,'Recebimento automático','Arquivos no Drive, marcados "a conferir"','s')}
+ ${ar(`M${cx} ${y4+bh}V${yd1-62}`)}
+ ${dia(cx,yd1,'Documentos obrigatórios','completos, válidos e conferidos?')}
+ ${ar(`M${cx+165} ${yd1}H${ox-130}`)}${lb(cx+178,yd1-8,'Não')}
+ ${out(ox,yd1-33,'Pendência documental','Fornecedor reenvia o que falta','n','')}
+ ${ar(`M${ox} ${yd1-33}V${y2+bh/2}H${cx+bw/2}`)}${lb(ox+8,y3+40,'Nova solicitação')}
+ ${ar(`M${cx} ${yd1+62}V${y5}`)}${lb(cx+8,yd1+82,'Sim')}
+ ${box(cx,y5,5,'Avaliação técnica','Notas de 0 a 10 · média ponderada','e')}
+ ${ar(`M${cx} ${y5+bh}V${yd2-62}`)}
+ ${dia(cx,yd2,`Nota ≥ ${nf1(L.plena)}`+(mn?` e ≥ ${mn} em cada`:''),mn?`critério (criticidade ${cA.k})?`:'e documentação em dia?')}
+ ${ar(`M${cx+165} ${yd2}H${ox-130}`)}${lb(cx+178,yd2-8,'Sim')}
+ ${out(ox,yd2-33,'Homologado','Fornecedor aprovado','ok','okt')}
+ ${ar(`M${cx} ${yd2+62}V${yd3-62}`)}${lb(cx+8,yd2+82,'Não')}
+ ${dia(cx,yd3,`Nota ≥ ${nf1(L.restr)}?`,'mínimo para homologar com restrição')}
+ ${ar(`M${cx+165} ${yd3}H${ox-130}`)}${lb(cx+178,yd3-8,'Sim')}
+ ${out(ox,yd3-33,'Homologado c/ restrição','Com plano de ação','wr','')}
+ ${ar(`M${cx} ${yd3+62}V${yR}`)}${lb(cx+8,yd3+82,'Não')}
+ ${out(cx,yR,'Reprovado','Pode reapresentar depois','bad','badt')}
+ <path d="M${ox+130} ${yd2}H${W-30}V${yP+bh/2}H${cx+bw/2}" class="ar" marker-end="url(#fxa)"/><path d="M${ox+130} ${yd3}H${W-30}" class="ar"/><circle cx="${W-30}" cy="${yd3}" r="4" fill="var(--mid)"/>
+ ${ar(`M${cx} ${yR+bh}V${yP}`)}
+ ${box(cx,yP,6,'Parecer e decisão','Responsável, data e validade de 12 meses','e')}
+ ${ar(`M${cx} ${yP+bh}V${yM}`)}
+ ${box(cx,yM,7,'Monitoramento contínuo','Alerta 30 dias antes de vencer','s')}
+ <path d="M${X} ${yM+bh/2}H60V${y2+bh/2}H${X}" class="lp" marker-end="url(#fxa)"/>
+ <text transform="translate(48 ${(yM+y2)/2+bh/2}) rotate(-90)" text-anchor="middle" class="lb">Reavaliação: documento vencendo ou homologação com 12 meses</text>
+ </svg>`}
+function vFluxo(){$('#fxSvg').innerHTML=fluxoSVG()}
+$('#fxImp').addEventListener('click',()=>imprimir(cab('Fluxograma do processo de homologação')+'<div class="fxp">'+fluxoSVG()+'</div>'+rod()));
+
 /* ---------- janelas ---------- */
 const abrirMd=id=>{$('#'+id).hidden=false;document.body.style.overflow='hidden'};
 const fecharMd=id=>{$('#'+id).hidden=true;if($('#dr').hidden)document.body.style.overflow=''};
@@ -1130,7 +1203,7 @@ let FB=null,db=null,auth=null,auth2=null,usu=null,ACC={usuarios:[],matriz:clone(
 const pode=p=>!!usu&&(usu.nivel==='admin'||!!(ACC.matriz[usu.nivel]||{})[p]);
 const gereUsr=()=>!!usu&&(usu.nivel==='admin'||(usu.nivel==='master'&&pode('usuarios')));
 function podeVer(v){if(!usu)return false;return({fornecedores:true,categorias:pode('cad.categorias'),criticidade:pode('cad.criticidade'),documentos:pode('cad.documentos'),avaliacao:pode('cad.avaliacao'),
- configuracoes:pode('config')||pode('dados'),usuarios:gereUsr(),acessos:gereUsr()})[v]??false}
+ configuracoes:pode('config')||pode('dados'),fluxograma:true,usuarios:gereUsr(),acessos:gereUsr()})[v]??false}
 const quem=()=>usu?` · por ${usu.nome}`:'';
 const emailNorm=v=>String(v||'').trim().toLowerCase();
 const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
@@ -1162,7 +1235,7 @@ function ouvir(){const F=FB.F;desliga.forEach(f=>f());desliga=[];
   if(cur&&!$('#dr').hidden){const n=items.find(x=>x.id===cur.id);if(n)cur=n}
   render();const v=location.hash.slice(1);if(v==='categorias')vCats();if(v==='criticidade')vCrit()});
  on(dref('sistema','cadastros'),d=>{cadPronto=true;if(d.exists()){cad={...clone(CAD0),...d.data()};cadSalvo=JSON.stringify(cad)}
-  if($('#dr').hidden)buildFicha();render();const v=location.hash.slice(1);({categorias:vCats,criticidade:vCrit,documentos:vDocs,avaliacao:vAva})[v]?.()});
+  if($('#dr').hidden)buildFicha();render();const v=location.hash.slice(1);({categorias:vCats,criticidade:vCrit,documentos:vDocs,avaliacao:vAva,fluxograma:vFluxo})[v]?.()});
  on(dref('sistema','config'),d=>{cfgPronto=true;if(d.exists()){cfg={...CFG0,...cfg,...d.data(),tema:cfg.tema,logoRel:cfg.logoRel,logoTela:cfg.logoTela};cfgSalvo=JSON.stringify(cfgNuvem());idb.set(DB_CFG,cfgNuvem()).catch(()=>{})}
   aplicaCfg();if(location.hash==='#configuracoes'&&!document.activeElement.closest('.cfg'))vCfg();
   if(primeiraSinc){primeiraSinc=false;setTimeout(()=>sincronizar(true),1500)}});
