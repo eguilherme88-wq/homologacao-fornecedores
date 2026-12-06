@@ -245,11 +245,13 @@ td{padding:12px 14px;border-bottom:1px solid var(--ru);vertical-align:middle}#ro
   </section>
 </div></section>
 
-<section data-view="fluxograma" hidden><div class="wrap" style="max-width:1040px">
-  <div class="vh"><div><h1 class="vt">Fluxograma da homologação</h1><p class="sm">Etapas do processo de homologação de fornecedores críticos, como funcionam neste sistema. Os limites de nota seguem o cadastro de Avaliação e Criticidade.</p></div>
-    <div class="acts"><button class="btn s" type="button" id="fxImp" data-perm="relatorios">Imprimir fluxograma</button></div></div>
-  <div class="fxleg"><span><i class="lg-e"></i>Equipe de suprimentos</span><span><i class="lg-f"></i>Fornecedor</span><span><i class="lg-s"></i>Sistema (automático)</span><span><i class="lg-d"></i>Decisão</span></div>
-  <div class="sheet fxbox" id="fxSvg"></div>
+<section data-view="fluxograma" hidden><div class="wrap" style="max-width:1160px">
+  <div class="vh"><div><h1 class="vt">Fluxograma da homologação</h1><p class="sm">Cada coluna é uma área responsável. Os limites de nota seguem os cadastros de Avaliação e Criticidade.</p></div>
+    <div class="acts"><button class="btn s" type="button" id="fxFull"><svg class="i"><use href="#i-fs"/></svg>Tela cheia</button><button class="btn s" type="button" id="fxImp" data-perm="relatorios">Imprimir fluxograma</button></div></div>
+  <div class="fxwrap" id="fxWrap">
+    <div class="fxtop"><b>Fluxograma da homologação de fornecedores críticos</b><span class="fxleg"><span><i class="lg-d"></i>Decisão</span><span><i class="lg-l"></i>Retorno / reavaliação</span></span><button class="btn s" type="button" id="fxSair">Sair da tela cheia (Esc)</button></div>
+    <div class="sheet fxbox" id="fxSvg"></div>
+  </div>
 </div></section>
 
 <section data-view="usuarios" hidden><div class="wrap cad">
@@ -417,15 +419,21 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
 <input type="file" id="docFile" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx" hidden>
 
 <style id="fx">
-.fxleg{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 12px;font-size:12.5px;color:var(--mu)}.fxleg span{display:inline-flex;align-items:center;gap:7px}
-.fxleg i{width:18px;height:12px;border-radius:3px;border:1.5px solid var(--ink);background:var(--pn)}.fxleg .lg-f{border-style:dashed}.fxleg .lg-s{background:var(--so);border-color:var(--mid)}.fxleg .lg-d{transform:rotate(45deg);width:11px;height:11px;border-radius:2px;border-color:var(--acc)}
-.fxbox{padding:12px;overflow-x:auto}.fxbox svg{display:block;width:100%;min-width:640px;height:auto}
-.fx text{font-family:"Schibsted Grotesk",system-ui,sans-serif;fill:var(--ink)}.fx .t{font-size:15px;font-weight:700}.fx .d{font-size:12.5px;fill:var(--mu)}.fx .lb{font-size:12px;font-weight:700;fill:var(--mu)}
-.fx .n{fill:var(--pn);stroke:var(--ink);stroke-width:1.5}.fx .nf{stroke-dasharray:6 4}.fx .ns{fill:var(--so);stroke:var(--mid)}
-.fx .dz{fill:var(--pn);stroke:var(--acc);stroke-width:1.8}.fx .ok{fill:var(--ink)}.fx .ok+text,.fx .okt{fill:var(--bg)}
-.fx .wr{fill:var(--pn);stroke:var(--ink);stroke-width:2}.fx .bad{fill:var(--acc)}.fx .badt{fill:#fff}
-.fx .ar{fill:none;stroke:var(--mid);stroke-width:1.6}.fx .lp{fill:none;stroke:var(--mid);stroke-width:1.4;stroke-dasharray:5 4}
-.fx .num{fill:var(--ink)}.fx .numt{fill:var(--bg);font-size:12px;font-weight:700}.fx .pill{fill:var(--ink)}
+.fxtop{display:none;align-items:center;gap:16px;padding:10px 16px;border-bottom:1px solid var(--line)}.fxtop b{flex:1;font-size:15px}
+.fxleg{display:inline-flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mu)}.fxleg>span{display:inline-flex;align-items:center;gap:7px}
+.fxleg .lg-d{width:10px;height:10px;transform:rotate(45deg);border:1.6px solid var(--acc);border-radius:2px}.fxleg .lg-l{width:20px;border-top:1.6px dashed var(--mid)}
+.fxbox{padding:10px;overflow:auto}.fxbox svg{display:block;width:100%;min-width:760px;height:auto;margin:0 auto}
+.fxwrap:fullscreen,.fxwrap:-webkit-full-screen{background:var(--bg);display:flex;flex-direction:column;width:100vw;height:100vh}
+.fxwrap:fullscreen .fxtop,.fxwrap:-webkit-full-screen .fxtop{display:flex;background:var(--pn)}
+.fxwrap:fullscreen .fxbox,.fxwrap:-webkit-full-screen .fxbox{flex:1;border:0;border-radius:0;box-shadow:none;background:var(--bg)}
+.fxwrap:fullscreen svg,.fxwrap:-webkit-full-screen svg{width:min(100%,1500px);height:auto}
+.fx text{font-family:"Schibsted Grotesk",system-ui,sans-serif;fill:var(--ink)}.fx .t{font-size:14px;font-weight:700}.fx .d{font-size:11.5px;fill:var(--mu)}.fx .lb{font-size:11.5px;font-weight:700;fill:var(--mu)}
+.fx .lane{fill:var(--pn)}.fx .lane2{fill:var(--so)}.fx .lsep{stroke:var(--ru);stroke-width:1}.fx .lh{fill:var(--ink)}.fx .lht{fill:var(--bg);font-size:13px;font-weight:700;letter-spacing:.03em}.fx .lhs{fill:var(--bg);font-size:10.5px;opacity:.75}
+.fx .n{fill:var(--pn);stroke:var(--ink);stroke-width:1.5}.fx .dz{fill:var(--pn);stroke:var(--acc);stroke-width:1.8}
+.fx .ok{fill:var(--ink)}.fx .okt{fill:var(--bg)}.fx .wr{fill:var(--pn);stroke:var(--ink);stroke-width:2.2}.fx .bad{fill:var(--acc)}.fx .badt{fill:#fff}
+.fx .ar{fill:none;stroke:var(--mid);stroke-width:1.6}.fx .lp{fill:none;stroke:var(--mid);stroke-width:1.5;stroke-dasharray:5 4}
+.fx .num{fill:var(--ink)}.fx .numt{fill:var(--bg);font-size:11px;font-weight:700}.fx .pill{fill:var(--ink)}
+@media print{#print .fx .lane2{fill:#f3f3f3}}
 </style>
 <style id="ui3">
 body.locked .app,body.locked .sb,body.locked .scrim{visibility:hidden}
@@ -941,54 +949,64 @@ $('#impFicha').addEventListener('click',()=>imprimir(fichaHtml({...(cur||{}),...
 
 
 /* ---------- fluxograma do processo ---------- */
-function fluxoSVG(){const L=cad.lim,cA=critOf((cad.crits[0]||{}).k),mn=cA?Number(cA.min)||0:0,nf1=x=>nfl(x);
- const W=1000,cx=420,bw=340,bh=66,X=cx-bw/2;
- const txt=(x,y,linhas,cls)=>linhas.map((l,i)=>`<text x="${x}" y="${y+i*17}" text-anchor="middle" class="${cls[i]||cls[cls.length-1]}">${esc(l)}</text>`).join('');
- const box=(x,y,n,tit,sub,tipo,cl='n')=>`<g><rect x="${x-bw/2}" y="${y}" width="${bw}" height="${bh}" rx="9" class="${cl}${tipo==='f'?' nf':tipo==='s'?' ns':''}"/>
-  ${n?`<circle cx="${x-bw/2+22}" cy="${y+22}" r="12" class="num"/><text x="${x-bw/2+22}" y="${y+26}" text-anchor="middle" class="numt">${n}</text>`:''}
-  ${txt(x+(n?10:0),y+28,[tit,sub],['t','d'])}</g>`;
- const out=(x,y,tit,sub,cl,tcl)=>`<g><rect x="${x-130}" y="${y}" width="260" height="${bh}" rx="9" class="${cl}"/>${txt(x,y+28,[tit,sub],[tcl+' t',tcl+' d'])}</g>`;
- const dia=(x,y,l1,l2)=>`<g><path d="M${x} ${y-62}L${x+165} ${y}L${x} ${y+62}L${x-165} ${y}Z" class="dz"/>${txt(x,y-4,[l1,l2],['t','d'])}</g>`;
+function fluxoSVG(){const L=cad.lim,cA=critOf((cad.crits[0]||{}).k),mn=cA?Number(cA.min)||0:0;
+ const W=1110,H=1530,HT=54;
+ const LN=[['Suprimentos','Equipe de compras',0,270],['Fornecedor','Pelo portal',270,500],['Sistema','Automático',500,740],['Aprovação','Responsável pela decisão',740,1110]];
+ const C={s:135,f:385,y:620,a:850},OX=1012;
+ const tx=(x,y,ls,cl)=>ls.filter(Boolean).map((l,i)=>`<text x="${x}" y="${y+i*15}" text-anchor="middle" class="${cl[i]||cl[cl.length-1]}">${esc(l)}</text>`).join('');
+ const box=(x,y,w,n,tit,sub,cl='n',tc='')=>{const h=64;return`<g><rect x="${x-w/2}" y="${y}" width="${w}" height="${h}" rx="9" class="${cl}"/>
+  ${n?`<circle cx="${x-w/2+17}" cy="${y+17}" r="10" class="num"/><text x="${x-w/2+17}" y="${y+21}" text-anchor="middle" class="numt">${n}</text>`:''}
+  ${tx(x+(n?6:0),y+(Array.isArray(sub)?24:28),[tit].concat(sub),[tc+' t',tc+' d'])}</g>`};
+ const dia=(x,y,hw,ls)=>`<g><path d="M${x} ${y-58}L${x+hw} ${y}L${x} ${y+58}L${x-hw} ${y}Z" class="dz"/>${tx(x,y-(ls.length-1)*7.5+4,ls,['t','d'])}</g>`;
  const ar=(d,cl='ar')=>`<path d="${d}" class="${cl}" marker-end="url(#fxa)"/>`;
  const lb=(x,y,t,a='start')=>`<text x="${x}" y="${y}" class="lb" text-anchor="${a}">${esc(t)}</text>`;
- const y0=24,y1=104,y2=204,y3=304,y4=404,yd1=556,y5=664,yd2=812,yd3=968,yR=1100,yP=1214,yM=1324,ox=790;
- return`<svg class="fx" viewBox="0 0 ${W} 1430" role="img" aria-label="Fluxograma do processo de homologação de fornecedores críticos">
+ const lanes=LN.map(([n,sub,x0,x1],i)=>`<rect x="${x0}" y="0" width="${x1-x0}" height="${H}" class="${i%2?'lane2':'lane'}"/>
+  <rect x="${x0+6}" y="6" width="${x1-x0-12}" height="${HT-12}" rx="7" class="lh"/><text x="${(x0+x1)/2}" y="27" text-anchor="middle" class="lht">${n.toUpperCase()}</text><text x="${(x0+x1)/2}" y="41" text-anchor="middle" class="lhs">${sub}</text>
+  ${i?`<line x1="${x0}" y1="0" x2="${x0}" y2="${H}" class="lsep"/>`:''}`).join('');
+ const y={ini:78,c1:146,c2:246,c3:346,c4:446,d1:600,pd:680,c5:720,sg:820,d2:950,d3:1090,rp:1190,pa:1300,mo:1420};
+ return`<svg class="fx" viewBox="0 0 ${W} ${H}" role="img" aria-label="Fluxograma do processo de homologação por área responsável">
  <defs><marker id="fxa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mid)"/></marker></defs>
- <rect x="${cx-150}" y="${y0}" width="300" height="44" rx="22" class="pill"/><text x="${cx}" y="${y0+27}" text-anchor="middle" class="t okt">Início: novo fornecedor crítico</text>
- ${ar(`M${cx} ${y0+44}V${y1}`)}
- ${box(cx,y1,1,'Cadastro do fornecedor','Razão social, CNPJ, categoria e criticidade','e')}
- ${ar(`M${cx} ${y1+bh}V${y2}`)}
- ${box(cx,y2,2,'Solicitação de documentos','Link do portal por e-mail ou WhatsApp','e')}
- ${ar(`M${cx} ${y2+bh}V${y3}`)}
- ${box(cx,y3,3,'Envio pelo portal','Anexa arquivos e informa as validades','f')}
- ${ar(`M${cx} ${y3+bh}V${y4}`)}
- ${box(cx,y4,4,'Recebimento automático','Arquivos no Drive, marcados "a conferir"','s')}
- ${ar(`M${cx} ${y4+bh}V${yd1-62}`)}
- ${dia(cx,yd1,'Documentos obrigatórios','completos, válidos e conferidos?')}
- ${ar(`M${cx+165} ${yd1}H${ox-130}`)}${lb(cx+178,yd1-8,'Não')}
- ${out(ox,yd1-33,'Pendência documental','Fornecedor reenvia o que falta','n','')}
- ${ar(`M${ox} ${yd1-33}V${y2+bh/2}H${cx+bw/2}`)}${lb(ox+8,y3+40,'Nova solicitação')}
- ${ar(`M${cx} ${yd1+62}V${y5}`)}${lb(cx+8,yd1+82,'Sim')}
- ${box(cx,y5,5,'Avaliação técnica','Notas de 0 a 10 · média ponderada','e')}
- ${ar(`M${cx} ${y5+bh}V${yd2-62}`)}
- ${dia(cx,yd2,`Nota ≥ ${nf1(L.plena)}`+(mn?` e ≥ ${mn} em cada`:''),mn?`critério (criticidade ${cA.k})?`:'e documentação em dia?')}
- ${ar(`M${cx+165} ${yd2}H${ox-130}`)}${lb(cx+178,yd2-8,'Sim')}
- ${out(ox,yd2-33,'Homologado','Fornecedor aprovado','ok','okt')}
- ${ar(`M${cx} ${yd2+62}V${yd3-62}`)}${lb(cx+8,yd2+82,'Não')}
- ${dia(cx,yd3,`Nota ≥ ${nf1(L.restr)}?`,'mínimo para homologar com restrição')}
- ${ar(`M${cx+165} ${yd3}H${ox-130}`)}${lb(cx+178,yd3-8,'Sim')}
- ${out(ox,yd3-33,'Homologado c/ restrição','Com plano de ação','wr','')}
- ${ar(`M${cx} ${yd3+62}V${yR}`)}${lb(cx+8,yd3+82,'Não')}
- ${out(cx,yR,'Reprovado','Pode reapresentar depois','bad','badt')}
- <path d="M${ox+130} ${yd2}H${W-30}V${yP+bh/2}H${cx+bw/2}" class="ar" marker-end="url(#fxa)"/><path d="M${ox+130} ${yd3}H${W-30}" class="ar"/><circle cx="${W-30}" cy="${yd3}" r="4" fill="var(--mid)"/>
- ${ar(`M${cx} ${yR+bh}V${yP}`)}
- ${box(cx,yP,6,'Parecer e decisão','Responsável, data e validade de 12 meses','e')}
- ${ar(`M${cx} ${yP+bh}V${yM}`)}
- ${box(cx,yM,7,'Monitoramento contínuo','Alerta 30 dias antes de vencer','s')}
- <path d="M${X} ${yM+bh/2}H60V${y2+bh/2}H${X}" class="lp" marker-end="url(#fxa)"/>
- <text transform="translate(48 ${(yM+y2)/2+bh/2}) rotate(-90)" text-anchor="middle" class="lb">Reavaliação: documento vencendo ou homologação com 12 meses</text>
+ ${lanes}
+ <rect x="${C.s-100}" y="${y.ini}" width="200" height="40" rx="20" class="pill"/><text x="${C.s}" y="${y.ini+25}" text-anchor="middle" class="t okt">Início: novo fornecedor</text>
+ ${ar(`M${C.s} ${y.ini+40}V${y.c1}`)}
+ ${box(C.s,y.c1,220,1,'Cadastro','Dados, categoria, criticidade')}
+ ${ar(`M${C.s} ${y.c1+64}V${y.c2}`)}
+ ${box(C.s,y.c2,220,2,'Solicita documentos','Link do portal (e-mail/WhatsApp)')}
+ ${ar(`M${C.s+110} ${y.c2+32}H${C.f}V${y.c3}`)}
+ ${box(C.f,y.c3,200,3,'Envia documentos','Anexa e informa validades')}
+ ${ar(`M${C.f+100} ${y.c3+32}H${C.y}V${y.c4}`)}
+ ${box(C.y,y.c4,210,4,'Recebe e anexa','Drive + ficha "a conferir"')}
+ ${ar(`M${C.y} ${y.c4+64}V${y.d1-80}H${C.s}V${y.d1-58}`)}
+ ${dia(C.s,y.d1,118,['Conferência:','documentos completos','e válidos?'])}
+ ${ar(`M${C.s+118} ${y.d1}H${C.f-45}V${y.pd}`)}${lb(C.s+124,y.d1-7,'Não')}
+ ${box(C.f,y.pd,200,0,'Reenvia pendências','O que faltou ou venceu')}
+ ${ar(`M${C.f+45} ${y.pd}V${y.c3+64}`,'lp')}${lb(C.f+52,y.c3+100,'Reenvio')}
+ ${ar(`M${C.s} ${y.d1+58}V${y.c5}`)}${lb(C.s+8,y.d1+76,'Sim')}
+ ${box(C.s,y.c5,220,5,'Avaliação técnica','Notas 0 a 10 por critério')}
+ ${ar(`M${C.s+110} ${y.c5+32}H${C.y}V${y.sg}`)}
+ ${box(C.y,y.sg,210,0,'Calcula a nota','Média ponderada e sugestão')}
+ ${ar(`M${C.y+105} ${y.sg+32}H${C.a}V${y.d2-58}`)}
+ ${dia(C.a,y.d2,100,[`Nota ≥ ${nfl(L.plena)}`,mn?`e ≥ ${mn} em cada`:'e documentos',mn?`critério (crit. ${cA.k})?`:'em dia?'])}
+ ${ar(`M${C.a+100} ${y.d2}H${OX-80}`)}${lb(C.a+104,y.d2-7,'Sim')}
+ ${box(OX,y.d2-32,158,0,'Homologado','Aprovado','ok','okt')}
+ ${ar(`M${C.a} ${y.d2+58}V${y.d3-58}`)}${lb(C.a+8,y.d2+76,'Não')}
+ ${dia(C.a,y.d3,100,[`Nota ≥ ${nfl(L.restr)}?`,'mínimo com','restrição'])}
+ ${ar(`M${C.a+100} ${y.d3}H${OX-80}`)}${lb(C.a+104,y.d3-7,'Sim')}
+ ${box(OX,y.d3-32,158,0,'Homologado','c/ restrição + plano','wr')}
+ ${ar(`M${C.a} ${y.d3+58}V${y.rp}`)}${lb(C.a+8,y.d3+76,'Não')}
+ ${box(C.a,y.rp,180,0,'Reprovado','Pode reapresentar','bad','badt')}
+ <path d="M${OX+79} ${y.d2}H${W-12}V${y.pa+32}H${C.a+150}" class="ar" marker-end="url(#fxa)"/><path d="M${OX+79} ${y.d3}H${W-12}" class="ar"/><circle cx="${W-12}" cy="${y.d3}" r="3.5" fill="var(--mid)"/>
+ ${ar(`M${C.a} ${y.rp+64}V${y.pa}`)}
+ ${box(C.a+40,y.pa,260,6,'Parecer e decisão','Responsável, data, validade 12 meses')}
+ ${ar(`M${C.a+40} ${y.pa+64}V${y.mo+32}H${C.y+106}`)}
+ ${box(C.y,y.mo,210,7,'Monitora vencimentos','Alerta 30 dias antes')}
+ <path d="M${C.y-105} ${y.mo+32}H16V${y.c2+32}H${C.s-111}" class="lp" marker-end="url(#fxa)"/>
+ ${lb((16+C.y-105)/2,y.mo+24,'Reavaliação: documento vencendo ou 12 meses','middle')}
  </svg>`}
 function vFluxo(){$('#fxSvg').innerHTML=fluxoSVG()}
+const fxEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+$('#fxFull').addEventListener('click',()=>{const el=$('#fxWrap'),f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f){toast('Este navegador não permite tela cheia.');return}const p=f.call(el);if(p&&p.catch)p.catch(()=>toast('O navegador não permitiu a tela cheia.'))});
+$('#fxSair').addEventListener('click',()=>{if(fxEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document)});
 $('#fxImp').addEventListener('click',()=>imprimir(cab('Fluxograma do processo de homologação')+'<div class="fxp">'+fluxoSVG()+'</div>'+rod()));
 
 /* ---------- janelas ---------- */
