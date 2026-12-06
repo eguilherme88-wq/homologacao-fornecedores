@@ -18,8 +18,9 @@ const NOME_PLANILHA = 'Homologação de fornecedores — portal';
 const LIMITE = 10 * 1024 * 1024;
 
 function configurar() {
-  planilha_();
-  pasta_();
+  const ss = planilha_();
+  const pasta = pasta_();
+  try { DriveApp.getFileById(ss.getId()).moveTo(pasta); } catch (e) {}
   return 'Pronto. Agora faça a implantação como Aplicativo da Web.';
 }
 
