@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Homologação de fornecedores</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="application-name" content="Homologação">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Homologação">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#e7e4df" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)">
 <script>try{const c=JSON.parse(localStorage.getItem('homologacao-config-v1')||'{}');if(c.tema==='light'||c.tema==='dark')document.documentElement.dataset.theme=c.tema}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -42,6 +52,9 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <symbol id="i-fsx" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
 <symbol id="i-exit" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+<symbol id="i-inst" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v13M8 7l4-4 4 4M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></symbol>
+<symbol id="i-plusq" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></symbol>
 </defs></svg>
 
 <style>
@@ -68,6 +81,7 @@ body.col .sb .lb{display:none}body.col .sb a{justify-content:center;padding:0;ma
 .sep{width:1px;height:24px;background:var(--ru);margin:0 6px}
 .out{font:inherit;font-size:14px;font-weight:600;min-height:36px;padding:0 12px;border:1px solid var(--ru);border-radius:4px;background:var(--pn);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}.out svg{width:18px;height:18px}
 .main{flex:1;padding:clamp(20px,3vw,36px) max(3vw,16px) 40px max(3vw,28px)}
+.out.inst{background:var(--acc);border-color:var(--acc);color:#fff}
 .ft{padding:16px max(3vw,16px);border-top:1px solid var(--ru);font-size:12px;color:var(--mu);text-align:center}
 @media(max-width:600px){.tt{font-size:12px;line-height:1.2;max-width:110px}.out span{display:none}.tb{padding-left:28px}}
 </style>
@@ -89,6 +103,8 @@ body.col .sb .lb{display:none}body.col .sb a{justify-content:center;padding:0;ma
 <header class="tb">
   <div class="brand"><img id="logoTela" class="logo" alt="Logomarca" hidden><span class="tt">Homologação de fornecedores</span></div>
   <div class="tbr">
+    <button class="out inst" id="instalar" type="button" title="Instalar app" aria-label="Instalar app" hidden><svg class="i"><use href="#i-inst"/></svg><span>Instalar app</span></button>
+    <span class="sep" id="instSep" hidden></span>
     <button class="ib" id="tLight" type="button" title="Tema claro" aria-label="Tema claro"><svg class="i"><use href="#i-sun"/></svg></button>
     <button class="ib" id="tDark" type="button" title="Tema escuro" aria-label="Tema escuro"><svg class="i"><use href="#i-moon"/></svg></button>
     <button class="ib" id="fs" type="button" title="Tela cheia" aria-label="Tela cheia"><svg class="i"><use id="fsIco" href="#i-fs"/></svg></button>
@@ -302,6 +318,15 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
     <div class="how"><b>Como funciona</b><ol><li>Clique em <b>Baixar portal</b>: é gerado um arquivo com a lista de documentos para o fornecedor.</li><li>Clique em <b>Abrir e-mail</b> e anexe o arquivo do portal à mensagem.</li><li>O fornecedor abre o portal, anexa os documentos e devolve o arquivo de retorno por e-mail.</li><li>Use <b>Importar retorno</b> na aba Documentos: os arquivos entram na ficha para conferência.</li></ol></div>
   </div>
   <div class="mdf"><span class="st" id="sSt" aria-live="polite"></span><button class="btn s" type="button" id="sCopy">Copiar mensagem</button><button class="btn s" type="button" id="sPortal">1. Baixar portal</button><button class="btn s pri" type="button" id="sMail">2. Abrir e-mail</button></div>
+</div></div>
+
+<div class="md" id="instMd" hidden role="dialog" aria-label="Instalar o app"><div class="mdc" style="width:min(520px,100%)">
+  <div class="mdh"><div><p class="sm">Instalar o app</p><h2>Homologação de fornecedores</h2></div><button class="x" type="button" data-close aria-label="Fechar">×</button></div>
+  <div class="mdb">
+    <div class="how" id="instPassos"></div>
+    <p class="sm" style="margin:14px 0 0">No iPhone e no iPad, o app instalado guarda os dados separados do navegador. Para levar o que já está cadastrado, use <b>Configurações › Dados › Backup</b> aqui e <b>Importar backup</b> no app.</p>
+  </div>
+  <div class="mdf"><span class="st"></span><button class="btn s ghost" type="button" id="instJa">Já instalei</button><button class="btn s pri" type="button" data-close>Entendi</button></div>
 </div></div>
 
 <div class="bye" id="bye" hidden><div><img id="byeLogo" alt="" hidden><h2>Você saiu do sistema</h2><p>Seus dados continuam salvos neste navegador. Você já pode fechar esta aba ou janela.</p><button class="btn pri" type="button" id="voltar">Entrar novamente</button><p class="sm" style="margin-top:28px">© <span class="anoT">2026</span> Partner Sistemas Modulares. Todos os direitos reservados.</p></div></div>
@@ -800,6 +825,31 @@ $('#sMail').addEventListener('click',()=>{const to=$('#sPara').value.trim().repl
  registrar();$('#sSt').textContent='Se o programa de e-mail não abrir, use “Copiar mensagem” e cole no seu e-mail.'});
 $('#sCopy').addEventListener('click',async()=>{const t=`Assunto: ${$('#sAss').value}\n\n${$('#sMsg').value}`;
  try{await navigator.clipboard.writeText(t);$('#sSt').textContent='Mensagem copiada.'}catch(e){$('#sMsg').select();$('#sSt').textContent='Selecione o texto e copie com Ctrl+C.'}});
+
+/* ---------- instalação como app (PWA) ---------- */
+const IK='homologacao-app-instalado';
+const emApp=()=>['standalone','window-controls-overlay','fullscreen','minimal-ui'].some(m=>matchMedia(`(display-mode: ${m})`).matches)||navigator.standalone===true;
+const UA=navigator.userAgent;
+const ehIOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const ehSafariMac=!ehIOS&&/Macintosh/.test(UA)&&/Version\/(1[7-9]|[2-9]\d)/.test(UA)&&/Safari/.test(UA)&&!/Chrome|Chromium|CriOS|Edg|Firefox|FxiOS|OPR/.test(UA);
+let promptInst=null;
+function atualizaInstalar(){let ja=false;try{ja=localStorage.getItem(IK)==='1'}catch(e){}
+ const mostra=!emApp()&&(!!promptInst||((ehIOS||ehSafariMac)&&!ja));
+ $('#instalar').hidden=$('#instSep').hidden=!mostra}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInst=e;try{localStorage.removeItem(IK)}catch(err){}atualizaInstalar()});
+addEventListener('appinstalled',()=>{promptInst=null;try{localStorage.setItem(IK,'1')}catch(e){}atualizaInstalar();toast('App instalado. Abra “Homologação” pelo menu Iniciar, área de trabalho ou tela inicial.')});
+matchMedia('(display-mode: standalone)').addEventListener?.('change',atualizaInstalar);
+$('#instalar').addEventListener('click',async()=>{
+ if(promptInst){const p=promptInst;promptInst=null;p.prompt();try{const r=await p.userChoice;if(r.outcome!=='accepted')promptInst=null}catch(e){}atualizaInstalar();return}
+ const ic=id=>`<svg class="i" style="width:18px;height:18px;vertical-align:-3px"><use href="#${id}"/></svg>`;
+ $('#instPassos').innerHTML=ehIOS
+  ?`<b>No iPhone ou iPad</b><ol><li>Toque em <b>Compartilhar</b> ${ic('i-share')} (no Safari fica na barra de baixo ou de cima; no Chrome, ao lado do endereço).</li><li>Role e escolha <b>Adicionar à Tela de Início</b> ${ic('i-plusq')}.</li><li>Confirme o nome <b>Homologação</b> e toque em <b>Adicionar</b>.</li></ol>`
+  :`<b>No Mac (Safari)</b><ol><li>No menu <b>Arquivo</b>, escolha <b>Adicionar ao Dock…</b> (ou use ${ic('i-share')} Compartilhar › Adicionar ao Dock).</li><li>Confirme o nome <b>Homologação</b> e clique em <b>Adicionar</b>.</li></ol>`;
+ abrirMd('instMd')});
+$('#instJa').addEventListener('click',()=>{try{localStorage.setItem(IK,'1')}catch(e){}fecharMd('instMd');atualizaInstalar();toast('Botão de instalar ocultado neste navegador.')});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))
+ addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}));
+atualizaInstalar();
 
 /* ---------- início ---------- */
 let raw=null;try{raw=localStorage.getItem(LK)}catch(e){}
