@@ -1146,7 +1146,8 @@ function erroAuth(e){const c=String(e&&e.code||'');
 async function carregarFB(){if(FB)return FB;
  const [A,U,F]=await Promise.all(['app','auth','firestore'].map(m=>import(FB_URL+'firebase-'+m+'.js')));
  const app=A.initializeApp(FB_CONFIG);auth=U.getAuth(app);auth.languageCode='pt';
- try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
+ /* cache em memória: o cache persistente do Firestore usa o localStorage do domínio, que é dividido com os outros apps e pode estar cheio */
+ try{db=F.initializeFirestore(app,{localCache:F.memoryLocalCache()})}catch(e){db=F.getFirestore(app)}
  if(EMU){U.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});F.connectFirestoreEmulator(db,'127.0.0.1',8080)}
  FB={A,U,F,app};return FB}
 function authSec(){if(auth2)return auth2;const a=FB.A.initializeApp(FB_CONFIG,'cadastro');auth2=FB.U.initializeAuth(a,{persistence:FB.U.inMemoryPersistence});auth2.languageCode='pt';
