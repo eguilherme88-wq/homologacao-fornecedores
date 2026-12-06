@@ -1,0 +1,63 @@
+rules_version = '2';
+// Regras do banco Firestore — Homologação de fornecedores críticos.
+// Garante no servidor a matriz de acessos: Administrador (tudo), Master e Usuário (conforme sistema/matriz).
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function perfilPath() { return /databases/$(db)/documents/usuarios/$(request.auth.uid); }
+    function bootPath() { return /databases/$(db)/documents/sistema/bootstrap; }
+    function logado() { return request.auth != null && exists(perfilPath()) && get(perfilPath()).data.ativo == true; }
+    function nivel() { return get(perfilPath()).data.nivel; }
+    function admin() { return logado() && nivel() == 'admin'; }
+    function pode(p) {
+      return logado() && (nivel() == 'admin'
+        || get(/databases/$(db)/documents/sistema/matriz).data.get(nivel(), {}).get(p, false) == true);
+    }
+
+    match /fornecedores/{id} {
+      allow read: if logado();
+      allow create, update: if pode('forn.editar') || pode('docs.validar') || pode('docs.solicitar')
+        || pode('aval.avaliar') || pode('parecer.decidir') || pode('cad.categorias') || pode('dados');
+      allow delete: if pode('forn.excluir') || pode('dados');
+    }
+
+    // Marca que o primeiro administrador já foi criado (leitura pública para a tela de login).
+    match /sistema/bootstrap {
+      allow read: if true;
+      allow create: if request.auth != null && !exists(bootPath())
+        && getAfter(perfilPath()).data.nivel == 'admin';
+    }
+    match /sistema/matriz {
+      allow read: if logado();
+      allow write: if admin()
+        || (logado() && nivel() == 'master' && pode('usuarios')
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usuario']));
+    }
+    match /sistema/cadastros {
+      allow read: if logado();
+      allow write: if pode('cad.categorias') || pode('cad.criticidade') || pode('cad.documentos')
+        || pode('cad.avaliacao') || pode('dados');
+    }
+    match /sistema/config {
+      allow read: if logado();
+      allow write: if pode('config') || pode('dados');
+    }
+    match /sistema/logos {
+      allow read: if logado();
+      allow write: if pode('config') || pode('dados');
+    }
+
+    match /usuarios/{u} {
+      allow read: if logado();
+      allow create: if (request.auth != null && u == request.auth.uid && !exists(bootPath()) && existsAfter(bootPath())
+                        && request.resource.data.nivel == 'admin' && request.resource.data.ativo == true)
+        || admin()
+        || (logado() && nivel() == 'master' && pode('usuarios') && request.resource.data.nivel == 'usuario');
+      allow update: if admin()
+        || (logado() && nivel() == 'master' && pode('usuarios')
+            && resource.data.nivel == 'usuario' && request.resource.data.nivel == 'usuario')
+        || (logado() && u == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ultimo']));
+      allow delete: if admin();
+    }
+  }
+}

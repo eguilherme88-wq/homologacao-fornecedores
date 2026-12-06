@@ -182,6 +182,18 @@ function doPost(e) {
       return out_({ ok: true });
     }
 
+    // Arquivo anexado pela equipe dentro do sistema: guarda na pasta do fornecedor e devolve o ID.
+    if (b.acao === 'anexar') {
+      if (b.chave !== CHAVE) return out_({ ok: false, erro: 'Chave inválida.' });
+      const bytes = Utilities.base64Decode(String(b.dados || ''));
+      if (!bytes.length) return out_({ ok: false, erro: 'Arquivo vazio.' });
+      if (bytes.length > 15 * 1024 * 1024) return out_({ ok: false, erro: 'Arquivo maior que 15 MB.' });
+      const fo = b.fornecedor || {};
+      const pasta = subpasta_(String(fo.razao || 'Sem nome') + ' — ' + String(fo.cnpj || ''));
+      const f = pasta.createFile(Utilities.newBlob(bytes, String(b.tipo || 'application/octet-stream'), String(b.nome || 'arquivo').slice(0, 180)));
+      return out_({ ok: true, id: f.getId() });
+    }
+
     if (b.acao === 'importados') {
       if (b.chave !== CHAVE) return out_({ ok: false, erro: 'Chave inválida.' });
       const sh = planilha_().getSheetByName('Recebidos');
