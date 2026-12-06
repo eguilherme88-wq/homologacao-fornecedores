@@ -2,7 +2,7 @@
    Os caches usam o prefixo exclusivo "homologacao-fornecedores-" e só esses são apagados
    na atualização: os outros apps publicados no mesmo domínio (github.io) não são afetados. */
 const PREFIXO = 'homologacao-fornecedores-';
-const CACHE = PREFIXO + 'v3';
+const CACHE = PREFIXO + 'v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-192.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './portal.html', './apps-script/Codigo.gs'];
 const ESCOPO = new URL('./', self.location).href;
@@ -26,16 +26,21 @@ self.addEventListener('fetch', e => {
 
   // Páginas: rede primeiro (recebe atualizações), cache se estiver offline.
   if (r.mode === 'navigate') {
+    const chave = /\/(index\.html)?$/.test(url.pathname) ? './index.html' : url.origin + url.pathname;
     e.respondWith(fetch(r, { cache: 'no-cache' }).then(res => {
-      if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', cp)); }
+      if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(chave, cp)); }
       return res;
-    }).catch(() => caches.match('./index.html')));
+    }).catch(() => caches.match(chave)));
     return;
   }
 
-  // Arquivos e fontes: cache primeiro, atualizando em segundo plano.
-  e.respondWith(caches.open(CACHE).then(c => c.match(r).then(hit => {
-    const net = fetch(r).then(res => { if (res.ok || res.type === 'opaque') c.put(r, res.clone()); return res; }).catch(() => hit);
-    return hit || net;
-  })));
+  // Fontes: cache primeiro. Arquivos do app: rede primeiro (sempre a versão mais recente), cache se offline.
+  if (fonte) {
+    e.respondWith(caches.open(CACHE).then(c => c.match(r).then(hit => hit || fetch(r).then(res => { c.put(r, res.clone()); return res; }))));
+    return;
+  }
+  e.respondWith(fetch(r, { cache: 'no-cache' }).then(res => {
+    if (res.ok && !url.search) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); }
+    return res;
+  }).catch(() => caches.match(r, { ignoreSearch: true })));
 });

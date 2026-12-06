@@ -487,8 +487,8 @@ let cad=clone(CAD0);try{const s=JSON.parse(localStorage.getItem(DK)||'null');if(
 let tt;const toast=t=>{const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,6000)};
 /* Dados e logomarcas ficam no IndexedDB deste app (espaço próprio e grande). O localStorage, que é
    dividido com os outros apps do mesmo domínio, guarda só as preferências pequenas. */
-const DB_ITENS='__db/fornecedores',DB_CAD='__db/cadastros',DB_LOGOS='__db/logomarcas';
-const saveCfg=()=>{try{localStorage.setItem(CK,JSON.stringify({...cfg,logoRel:'',logoTela:''}));return true}catch(e){return false}};
+const DB_ITENS='__db/fornecedores',DB_CAD='__db/cadastros',DB_LOGOS='__db/logomarcas',DB_CFG='__db/config';
+const saveCfg=()=>{const c={...cfg,logoRel:'',logoTela:''};idb.set(DB_CFG,c).catch(()=>{});try{localStorage.setItem(CK,JSON.stringify({tema:c.tema}))}catch(e){}return true};
 const saveLogos=()=>idb.set(DB_LOGOS,{logoRel:cfg.logoRel||'',logoTela:cfg.logoTela||''});
 const saveCad=()=>{idb.set(DB_CAD,clone(cad)).then(()=>{try{localStorage.removeItem(DK)}catch(e){}}).catch(()=>{try{localStorage.setItem(DK,JSON.stringify(cad))}catch(e){toast('Não foi possível salvar os cadastros.')}});buildFicha();render()};
 function saveLocal(){idb.set(DB_ITENS,clone(items)).then(()=>{try{localStorage.removeItem(LK)}catch(e){}}).catch(()=>{try{localStorage.setItem(LK,JSON.stringify(items))}catch(e){toast('Não foi possível gravar neste navegador: espaço esgotado.')}})}
@@ -956,7 +956,8 @@ atualizaInstalar();
 
 /* ---------- início ---------- */
 (async()=>{
- let it,cd,lg;try{[it,cd,lg]=await Promise.all([idb.get(DB_ITENS),idb.get(DB_CAD),idb.get(DB_LOGOS)])}catch(e){}
+ let it,cd,lg,cg;try{[it,cd,lg,cg]=await Promise.all([idb.get(DB_ITENS),idb.get(DB_CAD),idb.get(DB_LOGOS),idb.get(DB_CFG)])}catch(e){}
+ if(cg&&typeof cg==='object')cfg={...CFG0,...cfg,...cg,logoRel:cfg.logoRel,logoTela:cfg.logoTela};
  if(Array.isArray(it))items=it;
  else{let raw=null;try{raw=localStorage.getItem(LK)}catch(e){}  // migra do armazenamento antigo
   if(raw===null)items=clone(EXEMPLOS);else{try{items=JSON.parse(raw);if(!Array.isArray(items))items=[]}catch(e){items=[]}}
