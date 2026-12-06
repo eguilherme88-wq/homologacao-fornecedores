@@ -360,6 +360,95 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
 <input type="file" id="logoF" accept="image/*" hidden>
 <input type="file" id="docFile" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx" hidden>
 
+<style id="ui2">
+/* ===== Refinamento visual: escala compacta e acabamento profissional ===== */
+:root{--bg:light-dark(#efede9,#151412);--pn:light-dark(#fff,#1e1c1a);--so:light-dark(#f6f5f2,#272421);--ru:light-dark(#dedad3,#35312c);--line:light-dark(#ebe8e2,#2c2925);
+ --mu:light-dark(#6b665e,#a39c93);--r:8px;--sh:0 1px 2px rgb(20 18 15/.05),0 1px 1px rgb(20 18 15/.03)}
+body{font-size:14px;line-height:1.5;--sbw:220px;-webkit-font-smoothing:antialiased}body.col{--sbw:64px}
+.sm{font-size:12.5px}.hint{font-size:12.5px}
+h1,h2,h3{letter-spacing:-.01em}
+.btn{min-height:36px;padding:0 14px;font-size:13.5px;border-width:1px;border-color:var(--ru);border-radius:6px;background:var(--pn);gap:6px;box-shadow:var(--sh);transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--mid);background:var(--so)}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}.btn.pri:hover{opacity:.9;background:var(--ink)}
+.btn.ghost{background:none;box-shadow:none;border-color:transparent}.btn.ghost:hover{background:var(--so)}
+.btn.s{min-height:32px;padding:0 12px;font-size:13px;font-weight:500}.btn.pri.s{font-weight:600}
+input,select,textarea{font-size:14px;min-height:36px;padding:6px 10px;border-width:1px;border-radius:6px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px light-dark(rgb(20 20 20/.08),rgb(236 232 226/.12))}
+@media (pointer:coarse){input,select,textarea{font-size:16px;min-height:42px}.btn{min-height:40px}}
+label.f{font-size:12.5px;font-weight:600;color:var(--mu)}label.f input,label.f select,label.f textarea{margin-top:4px;color:var(--ink)}
+/* menu lateral */
+.sb{padding:12px 0;border-right-color:var(--line)}
+.sbh{font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:6px 22px 8px;height:30px}
+.sbg{font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin:14px 22px 4px}
+.sb a{min-height:38px;margin:1px 10px;padding:0 12px;border-radius:6px;font-size:13.5px;gap:10px;color:var(--mu)}
+.sb a:hover{color:var(--ink)}.sb a[aria-current=page]{background:var(--so);color:var(--ink);font-weight:600;box-shadow:inset 3px 0 0 var(--acc)}
+.sb a svg.i{width:18px;height:18px}
+body.col .sb a{margin:1px 10px}
+@media(max-width:760px){.sb a[aria-current=page]{box-shadow:inset 3px 0 0 var(--acc)}}
+/* barra superior */
+.tb{min-height:56px;padding:6px max(2.5vw,16px) 6px max(2.5vw,24px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom-color:var(--line)}
+.logo{max-height:34px}.tt{font-size:13px}
+.ib{width:34px;height:34px;border-radius:6px}.ib svg.i{width:18px;height:18px}.ib[aria-pressed=true]{background:var(--so);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ru)}
+.out{min-height:32px;font-size:13px;border-radius:6px;padding:0 10px;box-shadow:var(--sh)}.out svg{width:16px;height:16px}
+.sep{height:20px}
+.main{padding:clamp(18px,2.4vw,28px) max(2.5vw,16px) 32px max(2.5vw,24px)}
+.ft{font-size:11.5px;padding:12px;border-top-color:var(--line)}
+/* cabeçalho das telas e indicadores */
+.vt{font-size:clamp(20px,2vw,24px);font-weight:700}.vh{margin-bottom:16px}
+.dist{height:6px;border-radius:3px;gap:2px;background:none}.dist i{border-radius:3px}
+.kpis{gap:10px;border:0;margin:12px 0 18px}
+.kpis div,.kpis div+div{background:var(--pn);border:1px solid var(--line)!important;border-radius:var(--r);padding:12px 14px;box-shadow:var(--sh)}
+.kpis b{font-size:24px;font-weight:700}.kpis span{font-size:12px}
+@media(max-width:900px){.kpis div:nth-child(4){padding-left:14px}}
+.tools{gap:8px}.tools select{flex:0 1 200px}
+.chips{gap:6px;margin-bottom:12px}.chip{min-height:30px;font-size:12.5px;padding:0 11px;border-width:1px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink)}
+/* tabelas e cartões */
+.sheet,.box,.addf,.lims,.dl,.cl,.cfg section{border-color:var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:10px 12px;border-bottom:1px solid var(--ru);background:var(--so)}
+td{padding:10px 12px;border-bottom-color:var(--line);font-size:13.5px}
+#rows tr:last-child td{border-bottom:0}#rows tr:hover{background:var(--so)}
+.lnk{font-size:13.5px}.lnk:hover{text-decoration:underline}
+.crit{min-width:22px;height:22px;font-size:11.5px;border-width:1px}
+.meter{height:5px;width:96px}
+.pill{font-size:11.5px;padding:2px 9px;border-width:1px}
+.ex{font-size:10.5px}
+.empty{padding:28px 16px;font-size:13px}
+.cfg section{padding:18px 20px}.cfg h3{font-size:15px}
+.cad .intro{font-size:13.5px}
+.addf{padding:12px;gap:8px}.addf label{font-size:12.5px}
+.ct td{padding:6px 10px}.ct td input:not([type=checkbox]){min-height:32px}
+.mini{min-height:28px;font-size:12px;border-radius:5px;padding:0 9px;background:var(--pn);border-color:var(--ru)}.mini:hover{background:var(--so)}
+.pv{height:84px;border-width:1px;border-radius:6px}
+/* ficha lateral */
+.dr{width:min(760px,100vw);box-shadow:-16px 0 48px rgb(0 0 0/.18)}
+.drh{padding:18px 22px 0}.drh h2{font-size:clamp(19px,2.2vw,22px)}
+.x{font-size:24px;width:36px;height:36px;border-radius:6px}.x:hover{background:var(--so)}
+.tabs{gap:4px;padding:10px 22px 0;border-bottom:1px solid var(--ru)}
+.tabs button{font-size:13.5px;min-height:38px;padding:0 10px;border-radius:0;color:var(--mu);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{background:none;color:var(--ink);border-bottom-color:var(--acc)}
+.drb,.mdb{padding:16px 22px 24px}
+.drf,.mdf{padding:10px 22px;gap:8px;border-top-color:var(--line)}.drf #msg,.mdf .st{font-size:12.5px}
+.g{gap:12px 14px}
+.dtop{margin-bottom:12px}
+.dl>div{padding:8px 12px;border-bottom-color:var(--line);grid-template-columns:minmax(0,1fr) auto 150px}
+.dl label{min-height:34px;font-size:13.5px}.dl input[type=checkbox]{width:18px;height:18px}
+.dl input[type=date]{min-height:32px;padding:4px 8px;font-size:13px}
+.tag{font-size:11px;padding:1px 7px;border-radius:4px}
+.fl{padding-left:28px;gap:6px}.fi{font-size:12px}.fb .mini{min-width:76px}
+.sc b{font-size:44px}
+.ev>div{padding:6px 0;border-bottom-color:var(--line)}.ev select{min-height:32px}
+.sug{border-radius:var(--r);border:1px solid var(--line);border-left:3px solid var(--ink);box-shadow:var(--sh)}.sug.r{border-left-color:var(--acc)}
+.log li{padding:8px 0;font-size:13px;border-bottom-color:var(--line)}
+/* janelas */
+.mdc{border-radius:12px;overflow:hidden}.mdh h2{font-size:clamp(18px,2.2vw,22px)}.mdh{padding:18px 22px 0}
+.how{border-radius:var(--r);border:1px solid var(--line);border-left:3px solid var(--ink);font-size:13px}
+label.ck{padding:8px 0;font-size:13.5px;border-bottom-color:var(--line)}.ck input{width:18px;height:18px}
+.toast{font-size:13.5px;border-radius:8px;padding:10px 16px}
+@media(max-width:600px){.tools select{flex:1 1 40%}.drh,.drb,.drf,.mdh,.mdb,.mdf,.tabs{padding-inline:14px}.dl>div{grid-template-columns:minmax(0,1fr) auto}.fl{padding-left:0}}
+</style>
+
 <style>
 #print{display:none}
 @media print{
@@ -811,13 +900,17 @@ $('#limpEx').addEventListener('click',()=>{const ex=items.filter(f=>f.exemplo);i
 
 /* retorno do portal */
 const acharForn=(id,cnpj)=>{const cn=String(cnpj||'').replace(/\D/g,'');return items.find(x=>x.id===id)||items.find(x=>cn&&String(x.cnpj).replace(/\D/g,'')===cn)};
+/* Aceita aaaa-mm-dd, aaaa-mm-ddThh:mm (data convertida pela planilha) e dd/mm/aaaa. */
+function normData(v){v=String(v||'').trim();let m=v.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m)return v;
+ m=v.match(/^\d{4}-\d{2}-\d{2}T/);if(m){const d=new Date(v);return isNaN(d)?v.slice(0,10):iso(d)}
+ m=v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(m)return`${m[3]}-${m[2]}-${m[1]}`;return''}
 /* Anexa na ficha os documentos recebidos (por arquivo de retorno ou pelo portal online). docs: [{k,nome,tipo,tam,venc,blob}] */
 async function aplicarRetorno(it,docs,meta){
  it.docs=it.docs||{};it.arqs=it.arqs||{};const t=stamp(),nomes=[];
  for(const d of docs){const def=cad.docs.find(x=>x.k===d.k);if(!def||!d.blob)continue;
   try{await idb.set(it.id+'/'+def.k,{nome:String(d.nome||def.n),tipo:String(d.tipo||''),blob:d.blob})}catch(err){continue}
   it.arqs[def.k]={nome:String(d.nome||def.n).slice(0,200),tipo:String(d.tipo||''),tam:Number(d.tam)||d.blob.size||0,recebido:t,origem:'portal',conferir:true};
-  const x={ok:false,venc:'',...(it.docs[def.k]||{})};if(def.v&&/^\d{4}-\d{2}-\d{2}$/.test(String(d.venc||'')))x.venc=d.venc;it.docs[def.k]=x;nomes.push(def.n)}
+  const x={ok:false,venc:'',...(it.docs[def.k]||{})},vn=normData(d.venc);if(def.v&&vn)x.venc=vn;it.docs[def.k]=x;nomes.push(def.n)}
  if(!nomes.length)return 0;
  it.log=(it.log||[]).slice(-59);it.log.push({t,m:`Retorno do portal: ${nomes.length} documento(s) recebido(s)`+(meta.responsavel?` · enviado por ${String(meta.responsavel).slice(0,80)}`:'')+(meta.obs?` · obs.: ${String(meta.obs).slice(0,300)}`:'')});
  it.atualizado=t;saveLocal();render();

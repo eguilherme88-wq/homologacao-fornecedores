@@ -67,7 +67,10 @@ function out_(o) {
 function linhas_(sh) {
   const v = sh.getDataRange().getValues();
   const h = v.shift();
-  return v.map((r, i) => { const o = { _row: i + 2 }; h.forEach((k, j) => o[k] = r[j]); return o; });
+  const tz = Session.getScriptTimeZone();
+  // Datas que a planilha converteu voltam como texto aaaa-mm-dd.
+  const txt = x => x instanceof Date ? Utilities.formatDate(x, tz, 'yyyy-MM-dd') : x;
+  return v.map((r, i) => { const o = { _row: i + 2 }; h.forEach((k, j) => o[k] = txt(r[j])); return o; });
 }
 
 function solicitacao_(token) {
@@ -154,7 +157,7 @@ function doPost(e) {
       const f = pasta.createFile(Utilities.newBlob(bytes, tipo, nome));
       const venc = /^\d{4}-\d{2}-\d{2}$/.test(String(b.doc.venc || '')) ? String(b.doc.venc) : '';
       planilha_().getSheetByName('Recebidos').appendRow([Utilities.getUuid(), String(b.token), String(d.fornecedor.id),
-        String(d.fornecedor.razao), String(d.fornecedor.cnpj), String(def.k), nome, tipo, String(bytes.length), venc,
+        String(d.fornecedor.razao), String(d.fornecedor.cnpj), String(def.k), nome, tipo, String(bytes.length), venc ? "'" + venc : '',
         f.getId(), agora_(), String(b.responsavel || '').slice(0, 120), String(b.email || '').slice(0, 120),
         String(b.obs || '').slice(0, 500), '']);
       return out_({ ok: true });
