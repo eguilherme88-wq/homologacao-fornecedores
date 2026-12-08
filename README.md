@@ -13,7 +13,7 @@ Sistema de homologação e qualificação de fornecedores em um único arquivo H
 - Tema claro/escuro
 
 ## Dados na nuvem (Firebase)
-- Projeto Firebase **partner-homologacao-essencis** (Firestore em São Paulo + Authentication por e-mail e senha).
+- Projeto Firebase **partner-homologacao-forn** (conta Google de Eugenio Moraes Guilherme) (Firestore em São Paulo + Authentication por e-mail e senha).
 - Fornecedores, cadastros, configurações, usuários e matriz de acessos ficam no Firestore e são sincronizados em tempo real entre todos os usuários e dispositivos (funciona offline e envia quando a conexão volta).
 - Os arquivos dos documentos ficam no Google Drive da empresa, pelo script do portal (`apps-script/Codigo.gs`).
 - As regras de segurança (`firestore.rules`) aplicam a matriz de acessos no servidor.
