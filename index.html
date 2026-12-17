@@ -965,6 +965,8 @@ const qlim=()=>({...QLIM0,...(cad.qlim||{})});
 function migrarQuest(){let ch=false;
  if(!(cad.qv>=1)){for(const[k,n,pp]of QDOCS){const d=cad.docs.find(x=>x.k===k);if(d){if(pp)d.pp=1}else cad.docs.push({k,n,v:1,ob:[],...(pp?{pp:1}:{})})}cad.qv=1;cad.qlim=qlim();ch=true}
  if(cad.qv<2){for(const k of['amb','ctf','avcb','alvara']){const d=cad.docs.find(x=>x.k===k);if(d)delete d.pp}cad.qv=2;ch=true}
+ /* documentos próprios de transporte de produtos perigosos passam a "Só perigosos" */
+ if(cad.qv<3){const re=/\bANTT\b|RNTRC|\bMOPP\b|\bCIPP\b|\bCIV\b|atendimento a emerg|produtos? perigos|res[ií]duos? perigos/i;for(const d of cad.docs)if(re.test(d.n))d.pp=1;cad.qv=3;ch=true}
  return ch}
 const qTem=q=>!!q&&['docs','notas','adocs','aq'].some(k=>Object.values(q[k]||{}).some(v=>v!==''&&v!=null))||!!(q&&q.resp&&q.resp.nome);
 /* Resultado: % da pontuação (N/A fora da conta), classificação e situação do Anexo A. */
