@@ -196,7 +196,7 @@ td{padding:12px 14px;border-bottom:1px solid var(--ru);vertical-align:middle}#ro
 
 <section data-view="documentos" hidden><div class="wrap cad">
   <div class="vh"><div><h1 class="vt">Documentos</h1></div></div>
-  <p class="intro">Lista de documentos da homologação. Marque em quais níveis de criticidade cada um é obrigatório; sem nenhum nível marcado, o documento é opcional. Documentos com validade pedem a data de vencimento. A coluna “Obrig. perigosos” vale para fornecedores marcados como transportadores de produtos ou resíduos perigosos.</p>
+  <p class="intro">Lista de documentos da homologação. Marque em quais níveis de criticidade cada um é obrigatório; sem nenhum nível marcado, o documento é opcional. Documentos com validade pedem a data de vencimento. Documentos marcados em “Só perigosos” aparecem (e são obrigatórios) apenas para fornecedores marcados no cadastro como transportadores de produtos ou resíduos perigosos; para os demais, ficam ocultos.</p>
   <form class="addf" id="fDoc"><label>Novo documento<input id="nDoc" placeholder="Ex.: Alvará de funcionamento" required></label><label class="ckl" style="flex:0 0 auto"><input type="checkbox" id="nDocV" checked>Tem validade</label><button class="btn s pri" type="submit">Adicionar</button><div class="cks" id="nDocOb"></div></form>
   <div class="sheet"><table class="stack ct"><thead id="hDoc"></thead><tbody id="tDoc"></tbody></table></div>
 </div></section>
@@ -329,7 +329,7 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
       <label class="f w">Endereço<input name="endereco" autocomplete="street-address"></label>
       <label class="f">CEP<input name="cep" inputmode="numeric" placeholder="00000-000"></label>
       <label class="f w">Produtos ou serviços fornecidos<textarea name="escopo" rows="3"></textarea></label>
-      <label class="ckl w pp"><input type="checkbox" name="perigosos"><span>Transporta produtos ou resíduos perigosos <span class="hint">Exige o Anexo A do questionário e os documentos de transporte (ANTT, MOPP, CIV/CIPP, atendimento a emergências).</span></span></label>
+      <label class="ckl w pp"><input type="checkbox" name="perigosos"><span>Transporta produtos ou resíduos perigosos <span class="hint">Marcado: aparecem o Anexo A do questionário e os documentos de transporte (ANTT, MOPP, CIV/CIPP, atendimento a emergências). Desmarcado: ficam ocultos.</span></span></label>
     </div></section>
     <section data-p="doc" hidden>
       <div class="dtop"><p class="sm" id="docsum"></p><div class="btns"><button type="button" class="btn s" id="solBtn" data-perm="docs.solicitar">Solicitar ao fornecedor</button><button type="button" class="btn s" data-sinc hidden>Buscar recebidos</button><button type="button" class="btn s" id="retBtn" data-perm="docs.validar">Importar arquivo de retorno</button></div></div>
@@ -376,7 +376,7 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
     <p style="margin:16px 0 8px;font-weight:600">Documentos solicitados</p><div class="cl" id="sDocs"></div>
     <p style="margin:16px 0 8px;font-weight:600">Questionário de autoavaliação</p><div class="cl">
       <label class="ck"><input type="checkbox" id="sQuest"><span>Incluir o questionário de autoavaliação <span class="sm">· o fornecedor responde no mesmo link, junto com os documentos</span></span></label>
-      <label class="ck"><input type="checkbox" id="sPP"><span>Exigir o Anexo A — transporte de produtos ou resíduos perigosos <span class="sm">· sem marcar, o próprio fornecedor indica se transporta</span></span></label></div>
+      <p class="sm" id="sPPtxt" style="margin:0;padding:8px 0"></p></div>
     <label class="f">Mensagem<textarea id="sMsg" rows="12"></textarea></label>
     <div class="how" id="sHow"></div>
   </div>
@@ -803,10 +803,12 @@ async function delPrefix(id){try{for(const k of await idb.keys())if(String(k).st
 function confirma(b,txt='Excluir'){if(b.dataset.armed)return true;b.dataset.armed='1';b.textContent='Confirmar';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=txt}},4000);return false}
 
 /* ---------- regras ---------- */
-const req=(d,crit,pp)=>(d.ob||[]).includes(crit)||(!!pp&&!!d.pp);
+/* Documentos marcados "Só perigosos" aparecem (e são obrigatórios) apenas para quem transporta produtos perigosos. */
+const req=(d,crit,pp)=>d.pp?!!pp:(d.ob||[]).includes(crit);
+const visivel=(d,f)=>!d.pp||!!(f&&f.perigosos);
 /* Aplicável: marcado como aplicável, ou obrigatório pela criticidade/perigosos e não marcado como não aplicável.
    Todo documento aplicável precisa de arquivo anexado. */
-const aplica=(d,f)=>{const ap=((f.docs||{})[d.k]||{}).ap;return ap==='S'||(ap!=='N'&&req(d,f.crit,f.perigosos))};
+const aplica=(d,f)=>{if(!visivel(d,f))return false;const ap=((f.docs||{})[d.k]||{}).ap;return ap==='S'||(ap!=='N'&&req(d,f.crit,f.perigosos))};
 const critOf=k=>cad.crits.find(c=>c.k===k);
 const critPad=()=>(cad.crits[1]||cad.crits[0]||{k:''}).k;
 const critNome=k=>{const c=critOf(k);return c?`${c.k} — ${c.n}`:(k||'—')};
@@ -951,8 +953,8 @@ const QUEST={cod:'PAF-AQ-02-IMP-04-JV',titulo:'Questionário de autoavaliação 
    ['a9','8.9. Os veículos e equipamentos possuem CIV e CIPP dentro da validade, quando aplicável?',1],
    ['a10','8.10. A empresa verifica a compatibilidade entre produtos perigosos carregados no mesmo veículo?',0],
    ['a11','8.11. Os veículos são rastreados e monitorados durante o transporte?',0]]}};
-const QDOCS=[['amb','Licença ambiental (quando aplicável)',1],['ctf','Cadastro Técnico Federal (CTF) — IBAMA',1],['avcb','AVCB — Auto de Vistoria do Corpo de Bombeiros',1],
- ['alvara','Alvará de funcionamento',1],['lpf','Licença da Polícia Federal — produtos controlados',0],['lpc','Licença da Polícia Civil — produtos controlados',0],
+const QDOCS=[['amb','Licença ambiental (quando aplicável)',0],['ctf','Cadastro Técnico Federal (CTF) — IBAMA',0],['avcb','AVCB — Auto de Vistoria do Corpo de Bombeiros',0],
+ ['alvara','Alvará de funcionamento',0],['lpf','Licença da Polícia Federal — produtos controlados',0],['lpc','Licença da Polícia Civil — produtos controlados',0],
  ['lexe','Licença do Exército — produtos controlados',0],['iso17','Acreditação ABNT NBR ISO/IEC 17025',0],
  ['antt','Registro ANTT (RNTRC) — transporte de cargas',1],['pae','Atendimento a emergências — contrato ou PAE',1],['civ','CIV — Certificado de Inspeção Veicular (Inmetro)',1],
  ['cipp','CIPP — Certificado de Inspeção para Transporte de Produtos Perigosos',1],['mopp','Certificados MOPP dos motoristas',1]];
@@ -960,9 +962,10 @@ const QCLS={qual:'Qualificado',restr:'Qualificado com restrições',nao:'Não qu
 const QLIM0={qual:73,restr:38};
 const qlim=()=>({...QLIM0,...(cad.qlim||{})});
 /* Inclui na lista de documentos os itens do questionário e de cargas perigosas (uma única vez). */
-function migrarQuest(){if(cad.qv>=1)return false;
- for(const[k,n,pp]of QDOCS){const d=cad.docs.find(x=>x.k===k);if(d){if(pp)d.pp=1}else cad.docs.push({k,n,v:1,ob:[],...(pp?{pp:1}:{})})}
- cad.qv=1;cad.qlim=qlim();return true}
+function migrarQuest(){let ch=false;
+ if(!(cad.qv>=1)){for(const[k,n,pp]of QDOCS){const d=cad.docs.find(x=>x.k===k);if(d){if(pp)d.pp=1}else cad.docs.push({k,n,v:1,ob:[],...(pp?{pp:1}:{})})}cad.qv=1;cad.qlim=qlim();ch=true}
+ if(cad.qv<2){for(const k of['amb','ctf','avcb','alvara']){const d=cad.docs.find(x=>x.k===k);if(d)delete d.pp}cad.qv=2;ch=true}
+ return ch}
 const qTem=q=>!!q&&['docs','notas','adocs','aq'].some(k=>Object.values(q[k]||{}).some(v=>v!==''&&v!=null))||!!(q&&q.resp&&q.resp.nome);
 /* Resultado: % da pontuação (N/A fora da conta), classificação e situação do Anexo A. */
 function qRes(q){if(!q)return null;const n=q.notas||{},L=qlim();let s=0,m=0,falt=0;
@@ -981,7 +984,7 @@ function questPortal(f,ppObrig){const L=qlim();
  return{cod:QUEST.cod,titulo:QUEST.titulo,escala:QUEST.escala,crit:L,ppObrig:!!ppObrig,
   intro:`É política ${cfg.empresa?'da '+cfg.empresa:'da nossa empresa'} estabelecer e manter uma relação de seriedade e confiança com o fornecedor. Para isso, acompanha e avalia os fornecedores quanto ao sistema de gestão da qualidade, segurança e meio ambiente, à pontualidade de fornecimento e ao atendimento do que foi acordado quanto a prazo, local, quantidade, especificações técnicas e preços.`,
   cad:{razao:f.razao||'',cnpj:f.cnpj||'',endereco:f.endereco||'',cep:f.cep||'',cidade:f.cidade||'',contato:f.contato||'',tel:f.tel||'',email:f.email||'',fornecimento:f.escopo||''},
-  docs:QUEST.docs,secs:QUEST.secs,anexo:{...QUEST.anexo,docs:QUEST.anexo.docs.map(([k,t])=>[k,t]),q:QUEST.anexo.q.map(([k,t])=>[k,t])}}}
+  docs:QUEST.docs,secs:QUEST.secs,anexo:ppObrig?{...QUEST.anexo,docs:QUEST.anexo.docs.map(([k,t])=>[k,t]),q:QUEST.anexo.q.map(([k,t])=>[k,t])}:null}}
 /* Respostas vindas de fora (portal ou arquivo): só chaves conhecidas e valores permitidos. */
 function limpaQuest(r){r=r&&typeof r==='object'?r:{};const t=(v,n)=>String(v??'').slice(0,n),SN=v=>['S','N','NA'].includes(v)?v:'';
  const o={v:1,cad:{},docs:{},notas:{},pp:r.pp===true,adocs:{},aq:{},resp:{nome:t(r.resp&&r.resp.nome,120),cargo:t(r.resp&&r.resp.cargo,120),data:/^\d{4}-\d{2}-\d{2}$/.test(r.resp&&r.resp.data)?r.resp.data:''}};
@@ -1005,13 +1008,13 @@ function aplicarQuest(it,raw,meta){const q=limpaQuest(raw),t=stamp();
 /* aba Questionário da ficha */
 let qzForm=null;
 function montaQuest(f){const box=$('#qz'),d=document.createElement('div');box.replaceChildren(d);
- const q=f&&f.quest,Q=questPortal(f||{},false);
+ const q=f&&f.quest,Q=questPortal(f||{},!!(f&&f.perigosos));
  qzForm=QZ(d,Q,q||{cad:{}},{ro:!pode('aval.avaliar'),semIntro:true,semCad:!q});
  $('#qzOrig').innerHTML=q?(q.origem==='manual'?'Preenchido pela equipe':`Recebido ${q.origem==='arquivo'?'por arquivo de retorno':'pelo portal'} em ${esc(brs(q.recebido))}`)+(q.resp&&q.resp.nome?` · respondido por <b>${esc(q.resp.nome)}</b>${q.resp.cargo?' ('+esc(q.resp.cargo)+')':''}`:''):'Ainda não recebido. Ao solicitar documentos, o questionário vai junto no link; ou preencha aqui com as respostas do fornecedor.'}
-function questAtual(){if(!qzForm)return cur&&cur.quest;const a=qzForm.dados(),old=cur&&cur.quest;
+function questAtual(){if(!qzForm)return cur&&cur.quest;const a=qzForm.dados(),old=cur&&cur.quest;if(!$('[name="perigosos"]').checked){a.pp=false;a.adocs={};a.aq={}}
  if(!old&&!qTem(a))return undefined;if(!old)a.cad={};return{...(old||{}),...a,origem:(old&&old.origem)||'manual',recebido:(old&&old.recebido)||stamp()}}
 function liveQuest(o){const r=qRes(o.quest),el=$('#qzRes');
- if(!r){el.innerHTML='<b>—</b><div><strong>Sem questionário</strong><span class="sm">'+(o.perigosos?'Fornecedor transporta produtos perigosos: o Anexo A será exigido.':'Pontuação: soma das notas ÷ (4 × itens aplicáveis).')+'</span></div>';return}
+ if(!r){el.innerHTML='<b>—</b><div><strong>Sem questionário</strong><span class="sm" style="display:block">'+(o.perigosos?'Fornecedor transporta produtos perigosos: o Anexo A será exigido.':'Pontuação: soma das notas ÷ (4 × itens aplicáveis).')+'</span></div>';return}
  const L=qlim();
  el.innerHTML=`<b>${r.pct==null?'—':r.pct+'%'}</b><div><strong class="${r.cls==='nao'?'warn':''}">${r.cls?QCLS[r.cls]:r.falt?`Incompleto · ${r.falt} item(ns) sem resposta`:'Sem itens aplicáveis'}</strong>
   <div class="meter" style="width:100%;margin:8px 0 4px"><i style="width:${r.pct||0}%"></i></div>
@@ -1025,7 +1028,7 @@ function questHtml(f){const q=f.quest||{},r=qRes(q)||{},L=qlim(),SNL={S:'Sim',N:
  const dec={homologado:'Qualificado',restricao:'Qualificado com restrições',reprovado:'Não qualificado'}[f.status]||'';
  return cab(QUEST.titulo)+`<p class="sm">Formulário ${QUEST.cod}</p><h2>${esc(f.razao||'')}</h2>
  <h3>1. Informações cadastrais</h3><table class="kv">${cd.map(([a,b])=>`<tr><th>${a}</th><td>${esc(b||'—')}</td></tr>`).join('')}</table>
- <h3>2. Relação de documentos</h3><table><thead><tr><th>Documento</th><th class="c">Aplicável</th><th class="c">Não aplicável</th><th>Arquivo</th></tr></thead><tbody>${cad.docs.map(d=>{const a=aplica(d,f),arq=(f.arqs||{})[d.k];
+ <h3>2. Relação de documentos</h3><table><thead><tr><th>Documento</th><th class="c">Aplicável</th><th class="c">Não aplicável</th><th>Arquivo</th></tr></thead><tbody>${cad.docs.filter(d=>visivel(d,f)).map(d=>{const a=aplica(d,f),arq=(f.arqs||{})[d.k];
   return`<tr><td>${esc(d.n)}</td><td class="c">${a?'X':''}</td><td class="c">${a?'':'X'}</td><td>${arq?esc(arq.nome):a?'Pendente':'—'}</td></tr>`}).join('')}</tbody></table>
  <h3>3. Critérios para pontuação</h3><p>${QUEST.escala.map(([n,t])=>`${n} — ${t}`).join(' · ')}</p>
  ${QUEST.secs.map(s=>`<h3>${esc(s.t)}</h3><table><thead><tr><th>Item</th><th class="r">Nota</th></tr></thead><tbody>${s.q.map(([k,t])=>{const v=(q.notas||{})[k];return`<tr><td>${esc(t)}</td><td class="r">${v===''||v==null?'—':v==='NA'?'N/A':v}</td></tr>`}).join('')}</tbody></table>`).join('')}
@@ -1117,7 +1120,7 @@ function fl(){for(const d of cad.docs){const a=arqs[d.k],el=$(`[data-fl="${d.k}"
   :`<div class="fb"><button type="button" class="mini" data-anx="${d.k}">Anexar arquivo</button></div>`}}
 function live(){const o=collect(),h=hoje(),di=docInfo({...o,arqs}),s=nota(o),sg=sugestao({...o,arqs});
  for(const d of cad.docs){const t=$(`[data-tag="${d.k}"]`),rq=aplica(d,o),row=$(`[data-d="${d.k}"]`);t.textContent=rq?'Obrigatório':'Não aplicável';t.className='tag'+(rq?' o':'');
-  row.classList.toggle('na',!rq);{const r=fm.querySelector(`input[name="da_${d.k}"][value="${rq?'S':'N'}"]`);if(r&&!r.checked)r.checked=true}fm.elements['dok_'+d.k].disabled=!rq||!pode('docs.validar');if(!rq)fm.elements['dok_'+d.k].checked=false;if(d.v)fm.elements['dv_'+d.k].disabled=!rq||!pode('docs.validar');
+  row.hidden=!visivel(d,o);row.classList.toggle('na',!rq);{const r=fm.querySelector(`input[name="da_${d.k}"][value="${rq?'S':'N'}"]`);if(r&&!r.checked)r.checked=true}fm.elements['dok_'+d.k].disabled=!rq||!pode('docs.validar');if(!rq)fm.elements['dok_'+d.k].checked=false;if(d.v)fm.elements['dv_'+d.k].disabled=!rq||!pode('docs.validar');
   if(d.v){const v=o.docs[d.k].venc;fm.elements['dv_'+d.k].parentElement.className=v&&v<h?'vx':''}}
  const cr=critOf(o.crit);$('#critHint').textContent=cr?`${di.tot} documento(s) obrigatório(s)${Number(cr.min)?` · nota mínima ${cr.min} em cada critério`:''}.`:'';
  $('#docsum').innerHTML=`<strong>${di.ok} de ${di.tot}</strong> aplicáveis em dia${di.soon?` · <span class="warn">${di.soon} vence em até 30 dias</span>`:''}${di.conf?` · <span class="warn">${di.conf} recebido(s) a conferir</span>`:''}. Todo documento aplicável precisa de arquivo anexado; marque como válido após conferir.`;
@@ -1130,6 +1133,7 @@ function live(){const o=collect(),h=hoje(),di=docInfo({...o,arqs}),s=nota(o),sg=
 function setStatus(st){const el=fm.elements;if(el.status.value===st)return;el.status.value=st;
  if(['homologado','restricao'].includes(st)&&!el.validade.value)el.validade.value=addMeses(hoje(),12);
  if(!el.dataDecisao.value&&st!=='analise')el.dataDecisao.value=hoje()}
+fm.addEventListener('change',e=>{if(e.target.name==='perigosos'){const o=collect();montaQuest({...(cur||{}),...o,quest:o.quest||(cur&&cur.quest)});live()}});
 fm.addEventListener('input',e=>{const n=e.target.name||'';if(n==='cnpj')e.target.value=maskCnpj(e.target.value);
  if(n.startsWith('dok_')&&e.target.checked&&!arqs[n.slice(4)]){e.target.checked=false;live();msg('Anexe o arquivo do documento antes de marcar como válido.');return}
  if(n==='status'){const v=e.target.value;e.target.value='';setStatus(v)}
@@ -1229,8 +1233,8 @@ $('#tCrit').addEventListener('click',e=>{const b=e.target.closest('[data-del]');
 /* documentos */
 function vDocs(){
  $('#nDocOb').innerHTML='<span class="sm">Obrigatório para:</span>'+cad.crits.map(c=>`<label class="ckl"><input type="checkbox" value="${esc(c.k)}">${esc(c.k)}</label>`).join('');
- $('#hDoc').innerHTML=`<tr><th>Documento</th><th class="c">Validade</th>${cad.crits.map(c=>`<th class="c" title="${esc(c.n)}">Obrig. ${esc(c.k)}</th>`).join('')}<th class="c" title="Obrigatório para quem transporta produtos ou resíduos perigosos">Obrig. perigosos</th><th></th></tr>`;
- $('#tDoc').innerHTML=cad.docs.map((d,i)=>`<tr><td><input value="${esc(d.n)}" data-i="${i}" data-f="n" aria-label="Nome do documento"></td><td class="c"><input type="checkbox" data-i="${i}" data-f="v" ${d.v?'checked':''} aria-label="Tem validade"></td>${cad.crits.map(c=>`<td class="c"><input type="checkbox" data-i="${i}" data-f="ob" value="${esc(c.k)}" ${req(d,c.k)?'checked':''} aria-label="Obrigatório para ${esc(c.k)}"></td>`).join('')}<td class="c"><input type="checkbox" data-i="${i}" data-f="pp" ${d.pp?'checked':''} aria-label="Obrigatório para transportador de produtos perigosos"></td><td class="num"><button type="button" class="mini del" data-del="${i}">Excluir</button></td></tr>`).join('')||`<tr><td colspan="${cad.crits.length+4}" class="empty">Nenhum documento cadastrado.</td></tr>`}
+ $('#hDoc').innerHTML=`<tr><th>Documento</th><th class="c">Validade</th>${cad.crits.map(c=>`<th class="c" title="${esc(c.n)}">Obrig. ${esc(c.k)}</th>`).join('')}<th class="c" title="Aparece e é obrigatório só para fornecedores que transportam produtos ou resíduos perigosos">Só perigosos</th><th></th></tr>`;
+ $('#tDoc').innerHTML=cad.docs.map((d,i)=>`<tr><td><input value="${esc(d.n)}" data-i="${i}" data-f="n" aria-label="Nome do documento"></td><td class="c"><input type="checkbox" data-i="${i}" data-f="v" ${d.v?'checked':''} aria-label="Tem validade"></td>${cad.crits.map(c=>`<td class="c"><input type="checkbox" data-i="${i}" data-f="ob" value="${esc(c.k)}" ${req(d,c.k)?'checked':''} aria-label="Obrigatório para ${esc(c.k)}"></td>`).join('')}<td class="c"><input type="checkbox" data-i="${i}" data-f="pp" ${d.pp?'checked':''} aria-label="Só para transportador de produtos perigosos"></td><td class="num"><button type="button" class="mini del" data-del="${i}">Excluir</button></td></tr>`).join('')||`<tr><td colspan="${cad.crits.length+4}" class="empty">Nenhum documento cadastrado.</td></tr>`}
 $('#fDoc').addEventListener('submit',e=>{e.preventDefault();const n=$('#nDoc').value.trim();if(!n)return;
  if(cad.docs.some(d=>d.n.toLowerCase()===n.toLowerCase())){toast('Esse documento já existe.');return}
  cad.docs.push({k:novoId('d'),n,v:$('#nDocV').checked?1:0,ob:$$('#nDocOb input:checked').map(i=>i.value)});saveCad();$('#nDoc').value='';vDocs();toast('Documento incluído.')});
@@ -1271,7 +1275,7 @@ const rod=()=>`<p class="pf">Sistema de homologação de fornecedores críticos 
 function fichaHtml(f){const di=docInfo(f),s=nota(f),st=stAt(f),h=hoje(),row=(a,b)=>`<tr><th>${a}</th><td>${esc(b||'—')}</td></tr>`;
  return cab('Ficha de homologação de fornecedor')+`<h2>${esc(f.razao||'Sem nome')}</h2><p>Status: <b>${ST[st]}</b> · Nota final: <b>${nf(s)}</b> · Válido até: <b>${br(f.validade)}</b></p>
  <h3>Dados cadastrais</h3><table class="kv">${row('Razão social',f.razao)}${row('Nome fantasia',f.fantasia)}${row('CNPJ',f.cnpj)}${row('Categoria',f.categoria)}${row('Criticidade',critNome(f.crit))}${row('Contato',[f.contato,f.email,f.tel].filter(Boolean).join(' · '))}${row('Endereço',[f.endereco,f.cep].filter(Boolean).join(' · CEP '))}${row('Cidade / UF',f.cidade)}${row('Produtos ou serviços',f.escopo)}${row('Produtos perigosos',f.perigosos?'Transporta produtos ou resíduos perigosos':'Não')}</table>
- <h3>Documentação — ${di.ok} de ${di.tot} aplicáveis em dia</h3><table><thead><tr><th>Documento</th><th>Exigência</th><th>Situação</th><th>Validade</th><th>Arquivo</th></tr></thead><tbody>${cad.docs.map(d=>{const x=(f.docs||{})[d.k]||{},a=(f.arqs||{})[d.k],venc=d.v&&x.venc&&x.venc<h;
+ <h3>Documentação — ${di.ok} de ${di.tot} aplicáveis em dia</h3><table><thead><tr><th>Documento</th><th>Exigência</th><th>Situação</th><th>Validade</th><th>Arquivo</th></tr></thead><tbody>${cad.docs.filter(d=>visivel(d,f)).map(d=>{const x=(f.docs||{})[d.k]||{},a=(f.arqs||{})[d.k],venc=d.v&&x.venc&&x.venc<h;
   const ap=aplica(d,f);return`<tr><td>${esc(d.n)}</td><td>${ap?'Aplicável':'Não aplicável'}</td><td>${!ap?'—':x.ok&&a?(venc?'Vencido':'Válido'):(a?'Recebido, a conferir':'Pendente')}</td><td>${d.v?br(x.venc):'—'}</td><td>${a?esc(a.nome):'—'}</td></tr>`}).join('')}</tbody></table>
  <h3>Avaliação</h3><table><thead><tr><th>Critério</th><th class="r">Peso</th><th class="r">Nota</th><th class="r">Pontos</th></tr></thead><tbody>${cad.aval.map(c=>{const v=(f.notas||{})[c.k],has=v!==''&&v!=null;
   return`<tr><td>${esc(c.n)}</td><td class="r">${c.w}%</td><td class="r">${has?v:'—'}</td><td class="r">${has?(c.w*v/100).toFixed(2).replace('.',','):'—'}</td></tr>`}).join('')}<tr class="tot"><td>Nota final</td><td class="r">${cad.aval.reduce((a,c)=>a+Number(c.w),0)}%</td><td></td><td class="r">${nf(s)}</td></tr></tbody></table>
@@ -1487,7 +1491,7 @@ function modoSol(){const on=apiOk();solCtx.online=on;$('#sLink').hidden=!on;$('#
  $('#sHow').innerHTML=on?'<b>Como funciona</b><ol><li>Clique em <b>Abrir e-mail</b> (ou <b>Copiar link</b> para enviar por WhatsApp, por exemplo). O link do portal já vai na mensagem.</li><li>O fornecedor abre o link no computador ou celular, anexa os documentos, responde ao questionário de autoavaliação (se incluído) e clica em <b>Enviar</b>.</li><li>Os arquivos ficam no seu Google Drive e entram sozinhos na ficha do fornecedor, marcados como <b>recebidos, a conferir</b>; o questionário entra na aba <b>Questionário</b> já pontuado. Você também recebe um e-mail de aviso.</li></ol>'
   :'<b>Como funciona</b><ol><li>Clique em <b>Baixar portal</b>: é gerado um arquivo com a lista de documentos para o fornecedor.</li><li>Clique em <b>Abrir e-mail</b> e anexe o arquivo do portal à mensagem.</li><li>O fornecedor abre o portal, anexa os documentos e devolve o arquivo de retorno por e-mail.</li><li>Use <b>Importar arquivo de retorno</b> na aba Documentos.</li></ol><p class="sm" style="margin:8px 0 0">Para enviar um <b>link</b> em vez do arquivo, com os documentos chegando sozinhos no sistema, configure o <a href="#configuracoes" data-close>portal online em Configurações</a>.</p>'}
 const qInc=()=>$('#sQuest').checked;
-function gerarMsg(){if(!solCtx||solCtx.editado)return;const f=solCtx.f,ds=selDocs(),emp=cfg.empresa?`A ${cfg.empresa}`:'Nossa empresa',qi=qInc(),pp=qi&&$('#sPP').checked;
+function gerarMsg(){if(!solCtx||solCtx.editado)return;const f=solCtx.f,ds=selDocs(),emp=cfg.empresa?`A ${cfg.empresa}`:'Nossa empresa',qi=qInc(),pp=qi&&!!solCtx.f.perigosos;
  const lista=ds.map(d=>`• ${d.n}${d.v?' (dentro da validade)':''}`).join('\n')||'(nenhum documento selecionado)';
  const qtxt=qi?`${ds.length?'Além dos documentos, pedimos':'Pedimos'} que preencha o Questionário de autoavaliação de fornecedores críticos: relação de documentos e gestão da qualidade, do meio ambiente e da saúde e segurança do trabalho, com notas de 0 a 4${pp?'. Como sua empresa transporta produtos ou resíduos perigosos, preencha também o Anexo A (transporte de produtos perigosos)':''}. O questionário está no mesmo ${solCtx.online?'link':'arquivo do portal'} e leva cerca de 15 minutos.\n\n`:'';
  const como=solCtx.online
@@ -1498,22 +1502,20 @@ $('#solBtn').addEventListener('click',()=>{if(!cur||isNew){msg('Salve o forneced
  const f={...cur,...collect(),id:cur.id},h=hoje(),lim=addDias(h,30);
  solCtx={f,editado:false,registrado:false,publicado:false,token:novoToken()};
  $('#solT').textContent=f.razao;$('#sPara').value=f.email||'';$('#sAss').value=`Documentos para homologação — ${f.razao}`;$('#sPrazo').value=addDias(h,Number(cfg.prazo)||10);$('#sSt').textContent='';
- $('#sDocs').innerHTML=cad.docs.map(d=>{const x=(f.docs||{})[d.k]||{},pend=!x.ok||!(f.arqs||{})[d.k]||(d.v&&x.venc&&x.venc<=lim),rq=aplica(d,f);
+ $('#sDocs').innerHTML=cad.docs.filter(d=>visivel(d,f)).map(d=>{const x=(f.docs||{})[d.k]||{},pend=!x.ok||!(f.arqs||{})[d.k]||(d.v&&x.venc&&x.venc<=lim),rq=aplica(d,f);
   return`<label class="ck"><input type="checkbox" value="${d.k}"${rq&&pend?' checked':''}><span>${esc(d.n)} <span class="tag ${rq?'o':''}">${rq?'Obrigatório':'Opcional'}</span>${x.ok&&!pend?' <span class="sm">· em dia</span>':''}</span></label>`}).join('');
- $('#sQuest').checked=!f.quest||String(f.quest.recebido||'')<addMeses(hoje(),-11);$('#sPP').checked=!!f.perigosos;$('#sPP').disabled=!$('#sQuest').checked;
+ $('#sQuest').checked=!f.quest||String(f.quest.recebido||'')<addMeses(hoje(),-11);$('#sPPtxt').textContent=f.perigosos?'Fornecedor marcado no cadastro como transportador de produtos perigosos: o questionário inclui o Anexo A e são pedidos os documentos de transporte.':'Fornecedor não transporta produtos perigosos (cadastro): o Anexo A e os documentos de transporte não aparecem.';
  modoSol();gerarMsg();abrirMd('sol')});
 const mudouSol=()=>{if(solCtx.publicado){solCtx.publicado=false;solCtx.registrado=false;solCtx.token=novoToken()}gerarMsg()};
-$('#sDocs').addEventListener('change',mudouSol);['#sQuest','#sPP'].forEach(x=>$(x).addEventListener('change',e=>{$('#sPP').disabled=!qInc();
- if(e.target.id==='sPP'&&e.target.checked){const lim=addDias(hoje(),30);$$('#sDocs input').forEach(i=>{const d=cad.docs.find(z=>z.k===i.value),x=(solCtx.f.docs||{})[i.value]||{};if(d&&d.pp&&(!x.ok||(d.v&&x.venc&&x.venc<=lim)))i.checked=true})}
- mudouSol()}));$('#sPrazo').addEventListener('input',mudouSol);$('#sMsg').addEventListener('input',()=>{solCtx.editado=true});
+$('#sDocs').addEventListener('change',mudouSol);$('#sQuest').addEventListener('change',mudouSol);$('#sPrazo').addEventListener('input',mudouSol);$('#sMsg').addEventListener('input',()=>{solCtx.editado=true});
 $('#sol').addEventListener('click',e=>{if(e.target.closest('a[href="#configuracoes"]')){fecharMd('sol');fechar()}});
 function registrar(){if(solCtx.registrado)return;const it=items.find(x=>x.id===solCtx.f.id);if(!it)return;const ds=selDocs(),t=stamp();
- it.solic={token:solCtx.token,data:t,docs:ds.map(d=>d.k),prazo:$('#sPrazo').value,email:$('#sPara').value.trim(),online:!!solCtx.online,quest:qInc(),pp:qInc()&&$('#sPP').checked};
+ it.solic={token:solCtx.token,data:t,docs:ds.map(d=>d.k),prazo:$('#sPrazo').value,email:$('#sPara').value.trim(),online:!!solCtx.online,quest:qInc(),pp:qInc()&&!!solCtx.f.perigosos};
  it.log=(it.log||[]).slice(-59);it.log.push({t,m:`Documentos solicitados (${ds.length})${it.solic.quest?' + questionário de autoavaliação'+(it.solic.pp?' com Anexo A':''):''}${solCtx.online?' pelo portal online':''} · prazo ${br(it.solic.prazo)}${it.solic.email?' · '+it.solic.email:''}${quem()}`});it.atualizado=t;saveLocal();render();
  if(cur&&cur.id===it.id){cur=it;histo(cur)}solCtx.registrado=true}
 const dadosPortal=ds=>{const f=solCtx.f;return{empresa:cfg.empresa,emailRetorno:cfg.emailRetorno,link:cfg.linkUpload,token:solCtx.token,prazo:$('#sPrazo').value,slug:slug(f.razao),
-  fornecedor:{id:f.id,razao:f.razao,cnpj:f.cnpj},docs:ds.map(d=>({k:d.k,n:d.n,v:d.v,obrig:aplica(d,{...f,perigosos:f.perigosos||(qInc()&&$('#sPP').checked)})})),
-  quest:qInc()?questPortal(f,$('#sPP').checked):null}};
+  fornecedor:{id:f.id,razao:f.razao,cnpj:f.cnpj},docs:ds.map(d=>({k:d.k,n:d.n,v:d.v,obrig:aplica(d,{...f,perigosos:f.perigosos||(qInc()&&!!solCtx.f.perigosos)})})),
+  quest:qInc()?questPortal(f,!!solCtx.f.perigosos):null}};
 /* O script do portal precisa ser da versão 2 (ou mais) para receber o questionário. */
 let apiVer=0;
 async function verScript(){if(apiVer>=3)return true;try{const r=await apiGet({acao:'ping',chave:cfg.apiChave});apiVer=Number(r.versao)||1}catch(e){return true}return apiVer>=3}
