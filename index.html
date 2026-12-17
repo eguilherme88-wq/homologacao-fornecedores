@@ -1368,8 +1368,8 @@ $('#qzImp').addEventListener('click',()=>{const f={...(cur||{}),...collect()};if
 
 /* ---------- fluxograma do processo ---------- */
 const FX_W=1180,FX_LN=[['Suprimentos','Equipe de compras',0,270],['Fornecedor','Pelo portal',270,500],['Sistema','Automático',500,740],['Aprovação','Responsável pela decisão',740,1180]];
-function fluxoSVG(){const L=cad.lim,cA=null,mn=0;
- const W=FX_W,H=1530,HT=54,LN=FX_LN;
+function fluxoSVG(){const Q=qlim();
+ const W=FX_W,H=1420,HT=54,LN=FX_LN;
  const C={s:135,f:385,y:620,a:855},OX=1085;
  const tx=(x,y,ls,cl)=>ls.filter(Boolean).map((l,i)=>`<text x="${x}" y="${y+i*15}" text-anchor="middle" class="${cl[i]||cl[cl.length-1]}">${esc(l)}</text>`).join('');
  const box=(x,y,w,n,tit,sub,cl='n',tc='')=>{const h=64;return`<g><rect x="${x-w/2}" y="${y}" width="${w}" height="${h}" rx="9" class="${cl}"/>
@@ -1381,7 +1381,7 @@ function fluxoSVG(){const L=cad.lim,cA=null,mn=0;
  const lanes=LN.map(([n,sub,x0,x1],i)=>`<rect x="${x0}" y="0" width="${x1-x0}" height="${H}" class="${i%2?'lane2':'lane'}"/>
   <rect x="${x0+6}" y="6" width="${x1-x0-12}" height="${HT-12}" rx="7" class="lh"/><text x="${(x0+x1)/2}" y="27" text-anchor="middle" class="lht">${n.toUpperCase()}</text><text x="${(x0+x1)/2}" y="41" text-anchor="middle" class="lhs">${sub}</text>
   ${i?`<line x1="${x0}" y1="0" x2="${x0}" y2="${H}" class="lsep"/>`:''}`).join('');
- const y={ini:78,c1:146,c2:246,c3:346,c4:446,d1:600,pd:680,c5:720,sg:820,d2:950,d3:1090,rp:1190,pa:1300,mo:1420};
+ const y={ini:78,c1:146,c2:246,c3:346,c4:446,d1:600,pd:680,d2:800,d3:950,rp:1050,pa:1160,mo:1290};
  return`<svg class="fx" viewBox="0 0 ${W} ${H}" role="img" aria-label="Fluxograma do processo de homologação por área responsável">
  <defs><marker id="fxa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mid)"/></marker></defs>
  ${lanes}
@@ -1389,38 +1389,37 @@ function fluxoSVG(){const L=cad.lim,cA=null,mn=0;
  ${ar(`M${C.s} ${y.ini+40}V${y.c1}`)}
  ${box(C.s,y.c1,220,1,'Cadastro','Dados, categoria, perigosos')}
  ${ar(`M${C.s} ${y.c1+64}V${y.c2}`)}
- ${box(C.s,y.c2,220,2,'Solicita docs + questionário','Link do portal (e-mail/WhatsApp)')}
- ${ar(`M${C.s+110} ${y.c2+32}H${C.f}V${y.c3}`)}
- ${box(C.f,y.c3,200,3,'Envia docs + questionário','Anexos e autoavaliação')}
- ${ar(`M${C.f+100} ${y.c3+32}H${C.y}V${y.c4}`)}
- ${box(C.y,y.c4,210,4,'Recebe e anexa','Drive + ficha "a conferir"')}
+ ${box(C.s,y.c2,248,2,'Solicita docs + questionário','Enviado por e-mail com o link')}
+ ${ar(`M${C.s+124} ${y.c2+32}H${C.f}V${y.c3}`)}
+ ${box(C.f,y.c3,224,3,'Envia docs + questionário',['Aplicável / não aplicável','Anexo A se transporta perigosos'])}
+ ${ar(`M${C.f+112} ${y.c3+32}H${C.y}V${y.c4}`)}
+ ${box(C.y,y.c4,210,4,'Recebe e pontua',['Arquivos no Google Drive','Questionário: notas 0 a 4'])}
  ${ar(`M${C.y} ${y.c4+64}V${y.d1-80}H${C.s}V${y.d1-58}`)}
- ${dia(C.s,y.d1,118,['Conferência:','documentos completos','e válidos?'])}
- ${ar(`M${C.s+118} ${y.d1}H${C.f-45}V${y.pd}`)}${lb(C.s+124,y.d1-7,'Não')}
- ${box(C.f,y.pd,200,0,'Reenvia pendências','O que faltou ou venceu')}
+ ${dia(C.s,y.d1,118,['Análise dos','documentos: todos','aprovados?'])}
+ ${ar(`M${C.s+118} ${y.d1}H${C.f-45}V${y.pd}`)}${lb(C.s+124,y.d1-7,'Não (reprova)')}
+ ${box(C.f,y.pd,210,0,'Reenvia os reprovados','Com o motivo de cada item')}
  ${ar(`M${C.f+45} ${y.pd}V${y.c3+64}`,'lp')}${lb(C.f+52,y.c3+100,'Reenvio')}
- ${ar(`M${C.s} ${y.d1+58}V${y.c5}`)}${lb(C.s+8,y.d1+76,'Sim')}
- ${box(C.s,y.c5,220,5,'Avaliação técnica','Notas 0 a 10 por critério')}
- ${ar(`M${C.s+110} ${y.c5+32}H${C.y}V${y.sg}`)}
- ${box(C.y,y.sg,210,0,'Calcula a nota','Média ponderada e sugestão')}
- ${ar(`M${C.y+105} ${y.sg+32}H${C.a}V${y.d2-58}`)}
- ${dia(C.a,y.d2,95,[`Nota ≥ ${nfl(L.plena)}`,mn?`e ≥ ${mn} em cada`:'e documentos',mn?`critério (crit. ${cA.k})?`:'em dia?'])}
+ ${ar(`M${C.s} ${y.d1+58}V${y.d2}H${C.a-95}`)}${lb(C.s+8,y.d1+76,'Sim (aprova)')}
+ ${dia(C.a,y.d2,95,['Questionário',`≥ ${Q.qual}% e Anexo A`,'atendido?'])}
  ${ar(`M${C.a+95} ${y.d2}H${OX-80}`)}${lb(C.a+106,y.d2-8,'Sim')}
- ${box(OX,y.d2-32,158,0,'Homologado','Aprovado','ok','okt')}
+ ${box(OX,y.d2-32,158,0,'Homologado','Qualificado','ok','okt')}
  ${ar(`M${C.a} ${y.d2+58}V${y.d3-58}`)}${lb(C.a+8,y.d2+76,'Não')}
- ${dia(C.a,y.d3,95,[`Nota ≥ ${nfl(L.restr)}?`,'mínimo com','restrição'])}
+ ${dia(C.a,y.d3,95,['Questionário',`≥ ${Q.restr}% e sem`,'falha legal?'])}
  ${ar(`M${C.a+95} ${y.d3}H${OX-80}`)}${lb(C.a+106,y.d3-8,'Sim')}
  ${box(OX,y.d3-32,158,0,'Homologado','c/ restrição + plano','wr')}
  ${ar(`M${C.a} ${y.d3+58}V${y.rp}`)}${lb(C.a+8,y.d3+76,'Não')}
- ${box(C.a,y.rp,180,0,'Reprovado','Pode reapresentar','bad','badt')}
+ ${box(C.a,y.rp,180,0,'Reprovado','Não qualificado','bad','badt')}
  <path d="M${OX+79} ${y.d2}H${W-8}V${y.pa+32}H${C.a+170}" class="ar" marker-end="url(#fxa)"/><path d="M${OX+79} ${y.d3}H${W-8}" class="ar"/><circle cx="${W-8}" cy="${y.d3}" r="3.5" fill="var(--mid)"/>
  ${ar(`M${C.a} ${y.rp+64}V${y.pa}`)}
- ${box(C.a+40,y.pa,260,6,'Parecer e decisão','Responsável, data, validade 12 meses')}
+ ${box(C.a+40,y.pa,260,5,'Parecer: decisão automática',['Resultado do questionário','Validade de 12 meses'])}
  ${ar(`M${C.a+40} ${y.pa+64}V${y.mo+32}H${C.y+106}`)}
- ${box(C.y,y.mo,210,7,'Monitora vencimentos','Alerta 30 dias antes')}
- <path d="M${C.y-105} ${y.mo+32}H16V${y.c2+32}H${C.s-111}" class="lp" marker-end="url(#fxa)"/>
- ${lb((16+C.y-105)/2,y.mo+24,'Avaliação de desempenho: 30 dias antes do vencimento','middle')}
+ ${box(C.y,y.mo,210,6,'Monitora vencimentos','Abre a avaliação 30 dias antes')}
+ ${ar(`M${C.y-105} ${y.mo+32}H${C.s+125}`)}
+ ${box(C.s,y.mo,248,7,'Avaliação de desempenho','Notas 0 a 10 por critério')}
+ <path d="M${C.s} ${y.mo+64}V${y.mo+96}H${C.y}V${y.mo+64}" class="lp" marker-end="url(#fxa)"/>
+ ${lb((C.s+C.y)/2,y.mo+90,'Registrada: renova a homologação por 12 meses','middle')}
  </svg>`}
+
 function vFluxo(){const p=(54/FX_W*100).toFixed(4);
  $('#fxSvg').innerHTML=`<div class="fxin"><div class="fxhead" style="aspect-ratio:${FX_W}/54;grid-template-columns:${FX_LN.map(l=>(l[3]-l[2])+'fr').join(' ')}">${FX_LN.map(([n,sub])=>`<div><b>${n.toUpperCase()}</b><span>${sub}</span></div>`).join('')}</div><div class="fxsvg" style="margin-top:-${p}%">${fluxoSVG()}</div></div>`}
 const fxEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
