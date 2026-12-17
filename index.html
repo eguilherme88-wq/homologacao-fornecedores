@@ -90,12 +90,11 @@ body.col .sb .lb{display:none}body.col .sb a{justify-content:center;padding:0;ma
 @media(max-width:600px){.tt{font-size:12px;line-height:1.2;max-width:110px}.out span{display:none}.tb{padding-left:28px}}
 </style>
 <nav class="sb" id="sb" aria-label="Menu principal">
-  <div class="sbh"><span class="lb">Menu</span></div>
+  <div class="sbh"><img id="logoTela" class="logo sblogo" alt="Logomarca" hidden><span class="lb sbm">Menu</span></div>
   <a href="#fornecedores" data-v="fornecedores" title="Fornecedores"><svg class="i"><use href="#i-list"/></svg><span class="lb">Fornecedores</span></a>
   <a href="#fluxograma" data-v="fluxograma" title="Fluxograma do processo"><svg class="i"><use href="#i-flow"/></svg><span class="lb">Fluxograma</span></a>
   <p class="sbg" data-g="cad"><span class="lb">Cadastros</span></p>
   <a href="#categorias" data-v="categorias" data-g="cad" title="Categorias"><svg class="i"><use href="#i-tag"/></svg><span class="lb">Categorias</span></a>
-  <a href="#criticidade" data-v="criticidade" data-g="cad" title="Criticidade"><svg class="i"><use href="#i-alert"/></svg><span class="lb">Criticidade</span></a>
   <a href="#documentos" data-v="documentos" data-g="cad" title="Documentos"><svg class="i"><use href="#i-doc"/></svg><span class="lb">Documentos</span></a>
   <a href="#avaliacao" data-v="avaliacao" data-g="cad" title="Avaliação"><svg class="i"><use href="#i-star"/></svg><span class="lb">Avaliação</span></a>
   <p class="sbg" data-g="adm"><span class="lb">Administração</span></p>
@@ -109,7 +108,7 @@ body.col .sb .lb{display:none}body.col .sb a{justify-content:center;padding:0;ma
 
 <div class="app">
 <header class="tb">
-  <div class="brand"><img id="logoTela" class="logo" alt="Logomarca" hidden><span class="tt">Homologação de fornecedores críticos</span></div>
+  <div class="brand"><span class="tt">Homologação de fornecedores críticos</span></div>
   <div class="tbr">
     <button class="out inst" id="instalar" type="button" title="Instalar app" aria-label="Instalar app" hidden><svg class="i"><use href="#i-inst"/></svg><span>Instalar app</span></button>
     <span class="sep" id="instSep" hidden></span>
@@ -161,7 +160,7 @@ td{padding:12px 14px;border-bottom:1px solid var(--ru);vertical-align:middle}#ro
   </div>
   <div class="chips" id="chips"></div>
   <div class="sheet">
-    <table class="stack"><thead><tr><th>Fornecedor</th><th>Categoria</th><th>Criticidade</th><th>Documentos</th><th class="num">Nota</th><th>Status</th><th class="num">Validade</th></tr></thead>
+    <table class="stack"><thead><tr><th>Fornecedor</th><th>Categoria</th><th>Documentos</th><th class="num">Nota</th><th>Status</th><th class="num">Validade</th></tr></thead>
     <tbody id="rows"></tbody></table>
     <p class="empty" id="empty" hidden></p>
   </div>
@@ -187,17 +186,10 @@ td{padding:12px 14px;border-bottom:1px solid var(--ru);vertical-align:middle}#ro
   <div class="sheet"><table class="stack ct"><thead><tr><th>Categoria</th><th class="num">Fornecedores</th><th></th></tr></thead><tbody id="tCat"></tbody></table></div>
 </div></section>
 
-<section data-view="criticidade" hidden><div class="wrap cad">
-  <div class="vh"><div><h1 class="vt">Criticidade</h1></div></div>
-  <p class="intro">Níveis de impacto do fornecedor no negócio. A nota mínima por critério rebaixa para “com restrição” quem tiver qualquer critério abaixo dela. Os documentos exigidos em cada nível são definidos em Documentos.</p>
-  <form class="addf" id="fCrit"><label class="nar">Código<input id="nCritK" maxlength="3" placeholder="D" required></label><label>Descrição<input id="nCritN" placeholder="Ex.: Estratégico" required></label><label class="nar">Nota mínima<input id="nCritM" type="number" min="0" max="10" step="1" value="0" inputmode="numeric"></label><button class="btn s pri" type="submit">Adicionar</button></form>
-  <div class="sheet"><table class="stack ct"><thead><tr><th>Código</th><th>Descrição</th><th class="num">Nota mínima por critério</th><th class="num">Docs obrigatórios</th><th class="num">Fornecedores</th><th></th></tr></thead><tbody id="tCrit"></tbody></table></div>
-</div></section>
-
 <section data-view="documentos" hidden><div class="wrap cad">
   <div class="vh"><div><h1 class="vt">Documentos</h1></div></div>
-  <p class="intro">Lista de documentos da homologação. Marque em quais níveis de criticidade cada um é obrigatório; sem nenhum nível marcado, o documento é opcional. Documentos com validade pedem a data de vencimento. Documentos marcados em “Só perigosos” aparecem (e são obrigatórios) apenas para fornecedores marcados no cadastro como transportadores de produtos ou resíduos perigosos; para os demais, ficam ocultos.</p>
-  <form class="addf" id="fDoc"><label>Novo documento<input id="nDoc" placeholder="Ex.: Alvará de funcionamento" required></label><label class="ckl" style="flex:0 0 auto"><input type="checkbox" id="nDocV" checked>Tem validade</label><button class="btn s pri" type="submit">Adicionar</button><div class="cks" id="nDocOb"></div></form>
+  <p class="intro">Lista de documentos da homologação. Marque “Obrigatório” nos documentos que todo fornecedor precisa enviar; os demais são opcionais. Documentos com validade pedem a data de vencimento. Marque “Só perigosos” nos documentos que aparecem apenas para fornecedores que transportam produtos ou resíduos perigosos; para os demais, eles ficam ocultos.</p>
+  <form class="addf" id="fDoc"><label>Novo documento<input id="nDoc" placeholder="Ex.: Alvará de funcionamento" required></label><label class="ckl" style="flex:0 0 auto"><input type="checkbox" id="nDocV" checked>Tem validade</label><label class="ckl" style="flex:0 0 auto"><input type="checkbox" id="nDocR" checked>Obrigatório</label><label class="ckl" style="flex:0 0 auto"><input type="checkbox" id="nDocP">Só perigosos</label><button class="btn s pri" type="submit">Adicionar</button></form>
   <div class="sheet"><table class="stack ct"><thead id="hDoc"></thead><tbody id="tDoc"></tbody></table></div>
 </div></section>
 
@@ -227,7 +219,7 @@ td{padding:12px 14px;border-bottom:1px solid var(--ru);vertical-align:middle}#ro
     <label class="f">Nome da empresa<input id="cEmp" placeholder="Ex.: Indústria Exemplo S.A."><span class="hint">Aparece nos relatórios, no e-mail e no portal do fornecedor.</span></label>
     <div class="lgs">
       <div><b>Logomarca dos relatórios</b><span class="hint">Sai na ficha impressa, no relatório geral e no portal do fornecedor.</span><div class="pv" id="pv_logoRel"></div><div class="btns"><button class="btn s" type="button" data-logo="logoRel">Enviar imagem</button><button class="btn s ghost" type="button" data-rmlogo="logoRel">Remover</button></div></div>
-      <div><b>Logomarca da tela</b><span class="hint">Aparece no canto superior esquerdo do sistema.</span><div class="pv" id="pv_logoTela"></div><div class="btns"><button class="btn s" type="button" data-logo="logoTela">Enviar imagem</button><button class="btn s ghost" type="button" data-rmlogo="logoTela">Remover</button></div></div>
+      <div><b>Logomarca da tela</b><span class="hint">Aparece no topo do menu lateral, no canto superior esquerdo.</span><div class="pv" id="pv_logoTela"></div><div class="btns"><button class="btn s" type="button" data-logo="logoTela">Enviar imagem</button><button class="btn s ghost" type="button" data-rmlogo="logoTela">Remover</button></div></div>
     </div>
   </section>
   <section data-perm="config"><h3>Solicitação de documentos</h3>
@@ -251,7 +243,7 @@ td{padding:12px 14px;border-bottom:1px solid var(--ru);vertical-align:middle}#ro
 </div></section>
 
 <section data-view="fluxograma" hidden><div class="wrap" style="max-width:1160px">
-  <div class="vh"><div><h1 class="vt">Fluxograma da homologação</h1><p class="sm">Cada coluna é uma área responsável. Os limites de nota seguem os cadastros de Avaliação e Criticidade.</p></div>
+  <div class="vh"><div><h1 class="vt">Fluxograma da homologação</h1><p class="sm">Cada coluna é uma área responsável. Os limites de nota seguem o cadastro de Avaliação.</p></div>
     <div class="acts"><button class="btn s" type="button" id="fxFull"><svg class="i"><use href="#i-fs"/></svg>Tela cheia</button><button class="btn s" type="button" id="fxImp" data-perm="relatorios">Imprimir fluxograma</button></div></div>
   <div class="fxwrap" id="fxWrap">
     <div class="fxtop"><b>Fluxograma da homologação de fornecedores críticos</b><span class="fxleg"><span><i class="lg-d"></i>Decisão</span><span><i class="lg-l"></i>Retorno / reavaliação</span></span><button class="btn s" type="button" id="fxFit" aria-pressed="false">Ver inteiro</button><button class="btn s" type="button" id="fxSair">Sair da tela cheia (Esc)</button></div>
@@ -321,7 +313,6 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
       <label class="f">Nome fantasia<input name="fantasia"></label>
       <label class="f">CNPJ *<input name="cnpj" inputmode="numeric" placeholder="00.000.000/0000-00"><span class="err" id="cnpjErr"></span></label>
       <label class="f">Categoria<input name="categoria" list="catl"><datalist id="catl"></datalist></label>
-      <label class="f">Criticidade<select name="crit" id="critSel"></select><span class="hint" id="critHint"></span></label>
       <label class="f">Contato<input name="contato"></label>
       <label class="f">E-mail<input name="email" type="email"></label>
       <label class="f">Telefone<input name="tel" inputmode="tel"></label>
@@ -500,7 +491,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink);box
 label.f{font-size:12.5px;font-weight:600;color:var(--mu)}label.f input,label.f select,label.f textarea{margin-top:4px;color:var(--ink)}
 /* menu lateral */
 .sb{padding:12px 0;border-right-color:var(--line)}
-.sbh{font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:6px 22px 8px;height:30px}
+.sbh{font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:6px 22px 8px;height:auto;min-height:30px}
+.sbh .sblogo{display:block;max-height:64px;max-width:196px;width:auto;height:auto;object-fit:contain;object-position:left center;margin:4px 0 14px}
+.sbh .sblogo:not([hidden])+.sbm{display:block}body.col .sbh .sblogo{display:none}
 .sbg{font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin:14px 22px 4px}
 .sb a{min-height:38px;margin:1px 10px;padding:0 12px;border-radius:6px;font-size:13.5px;gap:10px;color:var(--mu)}
 .sb a:hover{color:var(--ink)}.sb a[aria-current=page]{background:var(--so);color:var(--ink);font-weight:600;box-shadow:inset 3px 0 0 var(--acc)}
@@ -766,7 +759,7 @@ const CAD0={
  lim:{plena:8,restr:6}};
 const ST={analise:'Em análise',homologado:'Homologado',restricao:'Homologado c/ restrição',reprovado:'Reprovado',suspenso:'Suspenso',vencido:'Vencido'};
 const COL={homologado:'var(--ink)',restricao:'var(--mid)',analise:'var(--lt)',reprovado:'var(--acc)',vencido:'#e39a87',suspenso:'#9b9389'};
-const FIELDS=['razao','fantasia','cnpj','categoria','crit','contato','email','tel','cidade','endereco','cep','escopo','avaliador','dataAval','status','validade','resp','dataDecisao','parecer'];
+const FIELDS=['razao','fantasia','cnpj','categoria','contato','email','tel','cidade','endereco','cep','escopo','avaliador','dataAval','status','validade','resp','dataDecisao','parecer'];
 const LK='homologacao-fornecedores-v1',CK='homologacao-config-v1',DK='homologacao-cadastros-v1',UK='homologacao-ui-col';
 const EXEMPLOS=[{"id": "ex1", "exemplo": true, "razao": "Aços Vale do Paraíba Ltda.", "fantasia": "AçoVale", "cnpj": "11.222.333/0001-81", "categoria": "Matéria-prima", "crit": "A", "contato": "Renata Moraes", "email": "comercial@acovale.com.br", "tel": "(12) 3344-5566", "cidade": "Taubaté / SP", "escopo": "Bobinas e chapas de aço laminado a frio.", "avaliador": "Carlos Lima", "dataAval": "2026-11-18", "status": "homologado", "validade": "2027-11-20", "resp": "Juliana Prado", "dataDecisao": "2026-11-20", "parecer": "Atende a todos os requisitos. Reavaliação anual.", "docs": {"contrato": {"ok": true, "venc": ""}, "cartao": {"ok": true, "venc": ""}, "cndf": {"ok": true, "venc": "2027-04-10"}, "cnde": {"ok": true, "venc": "2026-12-28"}, "cndm": {"ok": true, "venc": "2027-02-15"}, "fgts": {"ok": true, "venc": "2026-12-30"}, "cndt": {"ok": true, "venc": "2027-05-02"}, "conduta": {"ok": true, "venc": ""}, "balanco": {"ok": true, "venc": ""}, "iso": {"ok": true, "venc": "2028-03-01"}, "amb": {"ok": true, "venc": "2028-06-30"}}, "notas": {"qual": 9, "prazo": 8, "preco": 7, "tec": 9, "fin": 8, "ssma": 9, "comp": 10}, "criado": "2026-11-10 09:12", "atualizado": "2026-11-20 16:40", "log": [{"t": "2026-11-10 09:12", "m": "Fornecedor cadastrado"}, {"t": "2026-11-20 16:40", "m": "Decisão: Em análise → Homologado · Juliana Prado"}]}, {"id": "ex2", "exemplo": true, "razao": "Rápido Sul Transportes S.A.", "fantasia": "Rápido Sul", "cnpj": "44.555.666/0001-81", "categoria": "Logística", "crit": "B", "contato": "Marcos Teixeira", "email": "marcos@rapidosul.com.br", "tel": "(51) 3222-1100", "cidade": "Porto Alegre / RS", "escopo": "Transporte rodoviário fracionado Sul e Sudeste.", "avaliador": "Carlos Lima", "dataAval": "2026-09-02", "status": "restricao", "validade": "2027-09-05", "resp": "Juliana Prado", "dataDecisao": "2026-09-05", "parecer": "Atrasos recorrentes. Plano de ação: indicador de OTIF semanal por 90 dias.", "docs": {"contrato": {"ok": true, "venc": ""}, "cartao": {"ok": true, "venc": ""}, "cndf": {"ok": true, "venc": "2027-01-20"}, "cnde": {"ok": true, "venc": "2027-03-01"}, "cndm": {"ok": true, "venc": "2027-02-10"}, "fgts": {"ok": true, "venc": "2027-01-08"}, "cndt": {"ok": true, "venc": "2027-03-15"}, "conduta": {"ok": true, "venc": ""}, "balanco": {"ok": false, "venc": ""}, "iso": {"ok": false, "venc": ""}, "amb": {"ok": true, "venc": "2027-08-01"}}, "notas": {"qual": 7, "prazo": 5, "preco": 8, "tec": 7, "fin": 7, "ssma": 7, "comp": 8}, "criado": "2026-08-25 11:03", "atualizado": "2026-09-05 10:15", "log": [{"t": "2026-08-25 11:03", "m": "Fornecedor cadastrado"}, {"t": "2026-09-05 10:15", "m": "Decisão: Em análise → Homologado c/ restrição · Juliana Prado"}]}, {"id": "ex3", "exemplo": true, "razao": "Embalagens Serra Azul Ltda.", "fantasia": "Serra Azul", "cnpj": "77.888.999/0001-81", "categoria": "Embalagens", "crit": "B", "contato": "Patrícia Gomes", "email": "vendas@serraazul.ind.br", "tel": "(31) 3555-7788", "cidade": "Contagem / MG", "escopo": "Caixas de papelão ondulado sob medida.", "avaliador": "", "dataAval": "", "status": "analise", "validade": "", "resp": "", "dataDecisao": "", "parecer": "", "docs": {"contrato": {"ok": true, "venc": ""}, "cartao": {"ok": true, "venc": ""}, "cndf": {"ok": true, "venc": "2027-05-20"}, "cnde": {"ok": false, "venc": ""}, "cndm": {"ok": true, "venc": "2027-01-30"}, "fgts": {"ok": false, "venc": ""}, "cndt": {"ok": true, "venc": "2027-04-11"}, "conduta": {"ok": false, "venc": ""}, "balanco": {"ok": false, "venc": ""}, "iso": {"ok": false, "venc": ""}, "amb": {"ok": false, "venc": ""}}, "notas": {"qual": 8, "prazo": "", "preco": 9, "tec": "", "fin": "", "ssma": "", "comp": ""}, "criado": "2026-12-01 14:30", "atualizado": "2026-12-03 09:50", "log": [{"t": "2026-12-01 14:30", "m": "Fornecedor cadastrado"}]}, {"id": "ex4", "exemplo": true, "razao": "TecnoServ Manutenção Industrial Eireli", "fantasia": "TecnoServ", "cnpj": "22.334.455/0001-86", "categoria": "Manutenção", "crit": "C", "contato": "Roberto Alves", "email": "roberto@tecnoserv.com.br", "tel": "(19) 3888-2020", "cidade": "Campinas / SP", "escopo": "Manutenção preventiva de compressores.", "avaliador": "Carlos Lima", "dataAval": "2025-10-15", "status": "homologado", "validade": "2026-10-20", "resp": "Juliana Prado", "dataDecisao": "2025-10-20", "parecer": "Homologado. Reavaliar em 12 meses.", "docs": {"contrato": {"ok": true, "venc": ""}, "cartao": {"ok": true, "venc": ""}, "cndf": {"ok": true, "venc": "2026-08-01"}, "cnde": {"ok": true, "venc": "2026-09-10"}, "cndm": {"ok": true, "venc": "2026-07-30"}, "fgts": {"ok": true, "venc": "2026-06-15"}, "cndt": {"ok": true, "venc": "2026-10-01"}, "conduta": {"ok": true, "venc": ""}, "balanco": {"ok": false, "venc": ""}, "iso": {"ok": false, "venc": ""}, "amb": {"ok": false, "venc": ""}}, "notas": {"qual": 8, "prazo": 9, "preco": 8, "tec": 8, "fin": 7, "ssma": 8, "comp": 9}, "criado": "2025-10-01 08:00", "atualizado": "2025-10-20 15:00", "log": [{"t": "2025-10-01 08:00", "m": "Fornecedor cadastrado"}, {"t": "2025-10-20 15:00", "m": "Decisão: Em análise → Homologado · Juliana Prado"}]}, {"id": "ex5", "exemplo": true, "razao": "Nuvem Clara Tecnologia Ltda.", "fantasia": "Nuvem Clara", "cnpj": "66.778.899/0001-86", "categoria": "Tecnologia", "crit": "B", "contato": "Felipe Santos", "email": "contato@nuvemclara.com.br", "tel": "(11) 4000-1234", "cidade": "São Paulo / SP", "escopo": "Hospedagem e suporte de ERP.", "avaliador": "Ana Souza", "dataAval": "2026-10-28", "status": "reprovado", "validade": "", "resp": "Juliana Prado", "dataDecisao": "2026-10-30", "parecer": "Sem capacidade técnica comprovada e preço acima do mercado. Pode reapresentar em 6 meses.", "docs": {"contrato": {"ok": true, "venc": ""}, "cartao": {"ok": true, "venc": ""}, "cndf": {"ok": true, "venc": "2027-03-01"}, "cnde": {"ok": true, "venc": "2027-02-01"}, "cndm": {"ok": true, "venc": "2027-02-20"}, "fgts": {"ok": true, "venc": "2027-01-15"}, "cndt": {"ok": true, "venc": "2027-04-01"}, "conduta": {"ok": true, "venc": ""}, "balanco": {"ok": false, "venc": ""}, "iso": {"ok": false, "venc": ""}, "amb": {"ok": false, "venc": ""}}, "notas": {"qual": 6, "prazo": 6, "preco": 4, "tec": 4, "fin": 6, "ssma": 6, "comp": 7}, "criado": "2026-10-20 10:00", "atualizado": "2026-10-30 17:20", "log": [{"t": "2026-10-20 10:00", "m": "Fornecedor cadastrado"}, {"t": "2026-10-30 17:20", "m": "Decisão: Em análise → Reprovado · Juliana Prado"}]}];
 
@@ -804,9 +797,9 @@ function confirma(b,txt='Excluir'){if(b.dataset.armed)return true;b.dataset.arme
 
 /* ---------- regras ---------- */
 /* Documentos marcados "Só perigosos" aparecem (e são obrigatórios) apenas para quem transporta produtos perigosos. */
-const req=(d,crit,pp)=>d.pp?!!pp:(d.ob||[]).includes(crit);
+const req=(d,crit,pp)=>(!d.pp||!!pp)&&!!d.req;
 const visivel=(d,f)=>!d.pp||!!(f&&f.perigosos);
-/* Aplicável: marcado como aplicável, ou obrigatório pela criticidade/perigosos e não marcado como não aplicável.
+/* Aplicável: marcado como aplicável, ou obrigatório (e visível) e não marcado como não aplicável.
    Todo documento aplicável precisa de arquivo anexado. */
 const aplica=(d,f)=>{if(!visivel(d,f))return false;const ap=((f.docs||{})[d.k]||{}).ap;return ap==='S'||(ap!=='N'&&req(d,f.crit,f.perigosos))};
 const critOf=k=>cad.crits.find(c=>c.k===k);
@@ -832,9 +825,6 @@ function sugestao(f){const di=docInfo(f),s=nota(f),L=cad.lim;
  if(s<L.plena)return{st:'restricao',why:`Nota ${nf(s)}, abaixo de ${nfl(L.plena)}: homologar com plano de ação.${qt}`};
  if(qr&&qr.cls==='restr')return{st:'restricao',why:`Autoavaliação ${qr.pct}%, abaixo de ${qlim().qual}%: qualificado com restrições, com plano de ação.`};
  if(qr&&qr.ax&&qr.ax.st==='cr')return{st:'restricao',why:'Anexo A com itens não atendidos: '+qr.ax.nao.join('; ')+'.'};
- const cr=critOf(f.crit),mn=cr?Number(cr.min)||0:0;
- const baixos=mn?cad.aval.filter(c=>Number(f.notas[c.k])<mn).map(c=>c.n.toLowerCase()):[];
- if(baixos.length)return{st:'restricao',why:`Criticidade ${cr.k} exige nota mínima ${mn} em cada critério; abaixo em: ${baixos.join(', ')}.`};
  return{st:'homologado',why:`Nota ${nf(s)} e documentação obrigatória em dia.${qt}`}}
 const stAt=f=>(['homologado','restricao'].includes(f.status)&&f.validade&&f.validade<hoje())?'vencido':(ST[f.status]?f.status:'analise');
 const atencao=f=>{const s=stAt(f);if(!['homologado','restricao'].includes(s))return false;const di=docInfo(f);return(f.validade&&f.validade<=addDias(hoje(),30))||di.soon>0||di.falt.length>0};
@@ -967,6 +957,8 @@ function migrarQuest(){let ch=false;
  if(cad.qv<2){for(const k of['amb','ctf','avcb','alvara']){const d=cad.docs.find(x=>x.k===k);if(d)delete d.pp}cad.qv=2;ch=true}
  /* documentos próprios de transporte de produtos perigosos passam a "Só perigosos" */
  if(cad.qv<3){const re=/\bANTT\b|RNTRC|\bMOPP\b|\bCIPP\b|\bCIV\b|atendimento a emerg|produtos? perigos|res[ií]duos? perigos/i;for(const d of cad.docs)if(re.test(d.n))d.pp=1;cad.qv=3;ch=true}
+ /* v4: sem criticidade — documento obrigatório ou não */
+ if(cad.qv<4){for(const d of cad.docs){if((d.ob&&d.ob.length)||d.pp)d.req=1;delete d.ob}cad.qv=4;ch=true}
  return ch}
 const qTem=q=>!!q&&['docs','notas','adocs','aq'].some(k=>Object.values(q[k]||{}).some(v=>v!==''&&v!=null))||!!(q&&q.resp&&q.resp.nome);
 /* Resultado: % da pontuação (N/A fora da conta), classificação e situação do Anexo A. */
@@ -1047,7 +1039,7 @@ migrarQuest();
 const allCats=()=>[...new Set([...cad.cats,...items.map(f=>f.categoria).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'pt-BR'));
 
 /* ---------- menu e telas ---------- */
-const VIEWS=['fornecedores','fluxograma','categorias','criticidade','documentos','avaliacao','configuracoes','usuarios','acessos'];
+const VIEWS=['fornecedores','fluxograma','categorias','documentos','avaliacao','configuracoes','usuarios','acessos'];
 const mobile=()=>innerWidth<=760;
 function sbLabel(){const col=document.body.classList.contains('col');$('#sbt').setAttribute('aria-label',col?'Abrir menu':'Recolher menu');$('#sbt').setAttribute('aria-expanded',String(!col))}
 $('#sbt').addEventListener('click',()=>{document.body.classList.toggle('col');if(!mobile())try{localStorage.setItem(UK,document.body.classList.contains('col')?'1':'0')}catch(e){}sbLabel()});
@@ -1055,7 +1047,7 @@ $('#scrim').addEventListener('click',()=>{document.body.classList.add('col');sbL
 function ir(v){if(!VIEWS.includes(v)||!podeVer(v))v='fornecedores';if(!usu)return;
  $$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);
  $$('.sb a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- ({categorias:vCats,criticidade:vCrit,documentos:vDocs,avaliacao:vAva,configuracoes:vCfg,fornecedores:render,fluxograma:vFluxo,usuarios:vUsr,acessos:vAc})[v]();
+ ({categorias:vCats,documentos:vDocs,avaliacao:vAva,configuracoes:vCfg,fornecedores:render,fluxograma:vFluxo,usuarios:vUsr,acessos:vAc})[v]();
  if(mobile()){document.body.classList.add('col');sbLabel()}window.scrollTo(0,0)}
 addEventListener('hashchange',()=>ir(location.hash.slice(1)));
 
@@ -1080,8 +1072,7 @@ function render(){
  ultima=r;const top=(cad.crits[0]||{}).k;
  $('#rows').innerHTML=r.map(f=>{const di=docInfo(f),s=nota(f),st=stAt(f),vl=f.validade&&f.validade<=addDias(hoje(),30)&&['homologado','restricao','vencido'].includes(st);
   return`<tr data-id="${esc(f.id)}"><td><button type="button" class="lnk" data-id="${esc(f.id)}">${esc(f.razao||'Sem nome')}</button>${f.exemplo?'<span class="ex">exemplo</span>':''}<br><span class="sm">${esc(f.cnpj||'CNPJ não informado')}${f.fantasia?' · '+esc(f.fantasia):''}</span></td>
-  <td>${esc(f.categoria||'—')}</td><td><span class="crit ${f.crit===top?'hi':''}" title="${esc(critNome(f.crit))}">${esc(f.crit||'—')}</span></td>
-  <td><div class="meter ${di.falt.length?'bad':''}"><i style="width:${di.tot?di.ok/di.tot*100:0}%"></i></div><span class="sm ${di.falt.length?'warn':''}">${di.ok} de ${di.tot} em dia${di.soon?` · ${di.soon} vence em 30 dias`:''}${di.conf?` · <b>${di.conf} a conferir</b>`:''}${f.quest?` · autoaval. ${qRes(f.quest).pct??'—'}%`:f.solic&&f.solic.quest?' · questionário pendente':''}${f.perigosos?' · <b>perigosos</b>':''}</span></td>
+  <td>${esc(f.categoria||'—')}</td><td><div class="meter ${di.falt.length?'bad':''}"><i style="width:${di.tot?di.ok/di.tot*100:0}%"></i></div><span class="sm ${di.falt.length?'warn':''}">${di.ok} de ${di.tot} em dia${di.soon?` · ${di.soon} vence em 30 dias`:''}${di.conf?` · <b>${di.conf} a conferir</b>`:''}${f.quest?` · autoaval. ${qRes(f.quest).pct??'—'}%`:f.solic&&f.solic.quest?' · questionário pendente':''}${f.perigosos?' · <b>perigosos</b>':''}</span></td>
   <td class="num"><strong>${nf(s)}</strong></td><td><span class="pill p-${st}">${ST[st]}</span></td>
   <td class="num ${vl?'warn':''}">${br(f.validade)}</td></tr>`}).join('');
  const em=$('#empty');em.hidden=r.length>0;
@@ -1096,7 +1087,7 @@ $('#rows').addEventListener('click',e=>{const t=e.target.closest('[data-id]');if
 /* ---------- ficha ---------- */
 const fm=$('#fm');
 function buildFicha(){
- $('#critSel').innerHTML=cad.crits.map(c=>`<option value="${esc(c.k)}">${esc(c.k)} — ${esc(c.n)}</option>`).join('');
+
  $('#dl').innerHTML=cad.docs.map(d=>`<div data-d="${d.k}"><label><input type="checkbox" name="dok_${d.k}"><span>${esc(d.n)}</span></label><span class="tag" data-tag="${d.k}"></span><span class="dvw">${d.v?`<span><input type="date" name="dv_${d.k}" aria-label="Validade de ${esc(d.n)}"></span>`:'<span class="sm sv">Sem validade</span>'}<span class="apl" role="radiogroup" aria-label="Aplicabilidade de ${esc(d.n)}"><label><input type="radio" name="da_${d.k}" value="S"><span>Aplicável</span></label><label><input type="radio" name="da_${d.k}" value="N"><span>Não aplicável</span></label></span></span><div class="fl" data-fl="${d.k}"></div></div>`).join('')||'<p class="empty">Nenhum documento cadastrado. Inclua documentos no menu Documentos.</p>';
  $('#ev').innerHTML=cad.aval.map(c=>`<div><label for="n_${c.k}">${esc(c.n)}</label><span class="wt">peso ${c.w}%</span><select id="n_${c.k}" name="n_${c.k}"><option value="">—</option>${Array.from({length:11},(_,i)=>`<option value="${i}">${i}</option>`).join('')}</select></div>`).join('')||'<p class="empty">Nenhum critério cadastrado. Inclua critérios no menu Avaliação.</p>';
  $('#limTxt').textContent=`Média ponderada de 0 a 10 · mínimo ${nfl(cad.lim.restr)} com restrição, ${nfl(cad.lim.plena)} para homologação plena`;
@@ -1107,13 +1098,13 @@ fm.addEventListener('change',e=>{const m=(e.target.name||'').match(/^da_(.+)$/);
 function collect(){const g=k=>String((fm.elements[k]&&fm.elements[k].value)??'').trim(),o={};
  for(const k of FIELDS)o[k]=g(k);
  o.perigosos=!!fm.elements.perigosos.checked;o.docs=clone(cur&&cur.docs);for(const d of cad.docs){const r=fm.querySelector(`input[name="da_${d.k}"]:checked`),x={ok:fm.elements['dok_'+d.k].checked,venc:d.v?g('dv_'+d.k):''},pad=req(d,o.crit,o.perigosos)?'S':'N',ant=((cur&&cur.docs)||{})[d.k]||{};
-  /* só grava a escolha feita pelo usuário; sem escolha, vale o padrão da criticidade */
+  /* só grava a escolha feita pelo usuário; sem escolha, vale o padrão (obrigatório ou não) */
   if(apTocado.has(d.k)){if(r&&r.value!==pad)x.ap=r.value}else if(ant.ap)x.ap=ant.ap;if(x.ap==='N'||(!x.ap&&pad==='N'))x.ok=false;o.docs[d.k]=x}
  o.notas=clone(cur&&cur.notas);for(const c of cad.aval){const v=g('n_'+c.k);o.notas[c.k]=v===''?'':Number(v)}
  o.perigosos=!!fm.elements.perigosos.checked;const q=questAtual();if(q)o.quest=q;
  return o}
 function fill(f){for(const k of FIELDS){const el=fm.elements[k];if(el)el.value=f[k]??''}fm.elements.perigosos.checked=!!f.perigosos;
- fm.elements.crit.value=critOf(f.crit)?f.crit:critPad();fm.elements.status.value=ST[f.status]?f.status:'analise';
+ fm.elements.status.value=ST[f.status]?f.status:'analise';
  for(const d of cad.docs){const x=(f.docs||{})[d.k]||{};fm.elements['dok_'+d.k].checked=!!x.ok;if(d.v)fm.elements['dv_'+d.k].value=x.venc||'';
   const r=fm.querySelector(`input[name="da_${d.k}"][value="${aplica(d,{...f,docs:f.docs||{}})?'S':'N'}"]`);if(r)r.checked=true}
  for(const c of cad.aval){const v=(f.notas||{})[c.k];fm.elements['n_'+c.k].value=v===''||v==null?'':String(v)}}
@@ -1124,7 +1115,7 @@ function live(){const o=collect(),h=hoje(),di=docInfo({...o,arqs}),s=nota(o),sg=
  for(const d of cad.docs){const t=$(`[data-tag="${d.k}"]`),rq=aplica(d,o),row=$(`[data-d="${d.k}"]`);t.textContent=rq?'Obrigatório':'Não aplicável';t.className='tag'+(rq?' o':'');
   row.hidden=!visivel(d,o);row.classList.toggle('na',!rq);{const r=fm.querySelector(`input[name="da_${d.k}"][value="${rq?'S':'N'}"]`);if(r&&!r.checked)r.checked=true}fm.elements['dok_'+d.k].disabled=!rq||!pode('docs.validar');if(!rq)fm.elements['dok_'+d.k].checked=false;if(d.v)fm.elements['dv_'+d.k].disabled=!rq||!pode('docs.validar');
   if(d.v){const v=o.docs[d.k].venc;fm.elements['dv_'+d.k].parentElement.className=v&&v<h?'vx':''}}
- const cr=critOf(o.crit);$('#critHint').textContent=cr?`${di.tot} documento(s) obrigatório(s)${Number(cr.min)?` · nota mínima ${cr.min} em cada critério`:''}.`:'';
+
  $('#docsum').innerHTML=`<strong>${di.ok} de ${di.tot}</strong> aplicáveis em dia${di.soon?` · <span class="warn">${di.soon} vence em até 30 dias</span>`:''}${di.conf?` · <span class="warn">${di.conf} recebido(s) a conferir</span>`:''}. Todo documento aplicável precisa de arquivo anexado; marque como válido após conferir.`;
  $('#score').textContent=nf(s);$('#sbar').style.width=(s??0)*10+'%';
  $('#scl').textContent=s==null?'Avaliação incompleta':s>=cad.lim.plena?'Atende plenamente':s>=cad.lim.restr?'Atende com restrições':'Não atende';
@@ -1146,7 +1137,7 @@ function tab(t){$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.d
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)tab(b.dataset.t)});
 function histo(f){const l=(f&&f.log)||[];$('#log').innerHTML=l.length?l.slice().reverse().map(x=>`<li><span class="sm">${esc(brs(x.t))}</span><span>${esc(x.m)}</span></li>`).join(''):'<li><span></span><span class="sm">Sem registros ainda. Cada salvamento, solicitação e mudança de status aparece aqui.</span></li>'}
 function abrir(id){cur=id?items.find(x=>x.id===id)||null:null;isNew=!cur;curId=cur?cur.id:novoId('f');
- arqs=clone(cur&&cur.arqs);apTocado.clear();fm.reset();fill(cur||{crit:critPad(),status:'analise'});fl();montaQuest(cur);
+ arqs=clone(cur&&cur.arqs);apTocado.clear();fm.reset();fill(cur||{status:'analise'});fl();montaQuest(cur);
  $('#drt').textContent=cur?cur.razao||'Sem nome':'Novo fornecedor';$('#drsub').textContent=cur?`${ST[stAt(cur)]} · atualizado em ${br(cur.atualizado)}`:'Ficha de homologação';
  $('#del').hidden=!cur||!pode('forn.excluir');delArm=false;$('#del').textContent='Excluir';histo(cur);tab('cad');permFicha();live();msg('');
  $('#ov').hidden=$('#dr').hidden=false;document.body.style.overflow='hidden';document.body.classList.add('drw');setTimeout(()=>{if(!fm.elements.razao.disabled)fm.elements.razao.focus()},50)}
@@ -1215,36 +1206,18 @@ $('#tCat').addEventListener('change',e=>{const i=Number(e.target.dataset.i),old=
 $('#tCat').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b||!confirma(b))return;
  cad.cats.splice(Number(b.dataset.del),1);saveCad();vCats();toast('Categoria excluída. Fornecedores que a usavam mantêm o nome.')});
 
-/* criticidade */
-function vCrit(){const uso=k=>items.filter(f=>f.crit===k).length;
- $('#tCrit').innerHTML=cad.crits.map((c,i)=>{const u=uso(c.k);return`<tr><td><span class="crit ${i===0?'hi':''}">${esc(c.k)}</span></td><td><input value="${esc(c.n)}" data-i="${i}" data-f="n" aria-label="Descrição"></td>
-  <td class="num"><input type="number" min="0" max="10" step="1" value="${Number(c.min)||0}" data-i="${i}" data-f="min" aria-label="Nota mínima" style="width:90px;text-align:right"></td>
-  <td class="num">${cad.docs.filter(d=>req(d,c.k)).length}</td><td class="num">${u}</td>
-  <td class="num"><button type="button" class="mini del" data-del="${i}" ${u||cad.crits.length<2?`disabled title="${u?'Em uso por fornecedores':'É preciso ao menos um nível'}"`:''}>Excluir</button></td></tr>`}).join('')}
-$('#fCrit').addEventListener('submit',e=>{e.preventDefault();const k=$('#nCritK').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),n=$('#nCritN').value.trim(),m=Math.min(10,Math.max(0,Math.round(Number($('#nCritM').value)||0)));
- if(!k||!n){toast('Informe código e descrição.');return}if(critOf(k)){toast('Já existe um nível com esse código.');return}
- const todos=cad.crits.map(c=>c.k);cad.docs.forEach(d=>{if(todos.length&&todos.every(x=>(d.ob||[]).includes(x)))d.ob=[...d.ob,k]});
- cad.crits.push({k,n,min:m});saveCad();$('#nCritK').value='';$('#nCritN').value='';$('#nCritM').value='0';vCrit();toast(`Nível ${k} incluído. Documentos exigidos de todos os níveis também valem para ele.`)});
-$('#tCrit').addEventListener('change',e=>{const i=Number(e.target.dataset.i),c=cad.crits[i];if(!c)return;
- if(e.target.dataset.f==='n'){const n=e.target.value.trim();if(!n){e.target.value=c.n;return}c.n=n}
- else{c.min=Math.min(10,Math.max(0,Math.round(Number(e.target.value)||0)));e.target.value=c.min}
- saveCad();toast('Criticidade atualizada.')});
-$('#tCrit').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b||b.disabled||!confirma(b))return;
- const k=cad.crits[Number(b.dataset.del)].k;cad.crits.splice(Number(b.dataset.del),1);cad.docs.forEach(d=>d.ob=(d.ob||[]).filter(x=>x!==k));saveCad();vCrit();toast('Nível excluído.')});
-
 /* documentos */
 function vDocs(){
- $('#nDocOb').innerHTML='<span class="sm">Obrigatório para:</span>'+cad.crits.map(c=>`<label class="ckl"><input type="checkbox" value="${esc(c.k)}">${esc(c.k)}</label>`).join('');
- $('#hDoc').innerHTML=`<tr><th>Documento</th><th class="c">Validade</th>${cad.crits.map(c=>`<th class="c" title="${esc(c.n)}">Obrig. ${esc(c.k)}</th>`).join('')}<th class="c" title="Aparece e é obrigatório só para fornecedores que transportam produtos ou resíduos perigosos">Só perigosos</th><th></th></tr>`;
- $('#tDoc').innerHTML=cad.docs.map((d,i)=>`<tr><td><input value="${esc(d.n)}" data-i="${i}" data-f="n" aria-label="Nome do documento"></td><td class="c"><input type="checkbox" data-i="${i}" data-f="v" ${d.v?'checked':''} aria-label="Tem validade"></td>${cad.crits.map(c=>`<td class="c"><input type="checkbox" data-i="${i}" data-f="ob" value="${esc(c.k)}" ${req(d,c.k)?'checked':''} aria-label="Obrigatório para ${esc(c.k)}"></td>`).join('')}<td class="c"><input type="checkbox" data-i="${i}" data-f="pp" ${d.pp?'checked':''} aria-label="Só para transportador de produtos perigosos"></td><td class="num"><button type="button" class="mini del" data-del="${i}">Excluir</button></td></tr>`).join('')||`<tr><td colspan="${cad.crits.length+4}" class="empty">Nenhum documento cadastrado.</td></tr>`}
+ $('#hDoc').innerHTML=`<tr><th>Documento</th><th class="c">Validade</th><th class="c">Obrigatório</th><th class="c" title="Aparece e é obrigatório só para fornecedores que transportam produtos ou resíduos perigosos">Só perigosos</th><th></th></tr>`;
+ $('#tDoc').innerHTML=cad.docs.map((d,i)=>`<tr><td><input value="${esc(d.n)}" data-i="${i}" data-f="n" aria-label="Nome do documento"></td><td class="c"><input type="checkbox" data-i="${i}" data-f="v" ${d.v?'checked':''} aria-label="Tem validade"></td><td class="c"><input type="checkbox" data-i="${i}" data-f="req" ${d.req?'checked':''} aria-label="Obrigatório"></td><td class="c"><input type="checkbox" data-i="${i}" data-f="pp" ${d.pp?'checked':''} aria-label="Só para transportador de produtos perigosos"></td><td class="num"><button type="button" class="mini del" data-del="${i}">Excluir</button></td></tr>`).join('')||`<tr><td colspan="5" class="empty">Nenhum documento cadastrado.</td></tr>`}
 $('#fDoc').addEventListener('submit',e=>{e.preventDefault();const n=$('#nDoc').value.trim();if(!n)return;
  if(cad.docs.some(d=>d.n.toLowerCase()===n.toLowerCase())){toast('Esse documento já existe.');return}
- cad.docs.push({k:novoId('d'),n,v:$('#nDocV').checked?1:0,ob:$$('#nDocOb input:checked').map(i=>i.value)});saveCad();$('#nDoc').value='';vDocs();toast('Documento incluído.')});
+ cad.docs.push({k:novoId('d'),n,v:$('#nDocV').checked?1:0,...($('#nDocR').checked?{req:1}:{}),...($('#nDocP').checked?{pp:1}:{})});saveCad();$('#nDoc').value='';vDocs();toast('Documento incluído.')});
 $('#tDoc').addEventListener('change',e=>{const t=e.target,d=cad.docs[Number(t.dataset.i)];if(!d)return;
  if(t.dataset.f==='n'){const n=t.value.trim();if(!n){t.value=d.n;return}d.n=n}
  else if(t.dataset.f==='v')d.v=t.checked?1:0;
  else if(t.dataset.f==='pp'){if(t.checked)d.pp=1;else delete d.pp}
- else{const s=new Set(d.ob||[]);t.checked?s.add(t.value):s.delete(t.value);d.ob=cad.crits.map(c=>c.k).filter(k=>s.has(k))}
+ else if(t.dataset.f==='req'){if(t.checked)d.req=1;else delete d.req}
  saveCad();toast('Documento atualizado.')});
 $('#tDoc').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b||!confirma(b))return;
  cad.docs.splice(Number(b.dataset.del),1);saveCad();vDocs();toast('Documento excluído da lista. Arquivos já anexados aos fornecedores continuam guardados.')});
@@ -1276,7 +1249,7 @@ function cab(t){return`<div class="ph">${cfg.logoRel?`<img src="${esc(cfg.logoRe
 const rod=()=>`<p class="pf">Sistema de homologação de fornecedores críticos · © ${ANO} Partner Sistemas Modulares</p>`;
 function fichaHtml(f){const di=docInfo(f),s=nota(f),st=stAt(f),h=hoje(),row=(a,b)=>`<tr><th>${a}</th><td>${esc(b||'—')}</td></tr>`;
  return cab('Ficha de homologação de fornecedor')+`<h2>${esc(f.razao||'Sem nome')}</h2><p>Status: <b>${ST[st]}</b> · Nota final: <b>${nf(s)}</b> · Válido até: <b>${br(f.validade)}</b></p>
- <h3>Dados cadastrais</h3><table class="kv">${row('Razão social',f.razao)}${row('Nome fantasia',f.fantasia)}${row('CNPJ',f.cnpj)}${row('Categoria',f.categoria)}${row('Criticidade',critNome(f.crit))}${row('Contato',[f.contato,f.email,f.tel].filter(Boolean).join(' · '))}${row('Endereço',[f.endereco,f.cep].filter(Boolean).join(' · CEP '))}${row('Cidade / UF',f.cidade)}${row('Produtos ou serviços',f.escopo)}${row('Produtos perigosos',f.perigosos?'Transporta produtos ou resíduos perigosos':'Não')}</table>
+ <h3>Dados cadastrais</h3><table class="kv">${row('Razão social',f.razao)}${row('Nome fantasia',f.fantasia)}${row('CNPJ',f.cnpj)}${row('Categoria',f.categoria)}${row('Contato',[f.contato,f.email,f.tel].filter(Boolean).join(' · '))}${row('Endereço',[f.endereco,f.cep].filter(Boolean).join(' · CEP '))}${row('Cidade / UF',f.cidade)}${row('Produtos ou serviços',f.escopo)}${row('Produtos perigosos',f.perigosos?'Transporta produtos ou resíduos perigosos':'Não')}</table>
  <h3>Documentação — ${di.ok} de ${di.tot} aplicáveis em dia</h3><table><thead><tr><th>Documento</th><th>Exigência</th><th>Situação</th><th>Validade</th><th>Arquivo</th></tr></thead><tbody>${cad.docs.filter(d=>visivel(d,f)).map(d=>{const x=(f.docs||{})[d.k]||{},a=(f.arqs||{})[d.k],venc=d.v&&x.venc&&x.venc<h;
   const ap=aplica(d,f);return`<tr><td>${esc(d.n)}</td><td>${ap?'Aplicável':'Não aplicável'}</td><td>${!ap?'—':x.ok&&a?(venc?'Vencido':'Válido'):(a?'Recebido, a conferir':'Pendente')}</td><td>${d.v?br(x.venc):'—'}</td><td>${a?esc(a.nome):'—'}</td></tr>`}).join('')}</tbody></table>
  <h3>Avaliação</h3><table><thead><tr><th>Critério</th><th class="r">Peso</th><th class="r">Nota</th><th class="r">Pontos</th></tr></thead><tbody>${cad.aval.map(c=>{const v=(f.notas||{})[c.k],has=v!==''&&v!=null;
@@ -1290,8 +1263,8 @@ function fichaHtml(f){const di=docInfo(f),s=nota(f),st=stAt(f),h=hoje(),row=(a,b
  <div class="ass"><div>${esc(f.resp||'Responsável pela decisão')}</div><div>${esc(f.avaliador||'Avaliador')}</div></div>`+rod()}
 function listaHtml(r){const c={};r.forEach(f=>{const s=stAt(f);c[s]=(c[s]||0)+1});
  return cab('Relatório de fornecedores')+`<p>${r.length} fornecedor(es)${filtro!=='todos'?' · filtro: '+(filtro==='atencao'?'Atenção':ST[filtro]):''}${$('#fcat').value?' · categoria: '+esc($('#fcat').value):''} · ${Object.keys(ST).filter(k=>c[k]).map(k=>ST[k]+': '+c[k]).join(' · ')}</p>
- <table><thead><tr><th>Fornecedor</th><th>CNPJ</th><th>Categoria</th><th>Crit.</th><th>Docs</th><th class="r">Nota</th><th>Status</th><th>Válido até</th></tr></thead><tbody>${r.map(f=>{const di=docInfo(f);
-  return`<tr><td>${esc(f.razao)}</td><td>${esc(f.cnpj)}</td><td>${esc(f.categoria||'—')}</td><td>${esc(f.crit||'—')}</td><td>${di.ok}/${di.tot}</td><td class="r">${nf(nota(f))}</td><td>${ST[stAt(f)]}</td><td>${br(f.validade)}</td></tr>`}).join('')}</tbody></table>`+rod()}
+ <table><thead><tr><th>Fornecedor</th><th>CNPJ</th><th>Categoria</th><th>Docs</th><th class="r">Nota</th><th>Status</th><th>Válido até</th></tr></thead><tbody>${r.map(f=>{const di=docInfo(f);
+  return`<tr><td>${esc(f.razao)}</td><td>${esc(f.cnpj)}</td><td>${esc(f.categoria||'—')}</td><td>${di.ok}/${di.tot}</td><td class="r">${nf(nota(f))}</td><td>${ST[stAt(f)]}</td><td>${br(f.validade)}</td></tr>`}).join('')}</tbody></table>`+rod()}
 function imprimir(html){$('#print').innerHTML=html;setTimeout(()=>window.print(),80)}
 $('#rel').addEventListener('click',()=>{if(!ultima.length){toast('Nenhum fornecedor na lista para imprimir.');return}imprimir(listaHtml(ultima))});
 $('#impFicha').addEventListener('click',()=>imprimir(fichaHtml({...(cur||{}),...collect(),arqs})));
@@ -1300,7 +1273,7 @@ $('#qzImp').addEventListener('click',()=>{const f={...(cur||{}),...collect()};if
 
 /* ---------- fluxograma do processo ---------- */
 const FX_W=1180,FX_LN=[['Suprimentos','Equipe de compras',0,270],['Fornecedor','Pelo portal',270,500],['Sistema','Automático',500,740],['Aprovação','Responsável pela decisão',740,1180]];
-function fluxoSVG(){const L=cad.lim,cA=critOf((cad.crits[0]||{}).k),mn=cA?Number(cA.min)||0:0;
+function fluxoSVG(){const L=cad.lim,cA=null,mn=0;
  const W=FX_W,H=1530,HT=54,LN=FX_LN;
  const C={s:135,f:385,y:620,a:855},OX=1085;
  const tx=(x,y,ls,cl)=>ls.filter(Boolean).map((l,i)=>`<text x="${x}" y="${y+i*15}" text-anchor="middle" class="${cl[i]||cl[cl.length-1]}">${esc(l)}</text>`).join('');
@@ -1319,7 +1292,7 @@ function fluxoSVG(){const L=cad.lim,cA=critOf((cad.crits[0]||{}).k),mn=cA?Number
  ${lanes}
  <rect x="${C.s-100}" y="${y.ini}" width="200" height="40" rx="20" class="pill"/><text x="${C.s}" y="${y.ini+25}" text-anchor="middle" class="t okt">Início: novo fornecedor</text>
  ${ar(`M${C.s} ${y.ini+40}V${y.c1}`)}
- ${box(C.s,y.c1,220,1,'Cadastro','Dados, categoria, criticidade')}
+ ${box(C.s,y.c1,220,1,'Cadastro','Dados, categoria, perigosos')}
  ${ar(`M${C.s} ${y.c1+64}V${y.c2}`)}
  ${box(C.s,y.c2,220,2,'Solicita docs + questionário','Link do portal (e-mail/WhatsApp)')}
  ${ar(`M${C.s+110} ${y.c2+32}H${C.f}V${y.c3}`)}
@@ -1401,8 +1374,8 @@ $('#logoF').addEventListener('change',async e=>{const f=e.target.files[0],k=e.ta
 
 /* dados: CSV, backup, importação */
 $('#csv').addEventListener('click',()=>{const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
- const head=['Razão social','Nome fantasia','CNPJ','Categoria','Criticidade','Docs obrigatórios em dia','Nota','Autoavaliação (%)','Classificação autoavaliação','Produtos perigosos','Anexo A','Status','Válido até','Responsável','Data da decisão','Contato','E-mail','Telefone','Parecer'];
- const lines=[head.map(q).join(';'),...items.map(f=>{const di=docInfo(f);return[f.razao,f.fantasia,f.cnpj,f.categoria,f.crit,`${di.ok}/${di.tot}`,nf(nota(f)),...(()=>{const r=qRes(f.quest);return[r&&r.pct!=null?r.pct:'',r&&r.cls?QCLS[r.cls]:'',f.perigosos?'Sim':'Não',r&&r.ax&&r.ax.st?AXST[r.ax.st]:'']})(),ST[stAt(f)],br(f.validade),f.resp,br(f.dataDecisao),f.contato,f.email,f.tel,f.parecer].map(q).join(';')})];
+ const head=['Razão social','Nome fantasia','CNPJ','Categoria','Docs obrigatórios em dia','Nota','Autoavaliação (%)','Classificação autoavaliação','Produtos perigosos','Anexo A','Status','Válido até','Responsável','Data da decisão','Contato','E-mail','Telefone','Parecer'];
+ const lines=[head.map(q).join(';'),...items.map(f=>{const di=docInfo(f);return[f.razao,f.fantasia,f.cnpj,f.categoria,`${di.ok}/${di.tot}`,nf(nota(f)),...(()=>{const r=qRes(f.quest);return[r&&r.pct!=null?r.pct:'',r&&r.cls?QCLS[r.cls]:'',f.perigosos?'Sim':'Não',r&&r.ax&&r.ax.st?AXST[r.ax.st]:'']})(),ST[stAt(f)],br(f.validade),f.resp,br(f.dataDecisao),f.contato,f.email,f.tel,f.parecer].map(q).join(';')})];
  baixar(`fornecedores-${hoje()}.csv`,'﻿'+lines.join('\r\n'),'text/csv;charset=utf-8')});
 $('#bkp').addEventListener('click',async()=>{const b=$('#bkp');b.disabled=true;b.textContent='Gerando…';const arquivos=[];
  try{for(const k of await idb.keys()){const v=await idb.get(k);if(v&&v.blob)arquivos.push({key:String(k),nome:v.nome,tipo:v.tipo,dados:await b2d(v.blob)})}}catch(e){}
@@ -1574,7 +1547,6 @@ const PERMS=[
  ['Avaliação e parecer','parecer.decidir','Registrar decisão, validade e parecer'],
  ['Relatórios','relatorios','Imprimir relatório e ficha; baixar CSV'],
  ['Cadastros','cad.categorias','Categorias'],
- ['Cadastros','cad.criticidade','Níveis de criticidade'],
  ['Cadastros','cad.documentos','Documentos exigidos'],
  ['Cadastros','cad.avaliacao','Critérios e limites de avaliação'],
  ['Configurações','config','Empresa, logomarcas, e-mail e portal online'],
@@ -1585,7 +1557,7 @@ const MATRIZ0={master:Object.fromEntries(PERMS.map(([,k])=>[k,k!=='dados'])),
 let FB=null,db=null,auth=null,auth2=null,usu=null,ACC={usuarios:[],matriz:clone(MATRIZ0)},desliga=[],criandoAdmin=false;
 const pode=p=>!!usu&&(usu.nivel==='admin'||!!(ACC.matriz[usu.nivel]||{})[p]);
 const gereUsr=()=>!!usu&&(usu.nivel==='admin'||(usu.nivel==='master'&&pode('usuarios')));
-function podeVer(v){if(!usu)return false;return({fornecedores:true,categorias:pode('cad.categorias'),criticidade:pode('cad.criticidade'),documentos:pode('cad.documentos'),avaliacao:pode('cad.avaliacao'),
+function podeVer(v){if(!usu)return false;return({fornecedores:true,categorias:pode('cad.categorias'),documentos:pode('cad.documentos'),avaliacao:pode('cad.avaliacao'),
  configuracoes:pode('config')||pode('dados'),fluxograma:true,usuarios:gereUsr(),acessos:gereUsr()})[v]??false}
 const quem=()=>usu?` · por ${usu.nome}`:'';
 const emailNorm=v=>String(v||'').trim().toLowerCase();
@@ -1616,10 +1588,10 @@ function ouvir(){const F=FB.F;desliga.forEach(f=>f());desliga=[];
  const on=(ref,fn)=>desliga.push(F.onSnapshot(ref,fn,e=>{if(usu)console.warn(e)}));
  on(F.collection(db,'fornecedores'),s=>{items=s.docs.map(d=>d.data());salvo=new Map(items.map(i=>[i.id,JSON.stringify(i)]));
   if(cur&&!$('#dr').hidden){const n=items.find(x=>x.id===cur.id);if(n)cur=n}
-  render();const v=location.hash.slice(1);if(v==='categorias')vCats();if(v==='criticidade')vCrit()});
+  render();const v=location.hash.slice(1);if(v==='categorias')vCats()});
  on(dref('sistema','cadastros'),d=>{cadPronto=true;if(d.exists()){cad={...clone(CAD0),...d.data()};cadSalvo=JSON.stringify(cad)}
   if(migrarQuest()&&d.exists()&&(pode('cad.documentos')||pode('dados')))saveCad();
-  if($('#dr').hidden)buildFicha();render();const v=location.hash.slice(1);({categorias:vCats,criticidade:vCrit,documentos:vDocs,avaliacao:vAva,fluxograma:vFluxo})[v]?.()});
+  if($('#dr').hidden)buildFicha();render();const v=location.hash.slice(1);({categorias:vCats,documentos:vDocs,avaliacao:vAva,fluxograma:vFluxo})[v]?.()});
  on(dref('sistema','config'),d=>{cfgPronto=true;if(d.exists()){cfg={...CFG0,...cfg,...d.data(),tema:cfg.tema,logoRel:cfg.logoRel,logoTela:cfg.logoTela};cfgSalvo=JSON.stringify(cfgNuvem());idb.set(DB_CFG,cfgNuvem()).catch(()=>{})}
   aplicaCfg();if(location.hash==='#configuracoes'&&!document.activeElement.closest('.cfg'))vCfg();
   if(primeiraSinc){primeiraSinc=false;setTimeout(()=>sincronizar(true),1500)}});
