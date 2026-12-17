@@ -54,3 +54,10 @@ Abra `index.html` em qualquer navegador ou publique via GitHub Pages
 Os dados ficam salvos apenas no navegador (localStorage e IndexedDB). Faça backup com frequência em Configurações › Dados.
 
 © Partner Sistemas Modulares. Todos os direitos reservados.
+
+## Integração com o Sistema de Compras (Partner Compras)
+
+Em *Configurações › Integração com o Sistema de Compras*, gere a chave e cole no Partner Compras (*Fornecedores › Integração com a Homologação*).
+O app publica em `integracaoCompras/{chave}` só CNPJ, razão social, status e validade de cada fornecedor (sem documentos, notas ou contatos), e atualiza sozinho a cada alteração.
+No Compras, material marcado como crítico só pode ser comprado de fornecedor homologado e dentro da validade.
+**Depois de atualizar o app, publique o `firestore.rules` no console do Firebase** (projeto `partner-homologacao-forn`).

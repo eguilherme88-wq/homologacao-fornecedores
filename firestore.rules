@@ -46,6 +46,19 @@ service cloud.firestore {
       allow write: if pode('config') || pode('dados');
     }
 
+    // Integração com o Partner Compras: só CNPJ, razão social, status e validade, lidos por quem tem a chave
+    // (a chave fica em sistema/config; ninguém lista a coleção).
+    match /integracaoCompras/{chave} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if (pode('forn.editar') || pode('docs.validar') || pode('docs.solicitar')
+          || pode('aval.avaliar') || pode('parecer.decidir') || pode('cad.categorias') || pode('dados'))
+        && get(/databases/$(db)/documents/sistema/config).data.get('chaveCompras', '') == chave
+        && request.resource.data.keys().hasOnly(['versao', 'json', 'ts'])
+        && request.resource.data.json is string;
+      allow delete: if pode('config') || pode('dados');
+    }
+
     match /usuarios/{u} {
       allow read: if logado();
       allow create: if (request.auth != null && u == request.auth.uid && !exists(bootPath()) && existsAfter(bootPath())
