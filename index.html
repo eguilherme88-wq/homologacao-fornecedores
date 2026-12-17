@@ -153,6 +153,7 @@ td{padding:12px 14px;border-bottom:1px solid var(--ru);vertical-align:middle}#ro
     <div class="acts"><button class="btn s" type="button" data-sinc hidden>Buscar documentos recebidos</button><button class="btn s" id="rel" type="button" data-perm="relatorios">Imprimir relatório</button><button class="btn s pri" id="novo" type="button" data-perm="forn.editar">+ Novo fornecedor</button></div></div>
   <div class="dist" id="dist" role="img" aria-label="Distribuição por status"></div>
   <div class="kpis" id="kpis"></div>
+  <section class="avd" id="avdash" aria-label="Avaliação de desempenho"></section>
   <div class="tools">
     <input id="q" type="search" placeholder="Buscar por nome, CNPJ ou categoria" aria-label="Buscar">
     <select id="fcat" aria-label="Categoria"></select>
@@ -303,6 +304,17 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
 #qzRes.qr-restr{background:light-dark(#fdf5d6,#3a3214);border-color:light-dark(#ecd27a,#7a6420)}#qzRes.qr-restr b{color:light-dark(#8a6a00,#f0cf5c)}
 #qzRes.qr-nao{background:light-dark(#fbe6e2,#3d1f1a);border-color:light-dark(#efb1a5,#8a3a2c)}#qzRes.qr-nao b{color:light-dark(#b02e17,#ff8a73)}
 #qzRes .meter{background:light-dark(rgb(0 0 0/.08),rgb(255 255 255/.12))}
+.tabs button:disabled{opacity:.4;cursor:not-allowed}
+.avt{width:100%;border-collapse:collapse;font-size:14px}.avt th,.avt td{padding:8px 10px;border-bottom:1px solid var(--ru);text-align:left}.avt th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}.avt .num{text-align:right}
+#avHist h3{font-size:14px;margin:0 0 8px}
+.avd{margin:0 0 24px;background:var(--pn);border:1px solid var(--ru);border-radius:8px;padding:16px 18px}
+.avd .avh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.avd h2{font-size:17px;margin:0}
+.avk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 14px;border-top:1px solid var(--ru);border-bottom:1px solid var(--ru)}
+.avk div{padding:10px 12px;border-right:1px solid var(--ru)}.avk div:last-child{border:0}.avk b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.avk span{font-size:12.5px;color:var(--mu)}
+.avk .w b{color:var(--acc)}
+.avg2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}.avg2 h3{font-size:13px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
+.avg2 .mini{padding:4px 10px}
+@media(max-width:900px){.avk{grid-template-columns:repeat(2,minmax(0,1fr))}.avg2{grid-template-columns:minmax(0,1fr)}}
 .log{list-style:none;margin:0;padding:0}.log li{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--ru)}
 @media(max-width:600px){.g{grid-template-columns:minmax(0,1fr)}.dl>div{grid-template-columns:minmax(0,1fr) auto}.dl>div>span:nth-child(3){grid-column:1/-1}.fl{padding-left:0}.ev>div{grid-template-columns:minmax(0,1fr) 96px}.ev .wt{display:none}.log li{grid-template-columns:minmax(0,1fr)}.drh,.drb,.drf,.mdh,.mdb,.mdf,.tabs{padding-inline:16px}}
 </style>
@@ -310,7 +322,7 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
 <aside class="dr" id="dr" hidden aria-label="Ficha do fornecedor" role="dialog">
   <div class="drh"><div><p class="sm" id="drsub">Ficha de homologação</p><h2 id="drt">Novo fornecedor</h2></div><button class="x" id="fechar" type="button" aria-label="Fechar">×</button></div>
   <nav class="tabs" id="tabs" role="tablist">
-    <button type="button" data-t="cad" aria-selected="true">Cadastro</button><button type="button" data-t="doc">Documentos</button><button type="button" data-t="qst">Questionário</button><button type="button" data-t="ava">Avaliação</button><button type="button" data-t="par">Parecer</button><button type="button" data-t="his">Histórico</button>
+    <button type="button" data-t="cad" aria-selected="true">Cadastro</button><button type="button" data-t="doc">Documentos</button><button type="button" data-t="qst">Questionário</button><button type="button" data-t="par">Parecer</button><button type="button" data-t="ava">Avaliação</button><button type="button" data-t="his">Histórico</button>
   </nav>
   <form class="drb" id="fm" novalidate>
     <section data-p="cad"><div class="g">
@@ -337,15 +349,18 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
       <div id="qz"></div>
     </section>
     <section data-p="ava" hidden>
+      <p class="sm" id="avInfo" style="margin:0 0 12px"></p>
       <div class="box sc"><b id="score">—</b><div><strong id="scl">Avaliação incompleta</strong><div class="meter" style="width:100%;margin-top:8px"><i id="sbar" style="width:0"></i></div><span class="sm" id="limTxt"></span></div></div>
       <div class="ev" id="ev"></div>
       <div class="g" style="margin-top:16px"><label class="f">Avaliador<input name="avaliador"></label><label class="f">Data da avaliação<input name="dataAval" type="date"></label></div>
+      <div class="btns" style="margin-top:16px"><button type="button" class="btn pri" id="avReg" data-perm="aval.avaliar">Registrar avaliação do período</button></div>
+      <div id="avHist" style="margin-top:20px"></div>
     </section>
     <section data-p="par" hidden>
       <div class="sug" id="sug"></div>
       <div class="g">
-        <label class="f">Decisão<select name="status" id="stsel"></select></label>
-        <label class="f">Válido até<input name="validade" type="date"><span class="hint">Preenchido com 12 meses ao homologar.</span></label>
+        <label class="f">Decisão<select name="status" id="stsel"></select><span class="hint">Automática: resultado do questionário de autoavaliação.</span></label>
+        <label class="f">Válido até<input name="validade" type="date"><span class="hint">Preenchido com 12 meses ao homologar. A avaliação de desempenho abre 30 dias antes desta data.</span></label>
         <label class="f">Responsável pela decisão<input name="resp"></label>
         <label class="f">Data da decisão<input name="dataDecisao" type="date"></label>
         <label class="f w">Parecer e plano de ação<textarea name="parecer" rows="5" placeholder="Justificativa, restrições e ações exigidas do fornecedor"></textarea></label>
@@ -816,21 +831,23 @@ function docInfo(f){const docs=f.docs||{},h=hoje(),lim=addDias(h,30);let tot=0,o
  const conf=cad.docs.filter(d=>f.arqs&&f.arqs[d.k]&&f.arqs[d.k].conferir).length;
  return{tot,ok,soon,falt,conf}}
 function nota(f){const n=f.notas||{};let s=0,w=0;if(!cad.aval.length)return null;for(const c of cad.aval){const v=n[c.k];if(v===''||v==null)return null;s+=c.w*Number(v);w+=c.w}return w?s/w:null}
-function sugestao(f){const di=docInfo(f),s=nota(f),L=cad.lim;
- if(s==null)return{st:'analise',why:'Avaliação incompleta: atribua nota a todos os critérios.'};
- if(di.falt.length)return{st:'analise',why:'Documentação pendente ou vencida: '+di.falt.join('; ')+'.'};
- const qr=qRes(f.quest),qt=qr&&qr.cls?` Autoavaliação ${qr.pct}% (${QCLS[qr.cls].toLowerCase()}).`:'';
- if(!qr&&f.solic&&f.solic.quest)return{st:'analise',why:'Questionário de autoavaliação solicitado e ainda não recebido.'};
- if(qr&&!qr.cls)return{st:'analise',why:'Questionário de autoavaliação incompleto: '+qr.falt+' item(ns) sem resposta.'};
- if(f.perigosos&&qr&&!qr.ax)return{st:'analise',why:'Fornecedor transporta produtos perigosos: falta o Anexo A do questionário.'};
- if(qr&&qr.ax&&!qr.ax.st)return{st:'analise',why:'Anexo A (produtos perigosos) incompleto.'};
- if(s<L.restr)return{st:'reprovado',why:`Nota ${nf(s)}, abaixo do mínimo de ${nfl(L.restr)}.`};
- if(qr&&qr.cls==='nao')return{st:'reprovado',why:`Autoavaliação ${qr.pct}%, abaixo de ${qlim().restr}%: não qualificado.`};
- if(qr&&qr.ax&&qr.ax.st==='nc')return{st:'reprovado',why:'Requisito legal do transporte de produtos perigosos não atendido: '+qr.ax.crit.join('; ')+'.'};
- if(s<L.plena)return{st:'restricao',why:`Nota ${nf(s)}, abaixo de ${nfl(L.plena)}: homologar com plano de ação.${qt}`};
- if(qr&&qr.cls==='restr')return{st:'restricao',why:`Autoavaliação ${qr.pct}%, abaixo de ${qlim().qual}%: qualificado com restrições, com plano de ação.`};
- if(qr&&qr.ax&&qr.ax.st==='cr')return{st:'restricao',why:'Anexo A com itens não atendidos: '+qr.ax.nao.join('; ')+'.'};
- return{st:'homologado',why:`Nota ${nf(s)} e documentação obrigatória em dia.${qt}`}}
+/* Decisão da homologação: resultado do questionário de autoavaliação (com o Anexo A, quando houver),
+   depois de a documentação obrigatória estar em dia. A nota da aba Avaliação é a avaliação periódica de desempenho. */
+function sugestao(f){const di=docInfo(f),qr=qRes(f.quest),L=qlim();
+ if(!qr)return{st:'analise',why:f.solic&&f.solic.quest?'Aguardando o questionário de autoavaliação do fornecedor.':'Sem questionário de autoavaliação. Solicite ao fornecedor na aba Documentos › Solicitar ao fornecedor.'};
+ if(!qr.cls)return{st:'analise',why:'Questionário de autoavaliação incompleto: '+qr.falt+' item(ns) sem resposta.'};
+ if(f.perigosos&&!qr.ax)return{st:'analise',why:'Fornecedor transporta produtos perigosos: falta o Anexo A do questionário.'};
+ if(qr.ax&&!qr.ax.st)return{st:'analise',why:'Anexo A (produtos perigosos) incompleto.'};
+ const qt=`Questionário ${qr.pct}% · ${QCLS[qr.cls]}`;
+ if(qr.cls==='nao')return{st:'reprovado',why:`${qt} (abaixo de ${L.restr}%).`};
+ if(qr.ax&&qr.ax.st==='nc')return{st:'reprovado',why:`${qt}, mas o Anexo A tem requisito legal não atendido: ${qr.ax.crit.join('; ')}.`};
+ if(di.falt.length)return{st:'analise',why:`${qt}. Aguardando documentação obrigatória: ${di.falt.join('; ')}.`};
+ if(qr.cls==='restr')return{st:'restricao',why:`${qt} (${L.restr}% a ${L.qual-1}%): homologar com plano de ação.`};
+ if(qr.ax&&qr.ax.st==='cr')return{st:'restricao',why:`${qt}, com itens do Anexo A não atendidos: ${qr.ax.nao.join('; ')}.`};
+ return{st:'homologado',why:`${qt} e documentação obrigatória em dia.`}}
+/* Avaliação de desempenho: abre 30 dias antes do vencimento ("Válido até") de quem está homologado. */
+const avJanela=f=>{if(!['homologado','restricao'].includes(f.status)||!f.validade)return null;const ini=addDias(f.validade,-30),h=hoje();return{ini,fim:f.validade,aberta:h>=ini,atrasada:h>f.validade}};
+const ultAval=f=>(f.avals||[]).slice(-1)[0];
 const stAt=f=>(['homologado','restricao'].includes(f.status)&&f.validade&&f.validade<hoje())?'vencido':(ST[f.status]?f.status:'analise');
 const atencao=f=>{const s=stAt(f);if(!['homologado','restricao'].includes(s))return false;const di=docInfo(f);return(f.validade&&f.validade<=addDias(hoje(),30))||di.soon>0||di.falt.length>0};
 function cnpjOk(v){const c=String(v).replace(/\D/g,'');if(c.length!==14||/^(\d)\1+$/.test(c))return false;
@@ -999,7 +1016,10 @@ function aplicarQuest(it,raw,meta){const q=limpaQuest(raw),t=stamp();
  if(q.pp&&!it.perigosos){it.perigosos=true;msgs.push('marcado como transportador de produtos perigosos')}
  const c=q.cad,mapa={endereco:'endereco',cep:'cep',cidade:'cidade',contato:'contato',tel:'tel',email:'email',fornecimento:'escopo'};
  for(const[k,f]of Object.entries(mapa))if(c[k]&&!String(it[f]||'').trim())it[f]=c[k];
- const r=qRes(it.quest);
+ const r=qRes(it.quest),sg=sugestao(it);
+ if(it.status!=='suspenso'&&(it.status||'analise')!==sg.st){const ant=it.status||'analise';it.status=sg.st;
+  if(['homologado','restricao'].includes(sg.st)&&!it.validade)it.validade=addMeses(hoje(),12);if(!it.dataDecisao&&sg.st!=='analise')it.dataDecisao=hoje();
+  msgs.push(`decisão automática: ${ST[ant]} → ${ST[sg.st]}`)}
  it.log=(it.log||[]).slice(-59);it.log.push({t,m:`Questionário de autoavaliação recebido${meta.origem==='arquivo'?' (arquivo de retorno)':' pelo portal'}: ${qResumo(r)}`+(r&&r.ax?` · Anexo A: ${r.ax.st?AXST[r.ax.st]:'incompleto'}`:'')+(q.resp.nome?` · respondido por ${q.resp.nome}${q.resp.cargo?' ('+q.resp.cargo+')':''}`:'')+(msgs.length?' · '+msgs.join('; '):'')});
  it.atualizado=t;saveLocal();render();
  if(curId===it.id&&!$('#dr').hidden){cur=it;for(const k of['endereco','cep','cidade','contato','tel','email','escopo'])if(fm.elements[k]&&!fm.elements[k].value)fm.elements[k].value=it[k]||'';fm.elements.perigosos.checked=!!it.perigosos;montaQuest(it);histo(cur);live()}
@@ -1065,6 +1085,14 @@ function render(){
  $('#kpis').innerHTML=cell(tot,'Fornecedores')+cell((c.homologado||0)+(c.restricao||0),'Homologados','homologado')+cell(c.analise||0,'Em análise','analise')
   +cell((c.reprovado||0)+(c.suspenso||0),'Reprovados ou suspensos','reprovado')+cell(c.vencido||0,'Homologação vencida','vencido')
   +`<div class="att"><b>${att}</b><span>Atenção em 30 dias</span></div>`;
+ {const hom=items.filter(f=>avJanela(f)),ab=hom.filter(f=>{const j=avJanela(f);return j.aberta&&!j.atrasada}),at=hom.filter(f=>avJanela(f).atrasada);
+  const a12=items.filter(f=>{const u=ultAval(f);return u&&u.data>=addDias(hoje(),-365)}),med=a12.length?a12.reduce((x,f)=>x+ultAval(f).nota,0)/a12.length:null,baixo=a12.filter(f=>ultAval(f).nota<cad.lim.restr).length;
+  const fila=[...at,...ab].sort((a,b)=>a.validade.localeCompare(b.validade));
+  const recentes=items.flatMap(f=>(f.avals||[]).map(a=>({...a,f}))).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,6);
+  $('#avdash').innerHTML=`<div class="avh"><h2>Avaliação de desempenho</h2><span class="sm">Abre 30 dias antes do vencimento da homologação</span></div>
+  <div class="avk"><div><b>${ab.length}</b><span>Abertas para avaliar</span></div><div class="${at.length?'w':''}"><b>${at.length}</b><span>Atrasadas (vencidas)</span></div><div><b>${a12.length}</b><span>Avaliados nos últimos 12 meses</span></div><div class="${baixo?'w':''}"><b>${med==null?'—':nf(med)}</b><span>Nota média${baixo?` · ${baixo} abaixo do mínimo`:''}</span></div></div>
+  <div class="avg2"><div><h3>Para avaliar</h3>${fila.length?`<table class="avt"><thead><tr><th>Fornecedor</th><th>Vencimento</th><th class="num">Última nota</th><th></th></tr></thead><tbody>${fila.map(f=>{const u=ultAval(f),j=avJanela(f);return`<tr><td>${esc(f.razao)}</td><td>${br(f.validade)}${j.atrasada?' <span class="warn">atrasada</span>':''}</td><td class="num">${u?nf(u.nota):'—'}</td><td class="num"><button type="button" class="btn s mini" data-av="${esc(f.id)}">Avaliar</button></td></tr>`}).join('')}</tbody></table>`:'<p class="sm">Nenhum fornecedor com avaliação aberta.</p>'}</div>
+  <div><h3>Últimas avaliações</h3>${recentes.length?`<table class="avt"><thead><tr><th>Fornecedor</th><th>Data</th><th class="num">Nota</th></tr></thead><tbody>${recentes.map(a=>`<tr><td>${esc(a.f.razao)}</td><td>${br(a.data)}</td><td class="num${a.nota<cad.lim.restr?' warn':''}">${nf(a.nota)}</td></tr>`).join('')}</tbody></table>`:'<p class="sm">Nenhuma avaliação registrada ainda.</p>'}</div></div>`}
  const ch=[['todos','Todos',tot],['atencao','Atenção',att],...Object.keys(ST).map(k=>[k,ST[k],c[k]||0])];
  $('#chips').innerHTML=ch.map(([k,l,n])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${filtro===k}">${l} · ${n}</button>`).join('');
  const cats=allCats(),fc=$('#fcat'),cv=fc.value;fc.innerHTML='<option value="">Todas as categorias</option>'+cats.map(x=>`<option${x===cv?' selected':''}>${esc(x)}</option>`).join('');
@@ -1123,8 +1151,18 @@ function live(){const o=collect(),h=hoje(),di=docInfo({...o,arqs}),s=nota(o),sg=
  $('#docsum').innerHTML=`<strong>${di.ok} de ${di.tot}</strong> aplicáveis em dia${di.soon?` · <span class="warn">${di.soon} vence em até 30 dias</span>`:''}${di.conf?` · <span class="warn">${di.conf} recebido(s) a conferir</span>`:''}. O fornecedor informa no portal o que não se aplica; os demais obrigatórios precisam de arquivo anexado. Marque como válido após conferir.`;
  $('#score').textContent=nf(s);$('#sbar').style.width=(s??0)*10+'%';
  $('#scl').textContent=s==null?'Avaliação incompleta':s>=cad.lim.plena?'Atende plenamente':s>=cad.lim.restr?'Atende com restrições':'Não atende';
+ const qAuto=!!qRes(o.quest);if(qAuto&&o.status!=='suspenso'&&o.status!==sg.st&&pode('parecer.decidir')){setStatus(sg.st);o.status=sg.st;o.validade=fm.elements.validade.value}
+ $('#stsel').disabled=true;
  $('#sug').className='sug'+(sg.st==='reprovado'||sg.st==='analise'?' r':'');
- $('#sug').innerHTML=`<span class="sm">Sugestão do sistema</span><br><strong>${ST[sg.st]}</strong> — ${esc(sg.why)} ${o.status!==sg.st?'<br><button type="button" class="btn s" id="aplicar" style="margin-top:10px">Aplicar sugestão</button>':''}`;
+ $('#sug').innerHTML=qAuto||o.status==='analise'?`<span class="sm">Decisão automática pelo questionário de autoavaliação</span><br><strong>${ST[sg.st]}</strong> — ${esc(sg.why)}`
+  :`<span class="sm">Decisão automática pelo questionário de autoavaliação</span><br><strong>${ST[o.status]||'—'}</strong> — decisão anterior ao questionário, mantida. Quando o fornecedor responder o questionário, a decisão passa a seguir o resultado.`;
+ if(!qAuto&&o.status!=='analise')$('#sug').className='sug';
+ {const jw=avJanela(o),bt=$('#tabs [data-t="ava"]');bt.disabled=!(jw&&jw.aberta);
+  bt.title=!jw?'Disponível depois da homologação, 30 dias antes do vencimento':!jw.aberta?`Disponível a partir de ${br(jw.ini)} (30 dias antes do vencimento)`:'';
+  if(bt.disabled&&!$('[data-p="ava"]').hidden)tab('par');
+  $('#avInfo').innerHTML=jw?`Avaliação de desempenho do período · vencimento da homologação em <b>${br(jw.fim)}</b>${jw.atrasada?' · <span class="warn">atrasada</span>':''}. Ao registrar, a homologação é renovada por 12 meses.`:'';
+  const hs=((cur&&cur.avals)||[]).slice().reverse();
+  $('#avHist').innerHTML=hs.length?'<h3>Avaliações anteriores</h3><table class="avt"><thead><tr><th>Data</th><th class="num">Nota</th><th>Avaliador</th></tr></thead><tbody>'+hs.map(a=>`<tr><td>${br(a.data)}</td><td class="num">${nf(a.nota)}</td><td>${esc(a.avaliador||'—')}</td></tr>`).join('')+'</tbody></table>':''}
  liveQuest(o);
  const c=String(o.cnpj).replace(/\D/g,'');$('#cnpjErr').textContent=c.length===14&&!cnpjOk(c)?'CNPJ inválido (dígitos verificadores não conferem).':''}
 function setStatus(st){const el=fm.elements;if(el.status.value===st)return;el.status.value=st;
@@ -1136,9 +1174,18 @@ fm.addEventListener('input',e=>{const n=e.target.name||'';if(n==='cnpj')e.target
  if(n==='status'){const v=e.target.value;e.target.value='';setStatus(v)}
  if(n.startsWith('n_')&&!fm.elements.dataAval.value)fm.elements.dataAval.value=hoje();
  msg('');live()});
-fm.addEventListener('click',e=>{if(e.target.id==='aplicar'){setStatus(sugestao({...collect(),arqs}).st);live()}});
+let avPend=null;
+$('#avReg').addEventListener('click',()=>{if(!cur){msg('Salve a ficha antes de avaliar.');return}
+ const o=collect(),jw=avJanela(o),s=nota(o);
+ if(!jw||!jw.aberta){msg('A avaliação de desempenho só abre 30 dias antes do vencimento da homologação.');return}
+ if(s==null){msg('Atribua nota a todos os critérios.');return}
+ if(!o.avaliador){msg('Informe o avaliador.');fm.elements.avaliador.focus();return}
+ const data=o.dataAval&&o.dataAval>=jw.ini?o.dataAval:hoje(),base=o.validade>hoje()?o.validade:hoje(),nova=addMeses(base,12);
+ avPend={data,nota:Math.round(s*100)/100,notas:clone(o.notas),avaliador:o.avaliador,venc:o.validade,novo:nova};
+ fm.elements.dataAval.value=data;fm.elements.validade.value=nova;fm.requestSubmit()});
 function tab(t){$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);$('.drb').scrollTop=0}
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)tab(b.dataset.t)});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&!b.disabled)tab(b.dataset.t)});
+$('#avdash').addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b)return;abrir(b.dataset.av);if(!$('#tabs [data-t="ava"]').disabled)tab('ava')});
 function histo(f){const l=(f&&f.log)||[];$('#log').innerHTML=l.length?l.slice().reverse().map(x=>`<li><span class="sm">${esc(brs(x.t))}</span><span>${esc(x.m)}</span></li>`).join(''):'<li><span></span><span class="sm">Sem registros ainda. Cada salvamento, solicitação e mudança de status aparece aqui.</span></li>'}
 function abrir(id){cur=id?items.find(x=>x.id===id)||null:null;isNew=!cur;curId=cur?cur.id:novoId('f');
  arqs=clone(cur&&cur.arqs);apTocado.clear();fm.reset();fill(cur||{status:'analise'});fl();montaQuest(cur);
@@ -1185,12 +1232,15 @@ fm.addEventListener('submit',e=>{e.preventDefault();
  if(dup){tab('cad');msg(`CNPJ já cadastrado: ${dup.razao}.`);return}
  for(const d of cad.docs)if(o.docs[d.k].ok&&arqs[d.k]&&arqs[d.k].conferir)arqs[d.k].conferir=false;
  const mudouArq=cur&&JSON.stringify(cur.arqs||{})!==JSON.stringify(arqs);
- if(cur&&semMeta(cur)===semMeta(o)&&!mudouArq){msg('Nada foi alterado.');return}
+ if(cur&&semMeta(cur)===semMeta(o)&&!mudouArq&&!avPend){msg('Nada foi alterado.');return}
  const t=stamp(),log=((cur&&cur.log)||[]).slice(-59),prevSt=cur?cur.status||'analise':null;
  if(!cur)log.push({t,m:'Fornecedor cadastrado'+quem()});
  if(prevSt!==o.status&&(cur||o.status!=='analise'))log.push({t,m:`Decisão: ${prevSt?ST[prevSt]+' → ':''}${ST[o.status]}${o.resp?' · '+o.resp:''}${quem()}`});
- else if(cur)log.push({t,m:'Ficha atualizada'+(nota(o)!==nota(cur)?` · nota ${nf(nota(cur))} → ${nf(nota(o))}`:'')+(JSON.stringify(o.quest||null)!==JSON.stringify(cur.quest||null)?` · questionário: ${qResumo(qRes(o.quest))||'—'}`:'')+quem()});
- const rec={...(cur||{}),...o,id:curId,arqs:clone(arqs),nota:nota(o),log,criado:(cur&&cur.criado)||t,atualizado:t};
+ else if(cur&&!avPend)log.push({t,m:'Ficha atualizada'+(nota(o)!==nota(cur)?` · nota ${nf(nota(cur))} → ${nf(nota(o))}`:'')+(JSON.stringify(o.quest||null)!==JSON.stringify(cur.quest||null)?` · questionário: ${qResumo(qRes(o.quest))||'—'}`:'')+quem()});
+ const avals=((cur&&cur.avals)||[]).slice();
+ if(avPend){avals.push({data:avPend.data,nota:avPend.nota,notas:avPend.notas,avaliador:avPend.avaliador,venc:avPend.venc});
+  log.push({t,m:`Avaliação de desempenho registrada: nota ${nf(avPend.nota)}${avPend.nota<cad.lim.restr?' (abaixo do mínimo)':avPend.nota<cad.lim.plena?' (com restrição)':''} · ${avPend.avaliador} · homologação renovada até ${br(avPend.novo)}${quem()}`});avPend=null}
+ const rec={...(cur||{}),...o,id:curId,arqs:clone(arqs),nota:nota(o),avals,log,criado:(cur&&cur.criado)||t,atualizado:t};
  const i=items.findIndex(x=>x.id===curId);if(i<0)items.push(rec);else items[i]=rec;saveLocal();render();
  cur=rec;isNew=false;$('#drt').textContent=o.razao;$('#del').hidden=false;histo(cur);fl();montaQuest(cur);live();msg('Salvo.')});
 $('#del').addEventListener('click',()=>{if(!cur)return;
@@ -1328,7 +1378,7 @@ function fluxoSVG(){const L=cad.lim,cA=null,mn=0;
  ${ar(`M${C.a+40} ${y.pa+64}V${y.mo+32}H${C.y+106}`)}
  ${box(C.y,y.mo,210,7,'Monitora vencimentos','Alerta 30 dias antes')}
  <path d="M${C.y-105} ${y.mo+32}H16V${y.c2+32}H${C.s-111}" class="lp" marker-end="url(#fxa)"/>
- ${lb((16+C.y-105)/2,y.mo+24,'Reavaliação: documento vencendo ou 12 meses','middle')}
+ ${lb((16+C.y-105)/2,y.mo+24,'Avaliação de desempenho: 30 dias antes do vencimento','middle')}
  </svg>`}
 function vFluxo(){const p=(54/FX_W*100).toFixed(4);
  $('#fxSvg').innerHTML=`<div class="fxin"><div class="fxhead" style="aspect-ratio:${FX_W}/54;grid-template-columns:${FX_LN.map(l=>(l[3]-l[2])+'fr').join(' ')}">${FX_LN.map(([n,sub])=>`<div><b>${n.toUpperCase()}</b><span>${sub}</span></div>`).join('')}</div><div class="fxsvg" style="margin-top:-${p}%">${fluxoSVG()}</div></div>`}
