@@ -25,7 +25,7 @@ h1{font-size:19px;line-height:1.2;margin:2px 0 0;letter-spacing:-.01em}
 .sec{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:18px 2px 8px}
 .sec h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:0;font-weight:600}
 .lista{overflow:hidden}
-.it{display:grid;grid-template-columns:minmax(0,1fr) 150px 128px;gap:8px 14px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line);transition:background .15s}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 186px 128px;gap:8px 14px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line);transition:background .15s}
 .it:last-child{border-bottom:0}.it.ok{background:linear-gradient(90deg,var(--okbg),transparent 60%)}
 .nm{font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .tag{font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:4px;background:var(--ink);color:#fff;text-transform:uppercase;letter-spacing:.03em}.tag.o{background:var(--so);color:var(--mu);border:1px solid var(--ru)}
@@ -39,6 +39,12 @@ input:focus,textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0
 .up input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;min-height:0}
 .up svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .it.ok .up{border-color:var(--ok);color:var(--ok)}
+.val .apl label{display:block;text-transform:none;letter-spacing:0;font-size:inherit;color:inherit}
+.apl{display:flex;margin-top:6px;border:1px solid var(--ru);border-radius:6px;overflow:hidden;background:#fff}.apl label{flex:1;position:relative;cursor:pointer;margin:0}
+.apl input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;margin:0}.apl span{display:block;text-align:center;font-size:11.5px;font-weight:600;padding:5px 2px;color:var(--mu);white-space:nowrap}
+.apl label+label{border-left:1px solid var(--ru)}.apl input:checked+span{background:var(--ink);color:#fff}.apl input:focus-visible+span{outline:2px solid var(--acc);outline-offset:-2px}
+.it.na{background:var(--so)}.it.na .nm,.it.na .up{opacity:.45}.it.na .up{pointer-events:none}
+.val .sv{display:block;font-size:12px;color:var(--mu);text-align:center;padding:6px 0}
 .dados{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
 .dados label{font-size:12px;font-weight:600;color:var(--mu);display:block}.dados label input,.dados label textarea{margin-top:4px}.dados .w2{grid-column:1/-1}
 .barra{position:fixed;left:0;right:0;bottom:0;background:rgb(255 255 255/.92);backdrop-filter:blur(8px);border-top:1px solid var(--ru);box-shadow:0 -6px 24px rgb(0 0 0/.06);z-index:5}
@@ -57,7 +63,7 @@ footer{text-align:center;font-size:11.5px;color:var(--mu);margin-top:22px}footer
   <header class="card"><img id="lg" alt="" hidden><div class="ht"><div class="sm" id="emp"></div><h1 id="tit">Envio de documentos para homologação</h1></div></header>
   <div class="card intro" id="introBox"><p id="intro" class="load">Carregando a solicitação…</p><div class="meta" id="meta" hidden></div></div>
   <div id="form" hidden>
-    <ol class="steps" id="passos"><li>Anexe cada documento</li><li>Informe a validade das certidões</li><li>Clique em Enviar documentos</li></ol>
+    <ol class="steps" id="passos"><li>Anexe cada documento aplicável</li><li>Marque “Não aplicável” no que não se aplica</li><li>Clique em Enviar documentos</li></ol>
     <div id="docSec"><div class="sec"><h2>Documentos solicitados</h2><span class="sm">PDF, imagem ou Office · até 10 MB por arquivo</span></div>
     <div class="card lista" id="lista"></div></div>
     <div id="qSec" hidden><div class="sec"><h2>Questionário de autoavaliação</h2><span class="sm" id="qProg"></span></div><div id="qzBox"></div></div>
@@ -114,7 +120,7 @@ function QZ(root,Q,pre,opt){opt=opt||{};pre=pre||{};
  if(Q.intro&&!opt.semIntro)h+='<section class="qz-s"><h3>'+e(Q.titulo||'Questionário de autoavaliação')+'</h3><p>'+e(Q.intro)+'</p></section>';
  if(!opt.semCad)h+='<section class="qz-s"><h3>1. Informações cadastrais</h3><div class="qz-g">'+CAD.map(([k,l,w])=>'<label class="qz-f'+(w?' qz-w':'')+'">'+l
   +(k==='fornecimento'?'<textarea rows="2" name="qz_c_'+k+'"'+ro+'>'+e(cv(k))+'</textarea>':'<input name="qz_c_'+k+'" value="'+e(cv(k))+'"'+ro+'>')+'</label>').join('')+'</div></section>';
- h+='<section class="qz-s"><h3>2. Relação de documentos</h3><p>Indique se a empresa possui cada documento. Envie cópia dos documentos aplicáveis.</p>'
+ if(Q.docs&&Q.docs.length)h+='<section class="qz-s"><h3>2. Relação de documentos</h3><p>Indique se a empresa possui cada documento. Envie cópia dos documentos aplicáveis.</p>'
   +Q.docs.map(([k,l])=>row('d_'+k,l,'qz_d_'+k,SN,pd[k])).join('')+'</section>';
  h+='<section class="qz-s"><h3>3. Critérios para pontuação</h3><p>Dê nota de 0 a 4 para cada item das seções 4, 5 e 6. Use N/A apenas quando o item não se aplicar à sua atividade.</p><ol class="qz-esc">'
   +(Q.escala||[]).map(([n,t])=>'<li><b>'+n+'</b>'+e(t)+'</li>').join('')+'</ol>'
@@ -124,8 +130,8 @@ function QZ(root,Q,pre,opt){opt=opt||{};pre=pre||{};
  if(A){h+='<section class="qz-s qz-pp"><h3>Transporte de produtos perigosos</h3>'
    +(Q.ppObrig?'<p>Sua empresa foi identificada como transportadora de produtos ou resíduos perigosos. Preencha também o <b>Anexo A</b> abaixo.</p>'
    :row('pp','A empresa possui frota própria para transporte de produtos ou resíduos perigosos?','qz_pp',[['S','Sim'],['N','Não']],gate)+'<p class="qz-n">Se marcar Sim, preencha o Anexo A.</p>')+'</section>';
-  h+='<div class="qz-ax"'+(gate==='S'?'':' hidden')+'><section class="qz-s"><h3>'+e(A.t)+'</h3><p>'+e(A.nota||'')+'</p>'
-   +A.docs.map(([k,l])=>row('a_'+k,l,'qz_a_'+k,SN,pad[k])).join('')+'</section>'
+  h+='<div class="qz-ax"'+(gate==='S'?'':' hidden')+'>'+(A.docs&&A.docs.length?'<section class="qz-s"><h3>'+e(A.t)+'</h3><p>'+e(A.nota||'')+'</p>'
+   +A.docs.map(([k,l])=>row('a_'+k,l,'qz_a_'+k,SN,pad[k])).join('')+'</section>':'')
    +'<section class="qz-s"><h3>'+e(A.t2||'Gestão da legislação aplicável')+'</h3>'+A.q.map(([k,t])=>row('q_'+k,t,'qz_q_'+k,SN,paq[k])).join('')+'</section></div>'}
  h+='<section class="qz-s"><h3>Responsável pelas informações</h3><div class="qz-g"><label class="qz-f">Nome *<input name="qz_r_nome" value="'+e(pr.nome||'')+'" autocomplete="name"'+ro+'></label>'
   +'<label class="qz-f">Cargo *<input name="qz_r_cargo" value="'+e(pr.cargo||'')+'" autocomplete="organization-title"'+ro+'></label>'
@@ -161,11 +167,12 @@ const API=/^[\w-]{20,160}$/.test(S)?`https://script.google.com/macros/s/${S}/exe
 const ICO='<svg viewBox="0 0 24 24"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>';
 const falha=t=>{const i=$('#intro');i.className='er';i.textContent=t};
 const F=k=>$('#f_'+CSS.escape(k)),V=k=>$('#v_'+CSS.escape(k)),I=k=>$('#i_'+CSS.escape(k));
+const AP=d=>(document.querySelector('input[name="a_'+CSS.escape(d.k)+'"]:checked')||{}).value||'S',enviado=d=>I(d.k)&&I(d.k).dataset.env==='1';
 let D=null,qz=null;
-function progresso(){const sel=D.docs.filter(d=>F(d.k)&&F(d.k).files[0]),fal=D.docs.filter(d=>d.obrig&&!(F(d.k)&&F(d.k).files[0]));
+function progresso(){const sel=D.docs.filter(d=>AP(d)==='N'||enviado(d)||(F(d.k)&&F(d.k).files[0])),fal=D.docs.filter(d=>!sel.includes(d));
  const p=qz?qz.prog():{total:0,feitas:0};if(qz)$('#qProg').textContent=`${p.feitas} de ${p.total} respondido(s)`;
- $('#cont').textContent=(D.docs.length?`${sel.length} de ${D.docs.length} anexado(s)`:'')+(D.docs.length&&qz?' · ':'')+(qz?`questionário ${p.feitas}/${p.total}`:'');
- $('#falta').textContent=fal.length?`· ${fal.length} obrigatório(s) pendente(s)`:D.docs.length?'· todos os obrigatórios anexados':'';
+ $('#cont').textContent=(D.docs.length?`${sel.length} de ${D.docs.length} documento(s) resolvido(s)`:'')+(D.docs.length&&qz?' · ':'')+(qz?`questionário ${p.feitas}/${p.total}`:'');
+ $('#falta').textContent=fal.length?`· ${fal.length} aplicável(is) sem arquivo`:D.docs.length?'· todos os aplicáveis anexados':'';
  const tot=D.docs.length+p.total;$('#pbar').style.width=(tot?(sel.length+p.feitas)/tot*100:0)+'%'}
 async function carregar(){
  if(!API||!/^[\w]{6,60}$/.test(T)){falha('Link incompleto. Confira se copiou o endereço inteiro do e-mail.');return}
@@ -177,9 +184,13 @@ async function carregar(){
  i.innerHTML='Olá, <b>'+esc(D.fornecedor.razao)+'</b>'+(/\.$/.test(D.fornecedor.razao)?' ':'. ')+(D.empresa?esc(D.empresa)+' solicita':'Solicitamos')+' '+(D.docs.length?'os documentos abaixo':'')+(D.docs.length&&D.quest?' e o preenchimento do ':'')+(D.quest?(D.docs.length?'':'o preenchimento do ')+'questionário de autoavaliação':'')+' para a homologação da sua empresa como fornecedor. Não é preciso cadastro nem senha.'+(D.concluido?'<br><span class="sm">Já recebemos um envio por este link. Você pode enviar de novo para completar ou substituir documentos.</span>':'');
  const m=$('#meta');m.hidden=false;m.innerHTML='<span class="sm">CNPJ <b>'+esc(D.fornecedor.cnpj)+'</b></span>'+(D.prazo?'<span class="sm">Prazo <b>'+br(D.prazo)+'</b></span>':'')+'<span class="sm"><b>'+D.docs.length+'</b> documento(s) · <b>'+D.docs.filter(d=>d.obrig).length+'</b> obrigatório(s)</span>'+(D.emailRetorno?'<span class="sm">Dúvidas: <b>'+esc(D.emailRetorno)+'</b></span>':'');
  if(D.link&&/^https:\/\//.test(D.link))$('#lk').innerHTML='Prefere enviar por outro meio? <a href="'+esc(D.link)+'" rel="noopener">Use este link de upload</a>.<br>';
- $('#lista').innerHTML=D.docs.map(d=>'<div class="it" id="r_'+esc(d.k)+'"><div class="nmw"><div class="nm">'+esc(d.n)+'<span class="tag '+(d.obrig?'':'o')+'">'+(d.obrig?'Obrigatório':'Opcional')+'</span></div><div class="fn" id="i_'+esc(d.k)+'">Nenhum arquivo anexado</div></div>'
-  +'<div class="val">'+(d.v?'<label for="v_'+esc(d.k)+'">Validade</label><input type="date" id="v_'+esc(d.k)+'">':'<span>Sem validade</span>')+'</div>'
+ $('#lista').innerHTML=D.docs.map(d=>'<div class="it" id="r_'+esc(d.k)+'"><div class="nmw"><div class="nm">'+esc(d.n)+'</div><div class="fn" id="i_'+esc(d.k)+'">Nenhum arquivo anexado</div></div>'
+  +'<div class="val">'+(d.v?'<label for="v_'+esc(d.k)+'">Validade</label><input type="date" id="v_'+esc(d.k)+'">':'<span class="sv">Sem validade</span>')
+  +'<div class="apl" role="radiogroup" aria-label="Aplicabilidade de '+esc(d.n)+'"><label><input type="radio" name="a_'+esc(d.k)+'" value="S" checked><span>Aplicável</span></label><label><input type="radio" name="a_'+esc(d.k)+'" value="N"><span>Não aplicável</span></label></div></div>'
   +'<label class="up">'+ICO+'<span>Anexar</span><input type="file" id="f_'+esc(d.k)+'" aria-label="Anexar '+esc(d.n)+'" accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.doc,.docx,.xls,.xlsx"></label></div>').join('');
+ D.docs.forEach(d=>document.querySelectorAll('input[name="a_'+CSS.escape(d.k)+'"]').forEach(r=>r.addEventListener('change',()=>{const na=AP(d)==='N',row=$('#r_'+CSS.escape(d.k)),i=I(d.k);
+  row.classList.toggle('na',na);if(d.v)V(d.k).disabled=na;if(na){F(d.k).value='';row.classList.remove('ok');F(d.k).previousElementSibling.textContent='Anexar';i.textContent='Não se aplica à empresa: não precisa anexar';i.className='fn'}
+  else if(!enviado(d)){i.textContent='Nenhum arquivo anexado';i.className='fn'}progresso()})));
  D.docs.forEach(d=>F(d.k).addEventListener('change',e=>{const fl=e.target.files[0],i=I(d.k),row=$('#r_'+CSS.escape(d.k)),bt=e.target.previousElementSibling;
   if(!fl){i.textContent='Nenhum arquivo anexado';i.className='fn';row.classList.remove('ok');bt.textContent='Anexar';progresso();return}
   if(fl.size>10485760){e.target.value='';i.textContent='Arquivo maior que 10 MB. Reduza o tamanho e tente de novo.';i.className='fn er';row.classList.remove('ok');bt.textContent='Anexar';progresso();return}
@@ -188,38 +199,41 @@ async function carregar(){
  if(D.quest&&D.quest.secs){const h=new Date(),pad=n=>String(n).padStart(2,'0');
   qz=QZ($('#qzBox'),D.quest,{},{hoje:h.getFullYear()+'-'+pad(h.getMonth()+1)+'-'+pad(h.getDate()),onChange:progresso});$('#qSec').hidden=false;
   $('#tit').textContent=D.docs.length?'Documentos e questionário para homologação':'Questionário de autoavaliação';
-  $('#passos').innerHTML=(D.docs.length?'<li>Anexe cada documento e informe as validades</li>':'')+'<li>Responda ao questionário</li><li>Clique em Enviar</li>';
+  $('#passos').innerHTML=(D.docs.length?'<li>Anexe os documentos aplicáveis</li>':'')+'<li>Responda ao questionário</li><li>Clique em Enviar</li>';
   $('#enviar').textContent='Enviar'}
  $('#form').hidden=false;$('#barra').hidden=false;progresso()}
 const ler=f=>new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(String(x.result).split(',')[1]||'');x.onerror=j;x.readAsDataURL(f)});
 const post=async o=>{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)});return r.json()};
 let avisado=false;
-$('#enviar').addEventListener('click',async()=>{const st=$('#st'),fileOf=d=>F(d.k).files[0],sel=D.docs.filter(fileOf);
+$('#enviar').addEventListener('click',async()=>{const st=$('#st'),fileOf=d=>AP(d)==='S'&&F(d.k).files[0],sel=D.docs.filter(fileOf),nas=D.docs.filter(d=>AP(d)==='N'&&I(d.k).dataset.env!=='na');
  const erro=t=>{st.className='er';st.textContent=t;st.scrollIntoView({behavior:'smooth',block:'center'})};
- if(!sel.length&&!qz){erro('Anexe ao menos um documento.');return}
+ const semArq=D.docs.filter(d=>AP(d)==='S'&&!fileOf(d)&&!enviado(d));
+ if(semArq.length){erro('Anexe os documentos aplicáveis ou marque “Não aplicável”: '+semArq.map(d=>d.n).join(', ')+'.');return}
+ if(!sel.length&&!nas.length&&!qz){erro('Anexe ao menos um documento.');return}
  if(qz){const v=qz.valida();if(v.erros.length){st.className='er';st.textContent='Complete o questionário: '+v.erros.join('; ')+'.';if(v.primeiro)v.primeiro.scrollIntoView({behavior:'smooth',block:'center'});return}}
  const semVal=sel.filter(d=>d.v&&!V(d.k).value);
  if(semVal.length){erro('Informe a validade de: '+semVal.map(d=>d.n).join(', ')+'.');V(semVal[0].k).focus();return}
  if(!$('#resp').value.trim()&&qz&&qz.dados().resp.nome)$('#resp').value=qz.dados().resp.nome;
  if(!$('#resp').value.trim()){erro('Informe seu nome.');$('#resp').focus();return}
- const qd=qz?qz.dados():null,todos={...(qd?qd.docs:{}),...(qd?qd.adocs:{})};
- const falt=D.docs.filter(d=>(d.obrig||todos[d.k]==='S')&&!fileOf(d)&&!(I(d.k).textContent==='Enviado ✓'));
- if(falt.length&&!avisado){avisado=true;erro('Ainda faltam documentos'+(qd?' (obrigatórios ou que você marcou como “Sim” no questionário)':' obrigatórios')+': '+falt.map(d=>d.n).join(', ')+'. Clique de novo em Enviar para enviar mesmo assim.');return}
+ const qd=qz?qz.dados():null;
  const b=$('#enviar');b.disabled=true;let ok=0;const erros=[];
  const base={token:T,responsavel:$('#resp').value.trim(),email:$('#mail').value.trim(),obs:$('#obs').value.trim()};
  for(const [i,d] of sel.entries()){st.className='sm';st.textContent=`Enviando ${i+1} de ${sel.length}: ${d.n}…`;b.textContent=`Enviando ${i+1}/${sel.length}…`;
   try{const fl=fileOf(d);const r=await post({...base,acao:'enviar',doc:{k:d.k,nome:fl.name,tipo:fl.type,venc:d.v?V(d.k).value:'',dados:await ler(fl)}});
-   if(r.ok){ok++;F(d.k).value='';const el=I(d.k);el.textContent='Enviado ✓';el.className='fn ok'}else erros.push(d.n+': '+(r.erro||'erro'))}
+   if(r.ok){ok++;F(d.k).value='';const el=I(d.k);el.textContent='Enviado ✓';el.className='fn ok';el.dataset.env='1'}else erros.push(d.n+': '+(r.erro||'erro'))}
   catch(e){erros.push(d.n+': falha de conexão')}
   $('#pbar').style.width=((i+1)/sel.length*100)+'%'}
+ let nNa=0;for(const d of nas){st.className='sm';st.textContent='Registrando documentos não aplicáveis…';
+  try{const r=await post({...base,acao:'enviar',doc:{k:d.k,na:true}});if(r.ok){nNa++;I(d.k).dataset.env='na'}else erros.push(d.n+' (não aplicável): '+(/vazio/i.test(r.erro||'')?'o portal precisa ser atualizado. Avise '+(D.emailRetorno||'quem solicitou'):r.erro||'erro'))}
+  catch(e){erros.push(d.n+': falha de conexão')}}
  let qOk=false;
  if(qd){st.className='sm';st.textContent='Enviando o questionário…';b.textContent='Enviando questionário…';
   try{const r=await post({...base,acao:'questionario',quest:qd});if(r.ok)qOk=true;else erros.push('questionário: '+(/desconhecida/i.test(r.erro||'')?'o portal ainda não recebe questionários. Avise '+(D.emailRetorno||'quem solicitou'):r.erro||'erro'))}
   catch(e){erros.push('questionário: falha de conexão')}}
- if(ok||qOk){try{await post({...base,acao:'concluir',qtd:ok,quest:qOk})}catch(e){}}
+ if(ok||qOk||nNa){try{await post({...base,acao:'concluir',qtd:ok,na:nNa,quest:qOk})}catch(e){}}
  b.disabled=false;b.textContent=qz?'Enviar':'Enviar documentos';
  if(erros.length){erro('Não foi possível enviar: '+erros.join('; ')+'. Tente de novo.')}else{st.textContent=''}
- if(ok||qOk){const f=$('#fim');f.hidden=false;f.innerHTML='<h2>'+[ok?ok+' documento(s)':'',qOk?'questionário de autoavaliação':''].filter(Boolean).join(' e ')+' enviado(s) com sucesso</h2><p>Obrigado! '+(D.empresa?esc(D.empresa)+' vai':'Vamos')+' conferir as informações'+(D.emailRetorno?'. Em caso de dúvida, escreva para <b>'+esc(D.emailRetorno)+'</b>':'')+'. Você já pode fechar esta página.</p>';
+ if(ok||qOk||nNa){const f=$('#fim');f.hidden=false;f.innerHTML='<h2>'+[ok?ok+' documento(s)':'',qOk?'questionário de autoavaliação':''].filter(Boolean).join(' e ')+(ok||qOk?' enviado(s) com sucesso':'Informações enviadas')+'</h2>'+(nNa?'<p class="sm">'+nNa+' documento(s) informado(s) como não aplicável(is).</p>':'')+'<p>Obrigado! '+(D.empresa?esc(D.empresa)+' vai':'Vamos')+' conferir as informações'+(D.emailRetorno?'. Em caso de dúvida, escreva para <b>'+esc(D.emailRetorno)+'</b>':'')+'. Você já pode fechar esta página.</p>';
   if(!erros.length){$('#form').hidden=true;$('#barra').hidden=true;$('#introBox').hidden=true}f.scrollIntoView({behavior:'smooth'})}
 });
 carregar();

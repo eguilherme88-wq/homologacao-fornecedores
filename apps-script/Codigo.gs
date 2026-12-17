@@ -4,6 +4,7 @@
  * Guarda no seu Google Drive os documentos enviados pelos fornecedores pelo link do portal
  * e os entrega ao sistema de homologação, que os anexa na ficha do fornecedor.
  * Versão 2: recebe também o questionário de autoavaliação (aba Questionarios da planilha).
+ * Versão 3: recebe documentos marcados pelo fornecedor como não aplicáveis.
  *
  * Instalação (uma vez):
  *  1. script.google.com › Novo projeto › cole este código (o sistema já preenche a CHAVE) › Salvar.
@@ -14,7 +15,7 @@
  * Para atualizar um script já publicado: cole o código novo › Salvar › Implantar › Gerenciar implantações ›
  * lápis (Editar) › Versão: Nova versão › Implantar. A URL /exec continua a mesma.
  */
-const VERSAO = 2;
+const VERSAO = 3;
 const CHAVE = '__CHAVE__';
 // ID da pasta do Google Drive onde os documentos serão guardados (vazio = cria uma pasta nova).
 const PASTA_ID = '__PASTA__';
@@ -171,6 +172,12 @@ function doPost(e) {
       const d = JSON.parse(s.dados);
       const def = d.docs.find(x => x.k === b.doc.k);
       if (!def) return out_({ ok: false, erro: 'Este documento não foi solicitado.' });
+      if (b.doc.na === true) {
+        planilha_().getSheetByName('Recebidos').appendRow([Utilities.getUuid(), String(b.token), String(d.fornecedor.id),
+          String(d.fornecedor.razao), String(d.fornecedor.cnpj), String(def.k), '', 'nao-aplicavel', '0', '', '', agora_(),
+          String(b.responsavel || '').slice(0, 120), String(b.email || '').slice(0, 120), String(b.obs || '').slice(0, 500), '']);
+        return out_({ ok: true });
+      }
       const bytes = Utilities.base64Decode(String(b.doc.dados || ''));
       if (!bytes.length) return out_({ ok: false, erro: 'Arquivo vazio.' });
       if (bytes.length > LIMITE) return out_({ ok: false, erro: 'Arquivo maior que 10 MB.' });
@@ -210,7 +217,7 @@ function doPost(e) {
           MailApp.sendEmail(d.emailRetorno,
             'Documentos recebidos — ' + d.fornecedor.razao,
             d.fornecedor.razao + ' (CNPJ ' + d.fornecedor.cnpj + ') enviou ' + Number(b.qtd || 0) +
-            ' documento(s)' + (b.quest ? ' e o questionário de autoavaliação' : '') + ' pelo portal' + (b.responsavel ? ', por ' + b.responsavel : '') + '.\n\n' +
+            ' documento(s)' + (b.na ? ', informou ' + Number(b.na) + ' como não aplicável(is)' : '') + (b.quest ? ' e o questionário de autoavaliação' : '') + ' pelo portal' + (b.responsavel ? ', por ' + b.responsavel : '') + '.\n\n' +
             (b.obs ? 'Observações: ' + b.obs + '\n\n' : '') +
             'Abra o sistema de homologação: os arquivos são anexados automaticamente na ficha do fornecedor para conferência' +
             (b.quest ? ', e o questionário entra na aba Questionário já pontuado.' : '.'));
