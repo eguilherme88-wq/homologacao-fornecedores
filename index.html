@@ -1088,7 +1088,7 @@ $('#rows').addEventListener('click',e=>{const t=e.target.closest('[data-id]');if
 const fm=$('#fm');
 function buildFicha(){
 
- $('#dl').innerHTML=cad.docs.map(d=>`<div data-d="${d.k}"><label><input type="checkbox" name="dok_${d.k}"><span>${esc(d.n)}</span></label><span class="tag" data-tag="${d.k}"></span><span class="dvw">${d.v?`<span><input type="date" name="dv_${d.k}" aria-label="Validade de ${esc(d.n)}"></span>`:'<span class="sm sv">Sem validade</span>'}<span class="apl" role="radiogroup" aria-label="Aplicabilidade de ${esc(d.n)}"><label><input type="radio" name="da_${d.k}" value="S"><span>Aplicável</span></label><label><input type="radio" name="da_${d.k}" value="N"><span>Não aplicável</span></label></span></span><div class="fl" data-fl="${d.k}"></div></div>`).join('')||'<p class="empty">Nenhum documento cadastrado. Inclua documentos no menu Documentos.</p>';
+ $('#dl').innerHTML=cad.docs.map(d=>`<div data-d="${d.k}"><label><input type="checkbox" name="dok_${d.k}"><span>${esc(d.n)}</span></label><span class="tag" data-tag="${d.k}"></span><span class="dvw">${d.v?`<span><input type="date" name="dv_${d.k}" aria-label="Validade de ${esc(d.n)}"></span>`:'<span class="sm sv">Sem validade</span>'}</span><div class="fl" data-fl="${d.k}"></div></div>`).join('')||'<p class="empty">Nenhum documento cadastrado. Inclua documentos no menu Documentos.</p>';
  $('#ev').innerHTML=cad.aval.map(c=>`<div><label for="n_${c.k}">${esc(c.n)}</label><span class="wt">peso ${c.w}%</span><select id="n_${c.k}" name="n_${c.k}"><option value="">—</option>${Array.from({length:11},(_,i)=>`<option value="${i}">${i}</option>`).join('')}</select></div>`).join('')||'<p class="empty">Nenhum critério cadastrado. Inclua critérios no menu Avaliação.</p>';
  $('#limTxt').textContent=`Média ponderada de 0 a 10 · mínimo ${nfl(cad.lim.restr)} com restrição, ${nfl(cad.lim.plena)} para homologação plena`;
 }
@@ -1097,26 +1097,25 @@ const apTocado=new Set();
 fm.addEventListener('change',e=>{const m=(e.target.name||'').match(/^da_(.+)$/);if(m)apTocado.add(m[1])},true);
 function collect(){const g=k=>String((fm.elements[k]&&fm.elements[k].value)??'').trim(),o={};
  for(const k of FIELDS)o[k]=g(k);
- o.perigosos=!!fm.elements.perigosos.checked;o.docs=clone(cur&&cur.docs);for(const d of cad.docs){const r=fm.querySelector(`input[name="da_${d.k}"]:checked`),x={ok:fm.elements['dok_'+d.k].checked,venc:d.v?g('dv_'+d.k):''},pad=req(d,o.crit,o.perigosos)?'S':'N',ant=((cur&&cur.docs)||{})[d.k]||{};
+ o.perigosos=!!fm.elements.perigosos.checked;o.docs=clone(cur&&cur.docs);for(const d of cad.docs){const x={ok:fm.elements['dok_'+d.k].checked,venc:d.v?g('dv_'+d.k):''},pad=req(d,o.crit,o.perigosos)?'S':'N',ant=((cur&&cur.docs)||{})[d.k]||{};
   /* só grava a escolha feita pelo usuário; sem escolha, vale o padrão (obrigatório ou não) */
-  if(apTocado.has(d.k)){if(r&&r.value!==pad)x.ap=r.value}else if(ant.ap)x.ap=ant.ap;if(x.ap==='N'||(!x.ap&&pad==='N'))x.ok=false;o.docs[d.k]=x}
+  if(ant.ap)x.ap=ant.ap;if(x.ap==='N'||(!x.ap&&pad==='N'))x.ok=false;o.docs[d.k]=x}
  o.notas=clone(cur&&cur.notas);for(const c of cad.aval){const v=g('n_'+c.k);o.notas[c.k]=v===''?'':Number(v)}
  o.perigosos=!!fm.elements.perigosos.checked;const q=questAtual();if(q)o.quest=q;
  return o}
 function fill(f){for(const k of FIELDS){const el=fm.elements[k];if(el)el.value=f[k]??''}fm.elements.perigosos.checked=!!f.perigosos;
  fm.elements.status.value=ST[f.status]?f.status:'analise';
- for(const d of cad.docs){const x=(f.docs||{})[d.k]||{};fm.elements['dok_'+d.k].checked=!!x.ok;if(d.v)fm.elements['dv_'+d.k].value=x.venc||'';
-  const r=fm.querySelector(`input[name="da_${d.k}"][value="${aplica(d,{...f,docs:f.docs||{}})?'S':'N'}"]`);if(r)r.checked=true}
+ for(const d of cad.docs){const x=(f.docs||{})[d.k]||{};fm.elements['dok_'+d.k].checked=!!x.ok;if(d.v)fm.elements['dv_'+d.k].value=x.venc||'';}
  for(const c of cad.aval){const v=(f.notas||{})[c.k];fm.elements['n_'+c.k].value=v===''||v==null?'':String(v)}}
 function fl(){for(const d of cad.docs){const a=arqs[d.k],el=$(`[data-fl="${d.k}"]`);if(!el)continue;
  el.innerHTML=a?`<div class="fi">${a.conferir?'<b class="warn">Recebido pelo portal, conferir</b> · ':''}${esc(a.nome)} · ${kb(a.tam||0)} · ${brs(a.recebido)}</div><div class="fb"><button type="button" class="mini" data-ver="${d.k}">Abrir</button><button type="button" class="mini" data-anx="${d.k}">Substituir</button><button type="button" class="mini del" data-rm="${d.k}">Remover</button></div>`
   :`<div class="fb"><button type="button" class="mini" data-anx="${d.k}">Anexar arquivo</button></div>`}}
 function live(){const o=collect(),h=hoje(),di=docInfo({...o,arqs}),s=nota(o),sg=sugestao({...o,arqs});
- for(const d of cad.docs){const t=$(`[data-tag="${d.k}"]`),rq=aplica(d,o),row=$(`[data-d="${d.k}"]`);t.textContent=rq?'Obrigatório':'Não aplicável';t.className='tag'+(rq?' o':'');
-  row.hidden=!visivel(d,o);row.classList.toggle('na',!rq);{const r=fm.querySelector(`input[name="da_${d.k}"][value="${rq?'S':'N'}"]`);if(r&&!r.checked)r.checked=true}fm.elements['dok_'+d.k].disabled=!rq||!pode('docs.validar');if(!rq)fm.elements['dok_'+d.k].checked=false;if(d.v)fm.elements['dv_'+d.k].disabled=!rq||!pode('docs.validar');
+ for(const d of cad.docs){const t=$(`[data-tag="${d.k}"]`),rq=aplica(d,o),row=$(`[data-d="${d.k}"]`);const na=((o.docs||{})[d.k]||{}).ap==='N';t.textContent=na?'Não aplicável (fornecedor)':rq?'Obrigatório':'Opcional';t.className='tag'+(rq?' o':'');
+  row.hidden=!visivel(d,o);row.classList.toggle('na',na);fm.elements['dok_'+d.k].disabled=na||!pode('docs.validar');if(na)fm.elements['dok_'+d.k].checked=false;if(d.v)fm.elements['dv_'+d.k].disabled=na||!pode('docs.validar');
   if(d.v){const v=o.docs[d.k].venc;fm.elements['dv_'+d.k].parentElement.className=v&&v<h?'vx':''}}
 
- $('#docsum').innerHTML=`<strong>${di.ok} de ${di.tot}</strong> aplicáveis em dia${di.soon?` · <span class="warn">${di.soon} vence em até 30 dias</span>`:''}${di.conf?` · <span class="warn">${di.conf} recebido(s) a conferir</span>`:''}. Todo documento aplicável precisa de arquivo anexado; marque como válido após conferir.`;
+ $('#docsum').innerHTML=`<strong>${di.ok} de ${di.tot}</strong> aplicáveis em dia${di.soon?` · <span class="warn">${di.soon} vence em até 30 dias</span>`:''}${di.conf?` · <span class="warn">${di.conf} recebido(s) a conferir</span>`:''}. O fornecedor informa no portal o que não se aplica; os demais obrigatórios precisam de arquivo anexado. Marque como válido após conferir.`;
  $('#score').textContent=nf(s);$('#sbar').style.width=(s??0)*10+'%';
  $('#scl').textContent=s==null?'Avaliação incompleta':s>=cad.lim.plena?'Atende plenamente':s>=cad.lim.restr?'Atende com restrições':'Não atende';
  $('#sug').className='sug'+(sg.st==='reprovado'||sg.st==='analise'?' r':'');
