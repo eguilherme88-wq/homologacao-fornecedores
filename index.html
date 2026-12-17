@@ -315,6 +315,9 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
 .avg2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}.avg2 h3{font-size:13px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
 .avg2 .mini{padding:4px 10px}
 @media(max-width:900px){.avk{grid-template-columns:repeat(2,minmax(0,1fr))}.avg2{grid-template-columns:minmax(0,1fr)}}
+.okc{color:light-dark(#1d6b3a,#7fd49b)}.mini.apv{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rjb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.rjb[hidden]{display:none}.rjb .rjm{flex:1 1 260px;min-height:34px}
+.reprov{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:light-dark(#fbe6e2,#3d1f1a);border:1px solid light-dark(#efb1a5,#8a3a2c);border-radius:6px;padding:10px 14px;margin:0 0 14px;font-size:14px}.reprov[hidden]{display:none}
 .log{list-style:none;margin:0;padding:0}.log li{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--ru)}
 @media(max-width:600px){.g{grid-template-columns:minmax(0,1fr)}.dl>div{grid-template-columns:minmax(0,1fr) auto}.dl>div>span:nth-child(3){grid-column:1/-1}.fl{padding-left:0}.ev>div{grid-template-columns:minmax(0,1fr) 96px}.ev .wt{display:none}.log li{grid-template-columns:minmax(0,1fr)}.drh,.drb,.drf,.mdh,.mdb,.mdf,.tabs{padding-inline:16px}}
 </style>
@@ -340,7 +343,7 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
       <label class="ckl w pp"><input type="checkbox" name="perigosos"><span>Transporta produtos ou resíduos perigosos <span class="hint">Marcado: aparecem o Anexo A do questionário e os documentos de transporte (ANTT, MOPP, CIV/CIPP, atendimento a emergências). Desmarcado: ficam ocultos.</span></span></label>
     </div></section>
     <section data-p="doc" hidden>
-      <div class="dtop"><p class="sm" id="docsum"></p><div class="btns"><button type="button" class="btn s" id="solBtn" data-perm="docs.solicitar">Solicitar ao fornecedor</button><button type="button" class="btn s" data-sinc hidden>Buscar recebidos</button><button type="button" class="btn s" id="retBtn" data-perm="docs.validar">Importar arquivo de retorno</button></div></div>
+      <div class="dtop"><p class="sm" id="docsum"></p><div class="reprov" id="reprovBox" hidden></div><div class="btns"><button type="button" class="btn s" id="solBtn" data-perm="docs.solicitar">Solicitar ao fornecedor</button><button type="button" class="btn s" data-sinc hidden>Buscar recebidos</button><button type="button" class="btn s" id="retBtn" data-perm="docs.validar">Importar arquivo de retorno</button></div></div>
       <div class="dl" id="dl"></div>
     </section>
     <section data-p="qst" hidden>
@@ -825,11 +828,12 @@ const aplica=(d,f)=>{if(!visivel(d,f))return false;const ap=((f.docs||{})[d.k]||
 const critOf=k=>cad.crits.find(c=>c.k===k);
 const critPad=()=>(cad.crits[1]||cad.crits[0]||{k:''}).k;
 const critNome=k=>{const c=critOf(k);return c?`${c.k} — ${c.n}`:(k||'—')};
-function docInfo(f){const docs=f.docs||{},h=hoje(),lim=addDias(h,30);let tot=0,ok=0,soon=0;const falt=[];
+function docInfo(f){const docs=f.docs||{},h=hoje(),lim=addDias(h,30);let tot=0,ok=0,soon=0;const falt=[],aguard=[],reprov=[],faltam=[],vencidos=[];
  for(const d of cad.docs){if(!aplica(d,f))continue;tot++;const x=docs[d.k]||{};const venc=d.v&&x.venc&&x.venc<h,arq=f.arqs&&f.arqs[d.k];
-  if(x.ok&&arq&&!venc){ok++;if(d.v&&x.venc&&x.venc<=lim)soon++}else falt.push(d.n+(x.ok&&!arq?' (sem arquivo)':''))}
- const conf=cad.docs.filter(d=>f.arqs&&f.arqs[d.k]&&f.arqs[d.k].conferir).length;
- return{tot,ok,soon,falt,conf}}
+  if(x.ok&&arq&&!venc&&!arq.rej){ok++;if(d.v&&x.venc&&x.venc<=lim)soon++}
+  else{falt.push(d.n);if(arq&&arq.rej)reprov.push(d.n);else if(arq&&!x.ok)aguard.push(d.n);else if(arq&&venc)vencidos.push(d.n);else faltam.push(d.n)}}
+ const conf=aguard.length;
+ return{tot,ok,soon,falt,conf,aguard,reprov,faltam,vencidos}}
 function nota(f){const n=f.notas||{};let s=0,w=0;if(!cad.aval.length)return null;for(const c of cad.aval){const v=n[c.k];if(v===''||v==null)return null;s+=c.w*Number(v);w+=c.w}return w?s/w:null}
 /* Decisão da homologação: resultado do questionário de autoavaliação (com o Anexo A, quando houver),
    depois de a documentação obrigatória estar em dia. A nota da aba Avaliação é a avaliação periódica de desempenho. */
@@ -841,7 +845,10 @@ function sugestao(f){const di=docInfo(f),qr=qRes(f.quest),L=qlim();
  const qt=`Questionário ${qr.pct}% · ${QCLS[qr.cls]}`;
  if(qr.cls==='nao')return{st:'reprovado',why:`${qt} (abaixo de ${L.restr}%).`};
  if(qr.ax&&qr.ax.st==='nc')return{st:'reprovado',why:`${qt}, mas o Anexo A tem requisito legal não atendido: ${qr.ax.crit.join('; ')}.`};
- if(di.falt.length)return{st:'analise',why:`${qt}. Aguardando documentação obrigatória: ${di.falt.join('; ')}.`};
+ if(di.falt.length){const p=[];if(di.aguard.length)p.push(`aguardando a sua aprovação dos documentos recebidos: ${di.aguard.join('; ')}`);
+  if(di.reprov.length)p.push(`documentos reprovados, devolvidos ao fornecedor: ${di.reprov.join('; ')}`);
+  if(di.vencidos.length)p.push(`documentos vencidos: ${di.vencidos.join('; ')}`);if(di.faltam.length)p.push(`documentos não enviados: ${di.faltam.join('; ')}`);
+  return{st:'analise',why:`${qt}. Falta concluir a documentação — ${p.join(' · ')}.`}}
  if(qr.cls==='restr')return{st:'restricao',why:`${qt} (${L.restr}% a ${L.qual-1}%): homologar com plano de ação.`};
  if(qr.ax&&qr.ax.st==='cr')return{st:'restricao',why:`${qt}, com itens do Anexo A não atendidos: ${qr.ax.nao.join('; ')}.`};
  return{st:'homologado',why:`${qt} e documentação obrigatória em dia.`}}
@@ -1140,15 +1147,19 @@ function fill(f){for(const k of FIELDS){const el=fm.elements[k];if(el)el.value=f
  fm.elements.status.value=ST[f.status]?f.status:'analise';
  for(const d of cad.docs){const x=(f.docs||{})[d.k]||{};fm.elements['dok_'+d.k].checked=!!x.ok;if(d.v)fm.elements['dv_'+d.k].value=x.venc||'';}
  for(const c of cad.aval){const v=(f.notas||{})[c.k];fm.elements['n_'+c.k].value=v===''||v==null?'':String(v)}}
-function fl(){for(const d of cad.docs){const a=arqs[d.k],el=$(`[data-fl="${d.k}"]`);if(!el)continue;
- el.innerHTML=a?`<div class="fi">${a.conferir?'<b class="warn">Recebido pelo portal, conferir</b> · ':''}${esc(a.nome)} · ${kb(a.tam||0)} · ${brs(a.recebido)}</div><div class="fb"><button type="button" class="mini" data-ver="${d.k}">Abrir</button><button type="button" class="mini" data-anx="${d.k}">Substituir</button><button type="button" class="mini del" data-rm="${d.k}">Remover</button></div>`
-  :`<div class="fb"><button type="button" class="mini" data-anx="${d.k}">Anexar arquivo</button></div>`}}
+function fl(){const pv=pode('docs.validar');for(const d of cad.docs){const a=arqs[d.k],el=$(`[data-fl="${d.k}"]`);if(!el)continue;
+ const ok=fm.elements['dok_'+d.k]&&fm.elements['dok_'+d.k].checked;
+ const st=!a?'':a.rej?`<b class="warn">Reprovado</b> — ${esc(a.rej.motivo)} · `:ok?'<b class="okc">Aprovado</b> · ':`<b class="warn">${a.origem==='portal'?'Recebido pelo portal':'Anexado'}, aguardando aprovação</b> · `;
+ el.innerHTML=a?`<div class="fi">${st}${esc(a.nome)} · ${kb(a.tam||0)} · ${brs(a.recebido)}</div><div class="fb">${pv&&!ok?`<button type="button" class="mini apv" data-apv="${d.k}">Aprovar</button>`:''}${pv&&!a.rej?`<button type="button" class="mini del" data-rjt="${d.k}">Reprovar</button>`:''}<button type="button" class="mini" data-ver="${d.k}">Abrir</button><button type="button" class="mini" data-anx="${d.k}">Substituir</button><button type="button" class="mini del" data-rm="${d.k}">Remover</button></div><div class="rjb" data-rjb="${d.k}" hidden><input class="rjm" placeholder="Motivo da reprovação (vai para o fornecedor)" aria-label="Motivo da reprovação de ${esc(d.n)}"><button type="button" class="mini del" data-rjok="${d.k}">Confirmar reprovação</button><button type="button" class="mini" data-rjx="${d.k}">Cancelar</button></div>`
+  :`<div class="fb"><button type="button" class="mini" data-anx="${d.k}">Anexar arquivo</button></div>`}
+ const rp=cad.docs.filter(d=>arqs[d.k]&&arqs[d.k].rej&&!$(`[data-d="${d.k}"]`).hidden).length,bx=$('#reprovBox');
+ bx.hidden=!rp;bx.innerHTML=rp?`<span><b>${rp} documento(s) reprovado(s).</b> Devolva ao fornecedor para reenviar só esses itens, com o motivo de cada um.</span><button type="button" class="btn s pri" id="reSol">Solicitar novamente ao fornecedor</button>`:''}
 function live(){const o=collect(),h=hoje(),di=docInfo({...o,arqs}),s=nota(o),sg=sugestao({...o,arqs});
  for(const d of cad.docs){const t=$(`[data-tag="${d.k}"]`),rq=aplica(d,o),row=$(`[data-d="${d.k}"]`);const na=((o.docs||{})[d.k]||{}).ap==='N';t.textContent=na?'Não aplicável (fornecedor)':rq?'Obrigatório':'Opcional';t.className='tag'+(rq?' o':'');
   row.hidden=!visivel(d,o);row.classList.toggle('na',na);fm.elements['dok_'+d.k].disabled=na||!pode('docs.validar');if(na)fm.elements['dok_'+d.k].checked=false;if(d.v)fm.elements['dv_'+d.k].disabled=na||!pode('docs.validar');
   if(d.v){const v=o.docs[d.k].venc;fm.elements['dv_'+d.k].parentElement.className=v&&v<h?'vx':''}}
 
- $('#docsum').innerHTML=`<strong>${di.ok} de ${di.tot}</strong> aplicáveis em dia${di.soon?` · <span class="warn">${di.soon} vence em até 30 dias</span>`:''}${di.conf?` · <span class="warn">${di.conf} recebido(s) a conferir</span>`:''}. O fornecedor informa no portal o que não se aplica; os demais obrigatórios precisam de arquivo anexado. Marque como válido após conferir.`;
+ $('#docsum').innerHTML=`<strong>${di.ok} de ${di.tot}</strong> aplicáveis em dia${di.soon?` · <span class="warn">${di.soon} vence em até 30 dias</span>`:''}${di.conf?` · <span class="warn">${di.conf} recebido(s) a conferir</span>`:''}. Abra cada arquivo recebido e clique em <b>Aprovar</b> ou <b>Reprovar</b> (com o motivo). Os reprovados voltam para o fornecedor reenviar.`;
  $('#score').textContent=nf(s);$('#sbar').style.width=(s??0)*10+'%';
  $('#scl').textContent=s==null?'Avaliação incompleta':s>=cad.lim.plena?'Atende plenamente':s>=cad.lim.restr?'Atende com restrições':'Não atende';
  const qAuto=!!qRes(o.quest);if(qAuto&&o.status!=='suspenso'&&o.status!==sg.st&&pode('parecer.decidir')){setStatus(sg.st);o.status=sg.st;o.validade=fm.elements.validade.value}
@@ -1184,6 +1195,8 @@ $('#avReg').addEventListener('click',()=>{if(!cur){msg('Salve a ficha antes de a
  avPend={data,nota:Math.round(s*100)/100,notas:clone(o.notas),avaliador:o.avaliador,venc:o.validade,novo:nova};
  fm.elements.dataAval.value=data;fm.elements.validade.value=nova;fm.requestSubmit()});
 function tab(t){$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);$('.drb').scrollTop=0}
+fm.addEventListener('change',e=>{if((e.target.name||'').startsWith('dok_')){const a=arqs[e.target.name.slice(4)];if(a&&e.target.checked){delete a.rej;a.conferir=false}fl()}});
+$('[data-p="doc"]').addEventListener('click',e=>{if(e.target.id==='reSol'){fm.requestSubmit();setTimeout(()=>$('#solBtn').click(),50)}});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&!b.disabled)tab(b.dataset.t)});
 $('#avdash').addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b)return;abrir(b.dataset.av);if(!$('#tabs [data-t="ava"]').disabled)tab('ava')});
 function histo(f){const l=(f&&f.log)||[];$('#log').innerHTML=l.length?l.slice().reverse().map(x=>`<li><span class="sm">${esc(brs(x.t))}</span><span>${esc(x.m)}</span></li>`).join(''):'<li><span></span><span class="sm">Sem registros ainda. Cada salvamento, solicitação e mudança de status aparece aqui.</span></li>'}
@@ -1210,7 +1223,12 @@ async function abrirArquivo(a,chaveLocal){const w=window.open('','_blank');if(w)
   if(!/^(application\/pdf|image\/|text\/)/.test(blob.type||a.tipo||'')){if(w)w.close();baixar(a.nome||'arquivo',blob);return}
   const u=URL.createObjectURL(blob);if(w)w.location.href=u;else baixar(a.nome||'arquivo',blob);setTimeout(()=>URL.revokeObjectURL(u),120000)}
  catch(err){if(w)w.close();msg('Não foi possível abrir o arquivo: '+err.message)}}
-$('#dl').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+$('#dl').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if(D.apv){const k=D.apv,a=arqs[k];if(!a)return;delete a.rej;a.conferir=false;fm.elements['dok_'+k].checked=true;fl();live();msg('Documento aprovado. Clique em Salvar para gravar.');return}
+ if(D.rjt){const bx=$(`[data-rjb="${D.rjt}"]`);bx.hidden=false;bx.querySelector('input').focus();return}
+ if(D.rjx){$(`[data-rjb="${D.rjx}"]`).hidden=true;return}
+ if(D.rjok){const k=D.rjok,a=arqs[k],m=$(`[data-rjb="${k}"] input`).value.trim();if(!a)return;if(!m){msg('Informe o motivo da reprovação.');$(`[data-rjb="${k}"] input`).focus();return}
+  a.rej={motivo:m.slice(0,300),data:stamp(),por:(usu&&usu.nome)||''};a.conferir=false;fm.elements['dok_'+k].checked=false;fl();live();msg('Documento reprovado. Salve e use “Solicitar novamente ao fornecedor”.');return}
  if(b.dataset.anx){$('#docFile').dataset.k=b.dataset.anx;$('#docFile').click()}
  else if(b.dataset.ver){const a=arqs[b.dataset.ver];if(a)abrirArquivo(a,curId+'/'+b.dataset.ver)}
  else if(b.dataset.rm){const k=b.dataset.rm;try{await idb.del(curId+'/'+k)}catch(err){}delete arqs[k];syncArqs();msg('Arquivo removido da ficha.')}});
@@ -1237,6 +1255,9 @@ fm.addEventListener('submit',e=>{e.preventDefault();
  if(!cur)log.push({t,m:'Fornecedor cadastrado'+quem()});
  if(prevSt!==o.status&&(cur||o.status!=='analise'))log.push({t,m:`Decisão: ${prevSt?ST[prevSt]+' → ':''}${ST[o.status]}${o.resp?' · '+o.resp:''}${quem()}`});
  else if(cur&&!avPend)log.push({t,m:'Ficha atualizada'+(nota(o)!==nota(cur)?` · nota ${nf(nota(cur))} → ${nf(nota(o))}`:'')+(JSON.stringify(o.quest||null)!==JSON.stringify(cur.quest||null)?` · questionário: ${qResumo(qRes(o.quest))||'—'}`:'')+quem()});
+ if(cur)for(const d of cad.docs){const a=arqs[d.k],b=(cur.arqs||{})[d.k],was=!!((cur.docs||{})[d.k]||{}).ok,now=!!o.docs[d.k].ok;
+  if(a&&a.rej&&!(b&&b.rej&&b.rej.data===a.rej.data))log.push({t,m:`Documento reprovado: ${d.n} — ${a.rej.motivo}${quem()}`});
+  else if(a&&now&&!was)log.push({t,m:`Documento aprovado: ${d.n}${quem()}`})}
  const avals=((cur&&cur.avals)||[]).slice();
  if(avPend){avals.push({data:avPend.data,nota:avPend.nota,notas:avPend.notas,avaliador:avPend.avaliador,venc:avPend.venc});
   log.push({t,m:`Avaliação de desempenho registrada: nota ${nf(avPend.nota)}${avPend.nota<cad.lim.restr?' (abaixo do mínimo)':avPend.nota<cad.lim.plena?' (com restrição)':''} · ${avPend.avaliador} · homologação renovada até ${br(avPend.novo)}${quem()}`});avPend=null}
@@ -1461,7 +1482,7 @@ async function aplicarRetorno(it,docs,meta){
   if(d.na){it.docs[def.k]={...(it.docs[def.k]||{}),ap:'N',ok:false};nomes.push(def.n+' (não aplicável)');continue}
   if(!d.driveId){try{await idb.set(it.id+'/'+def.k,{nome:String(d.nome||def.n),tipo:String(d.tipo||''),blob:d.blob})}catch(err){continue}}
   it.arqs[def.k]={nome:String(d.nome||def.n).slice(0,200),tipo:String(d.tipo||''),tam:Number(d.tam)||(d.blob&&d.blob.size)||0,recebido:t,origem:'portal',conferir:true,...(d.driveId?{driveId:d.driveId}:{})};
-  const x={ok:false,venc:'',...(it.docs[def.k]||{}),ap:'S'},vn=normData(d.venc);if(def.v&&vn)x.venc=vn;it.docs[def.k]=x;nomes.push(def.n)}
+  const x={venc:'',...(it.docs[def.k]||{}),ok:false,ap:'S'},vn=normData(d.venc);if(def.v&&vn)x.venc=vn;it.docs[def.k]=x;nomes.push(def.n)}
  if(!nomes.length)return 0;
  it.log=(it.log||[]).slice(-59);it.log.push({t,m:`Retorno do portal: ${nomes.length} documento(s) recebido(s)`+(meta.responsavel?` · enviado por ${String(meta.responsavel).slice(0,80)}`:'')+(meta.obs?` · obs.: ${String(meta.obs).slice(0,300)}`:'')});
  it.atualizado=t;saveLocal();render();
@@ -1521,7 +1542,7 @@ function modoSol(){const on=apiOk();solCtx.online=on;$('#sLink').hidden=!on;$('#
   :'<b>Como funciona</b><ol><li>Clique em <b>Baixar portal</b>: é gerado um arquivo com a lista de documentos para o fornecedor.</li><li>Clique em <b>Abrir e-mail</b> e anexe o arquivo do portal à mensagem.</li><li>O fornecedor abre o portal, anexa os documentos e devolve o arquivo de retorno por e-mail.</li><li>Use <b>Importar arquivo de retorno</b> na aba Documentos.</li></ol><p class="sm" style="margin:8px 0 0">Para enviar um <b>link</b> em vez do arquivo, com os documentos chegando sozinhos no sistema, configure o <a href="#configuracoes" data-close>portal online em Configurações</a>.</p>'}
 const qInc=()=>$('#sQuest').checked;
 function gerarMsg(){if(!solCtx||solCtx.editado)return;const f=solCtx.f,ds=selDocs(),emp=cfg.empresa?`A ${cfg.empresa}`:'Nossa empresa',qi=qInc(),pp=qi&&!!solCtx.f.perigosos;
- const lista=ds.map(d=>`• ${d.n}${d.v?' (dentro da validade)':''}`).join('\n')||'(nenhum documento selecionado)';
+ const lista=ds.map(d=>{const a=(f.arqs||{})[d.k];return`• ${d.n}${d.v?' (dentro da validade)':''}${a&&a.rej?` — reprovado: ${a.rej.motivo}`:''}`}).join('\n')||'(nenhum documento selecionado)';
  const qtxt=qi?`${ds.length?'Além dos documentos, pedimos':'Pedimos'} que preencha o Questionário de autoavaliação de fornecedores críticos: relação de documentos e gestão da qualidade, do meio ambiente e da saúde e segurança do trabalho, com notas de 0 a 4${pp?'. Como sua empresa transporta produtos ou resíduos perigosos, preencha também o Anexo A (transporte de produtos perigosos)':''}. O questionário está no mesmo ${solCtx.online?'link':'arquivo do portal'} e leva cerca de 15 minutos.\n\n`:'';
  const como=solCtx.online
   ?`Envie pelo link abaixo, pelo computador ou celular (não precisa de cadastro nem senha):\n${portalLink()}\n\nBasta ${ds.length?'anexar cada documento, informar a validade das certidões, ':''}${qi?'responder ao questionário ':''}e clicar em "Enviar".`
@@ -1531,7 +1552,7 @@ $('#solBtn').addEventListener('click',()=>{if(!cur||isNew){msg('Salve o forneced
  const f={...cur,...collect(),id:cur.id},h=hoje(),lim=addDias(h,30);
  solCtx={f,editado:false,registrado:false,publicado:false,token:novoToken()};
  $('#solT').textContent=f.razao;$('#sPara').value=f.email||'';$('#sAss').value=`Documentos para homologação — ${f.razao}`;$('#sPrazo').value=addDias(h,Number(cfg.prazo)||10);$('#sSt').textContent='';
- $('#sDocs').innerHTML=cad.docs.filter(d=>visivel(d,f)).map(d=>{const x=(f.docs||{})[d.k]||{},pend=!x.ok||!(f.arqs||{})[d.k]||(d.v&&x.venc&&x.venc<=lim),rq=aplica(d,f);
+ $('#sDocs').innerHTML=cad.docs.filter(d=>visivel(d,f)).map(d=>{const x=(f.docs||{})[d.k]||{},a=(f.arqs||{})[d.k],pend=(a&&a.rej)||!a||(x.ok&&d.v&&x.venc&&x.venc<=lim),rq=aplica(d,f);
   return`<label class="ck"><input type="checkbox" value="${d.k}"${rq&&pend?' checked':''}><span>${esc(d.n)} <span class="tag ${rq?'o':''}">${rq?'Obrigatório':'Opcional'}</span>${x.ok&&!pend?' <span class="sm">· em dia</span>':''}</span></label>`}).join('');
  $('#sQuest').checked=!f.quest||String(f.quest.recebido||'')<addMeses(hoje(),-11);$('#sPPtxt').textContent=f.perigosos?'Fornecedor marcado no cadastro como transportador de produtos perigosos: o questionário inclui o Anexo A e são pedidos os documentos de transporte.':'Fornecedor não transporta produtos perigosos (cadastro): o Anexo A e os documentos de transporte não aparecem.';
  modoSol();gerarMsg();abrirMd('sol')});
@@ -1543,7 +1564,7 @@ function registrar(){if(solCtx.registrado)return;const it=items.find(x=>x.id===s
  it.log=(it.log||[]).slice(-59);it.log.push({t,m:`Documentos solicitados (${ds.length})${it.solic.quest?' + questionário de autoavaliação'+(it.solic.pp?' com Anexo A':''):''}${solCtx.online?' pelo portal online':''} · prazo ${br(it.solic.prazo)}${it.solic.email?' · '+it.solic.email:''}${quem()}`});it.atualizado=t;saveLocal();render();
  if(cur&&cur.id===it.id){cur=it;histo(cur)}solCtx.registrado=true}
 const dadosPortal=ds=>{const f=solCtx.f;return{empresa:cfg.empresa,emailRetorno:cfg.emailRetorno,link:cfg.linkUpload,token:solCtx.token,prazo:$('#sPrazo').value,slug:slug(f.razao),
-  fornecedor:{id:f.id,razao:f.razao,cnpj:f.cnpj},docs:ds.map(d=>({k:d.k,n:d.n,v:d.v,obrig:aplica(d,{...f,perigosos:f.perigosos||(qInc()&&!!solCtx.f.perigosos)})})),
+  fornecedor:{id:f.id,razao:f.razao,cnpj:f.cnpj},docs:ds.map(d=>({k:d.k,n:d.n,v:d.v,motivo:(((f.arqs||{})[d.k]||{}).rej||{}).motivo||'',obrig:aplica(d,{...f,perigosos:f.perigosos||(qInc()&&!!solCtx.f.perigosos)})})),
   quest:qInc()?questPortal(f,!!solCtx.f.perigosos):null}};
 /* O script do portal precisa ser da versão 2 (ou mais) para receber o questionário. */
 let apiVer=0;
