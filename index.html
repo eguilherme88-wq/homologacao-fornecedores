@@ -1466,7 +1466,7 @@ const novoToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.t
 const PORTAL_BASE='https://eguilherme88-wq.github.io/homologacao-fornecedores/portal.html';
 const portalLink=()=>{const u=new URL(location.protocol==='https:'?new URL('portal.html',location.href).href:PORTAL_BASE);u.searchParams.set('s',apiId());u.searchParams.set('t',solCtx.token);return u.href};
 const hashTxt=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return t.length+'-'+h.toString(36)};
-function modoSol(){const on=apiOk();solCtx.online=on;$('#sLink').hidden=!on;$('#sPortal').hidden=on;$('#sMail').textContent=on?'Abrir e-mail':'2. Abrir e-mail';
+function modoSol(){const on=apiOk();solCtx.online=on;$('#sLink').hidden=!on;$('#sPortal').hidden=on;$('#sMail').textContent=on?'Enviar por e-mail':'2. Abrir e-mail';
  $('#sHow').innerHTML=on?'<b>Como funciona</b><ol><li>Clique em <b>Abrir e-mail</b> (ou <b>Copiar link</b> para enviar por WhatsApp, por exemplo). O link do portal já vai na mensagem.</li><li>O fornecedor abre o link no computador ou celular, anexa os documentos, responde ao questionário de autoavaliação (se incluído) e clica em <b>Enviar</b>.</li><li>Os arquivos ficam no seu Google Drive e entram sozinhos na ficha do fornecedor, marcados como <b>recebidos, a conferir</b>; o questionário entra na aba <b>Questionário</b> já pontuado. Você também recebe um e-mail de aviso.</li></ol>'
   :'<b>Como funciona</b><ol><li>Clique em <b>Baixar portal</b>: é gerado um arquivo com a lista de documentos para o fornecedor.</li><li>Clique em <b>Abrir e-mail</b> e anexe o arquivo do portal à mensagem.</li><li>O fornecedor abre o portal, anexa os documentos e devolve o arquivo de retorno por e-mail.</li><li>Use <b>Importar arquivo de retorno</b> na aba Documentos.</li></ol><p class="sm" style="margin:8px 0 0">Para enviar um <b>link</b> em vez do arquivo, com os documentos chegando sozinhos no sistema, configure o <a href="#configuracoes" data-close>portal online em Configurações</a>.</p>'}
 const qInc=()=>$('#sQuest').checked;
@@ -1498,6 +1498,7 @@ const dadosPortal=ds=>{const f=solCtx.f;return{empresa:cfg.empresa,emailRetorno:
 /* O script do portal precisa ser da versão 2 (ou mais) para receber o questionário. */
 let apiVer=0;
 async function verScript(){if(apiVer>=3)return true;try{const r=await apiGet({acao:'ping',chave:cfg.apiChave});apiVer=Number(r.versao)||1}catch(e){return true}return apiVer>=3}
+function abrirMailto(to){const a=document.createElement('a');a.href=`mailto:${to}?subject=${encodeURIComponent($('#sAss').value)}&body=${encodeURIComponent($('#sMsg').value)}`;document.body.appendChild(a);a.click();a.remove()}
 /* Registra a solicitação no portal online (uma vez por link). */
 async function publicar(){const ds=selDocs();if(!ds.length&&!qInc()){$('#sSt').textContent='Selecione ao menos um documento ou inclua o questionário.';return false}
  if(!solCtx.online){registrar();return true}if(solCtx.publicado)return true;
@@ -1514,8 +1515,19 @@ $('#sPortal').addEventListener('click',()=>{const ds=selDocs();if(!ds.length&&!q
  baixar(portalNome(),html,'text/html;charset=utf-8');registrar();$('#sSt').textContent='Portal baixado. Agora abra o e-mail e anexe o arquivo.'});
 $('#sMail').addEventListener('click',async()=>{const to=$('#sPara').value.trim().replace(/[^\w.@+\-,;]/g,'');if(!to){$('#sSt').textContent='Informe o e-mail do fornecedor.';$('#sPara').focus();return}
  if(!await publicar())return;
- const a=document.createElement('a');a.href=`mailto:${to}?subject=${encodeURIComponent($('#sAss').value)}&body=${encodeURIComponent($('#sMsg').value)}`;document.body.appendChild(a);a.click();a.remove();
- $('#sSt').textContent=(solCtx.online?'Link ativo. ':'')+'Se o programa de e-mail não abrir, use “Copiar mensagem” e cole no seu e-mail.'});
+ if(solCtx.online){const st=$('#sSt'),b=$('#sMail');b.disabled=true;st.textContent='Enviando o e-mail…';
+  try{const r=await apiPost({acao:'email',chave:cfg.apiChave,para:to,assunto:$('#sAss').value,corpo:$('#sMsg').value,nome:cfg.nome||cfg.empresa||'',responder:cfg.emailRetorno||''});
+   if(r.ok){st.textContent=`E-mail enviado para ${to} pela sua conta Google. O fornecedor já pode abrir o link.`;
+    const it=items.find(x=>x.id===solCtx.f.id);if(it){const t=stamp();it.log=(it.log||[]).slice(-59);it.log.push({t,m:`E-mail com o link enviado para ${to}${quem()}`});it.atualizado=t;saveLocal();if(cur&&cur.id===it.id)histo(cur)}
+    toast('E-mail enviado para '+to+'.');return}
+   if(/desconhecida/i.test(r.erro||'')){st.textContent='O script do portal ainda não envia e-mail (atualize em Configurações › Portal online). Abrindo o seu programa de e-mail…';abrirMailto(to);return}
+   st.textContent='Não foi possível enviar: '+(r.erro||'erro')+'. Use “Copiar mensagem” e envie pelo seu e-mail.'}
+  catch(e){const m=String(e&&e.message||'');
+   if(/desconhecida/i.test(m)){st.textContent='O script do portal ainda não envia e-mail (atualize em Configurações › Portal online). Abrindo o seu programa de e-mail…';abrirMailto(to)}
+   else st.textContent=(m&&!/fetch|network|json/i.test(m)?'Não foi possível enviar: '+m:'Falha de conexão ao enviar')+'. Use “Copiar mensagem” e envie pelo seu e-mail.'}
+  finally{b.disabled=false}return}
+ abrirMailto(to);
+ $('#sSt').textContent='Se o programa de e-mail não abrir, use “Copiar mensagem” e cole no seu e-mail.'});
 const copiar=async(t,ok)=>{try{await navigator.clipboard.writeText(t);$('#sSt').textContent=ok}catch(e){$('#sMsg').select();$('#sSt').textContent='Selecione o texto e copie com Ctrl+C.'}};
 $('#sCopy').addEventListener('click',async()=>{if(!await publicar())return;copiar(`Assunto: ${$('#sAss').value}\n\n${$('#sMsg').value}`,'Mensagem copiada.')});
 $('#sLink').addEventListener('click',async()=>{if(!await publicar())return;copiar(portalLink(),'Link do portal copiado. Cole no e-mail ou no WhatsApp do fornecedor.')});

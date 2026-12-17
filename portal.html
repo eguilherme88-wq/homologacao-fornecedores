@@ -67,12 +67,6 @@ footer{text-align:center;font-size:11.5px;color:var(--mu);margin-top:22px}footer
     <div id="docSec"><div class="sec"><h2>Documentos solicitados</h2><span class="sm">PDF, imagem ou Office · até 10 MB por arquivo</span></div>
     <div class="card lista" id="lista"></div></div>
     <div id="qSec" hidden><div class="sec"><h2>Questionário de autoavaliação</h2><span class="sm" id="qProg"></span></div><div id="qzBox"></div></div>
-    <div class="sec"><h2>Seus dados</h2></div>
-    <div class="card dados">
-      <label>Seu nome *<input id="resp" autocomplete="name"></label>
-      <label>Seu e-mail<input id="mail" type="email" autocomplete="email"></label>
-      <label class="w2">Observações<textarea id="obs" rows="2" placeholder="Opcional"></textarea></label>
-    </div>
     <p id="st" aria-live="polite"></p>
   </div>
   <div class="card fim" id="fim" hidden></div>
@@ -213,11 +207,9 @@ $('#enviar').addEventListener('click',async()=>{const st=$('#st'),fileOf=d=>AP(d
  if(qz){const v=qz.valida();if(v.erros.length){st.className='er';st.textContent='Complete o questionário: '+v.erros.join('; ')+'.';if(v.primeiro)v.primeiro.scrollIntoView({behavior:'smooth',block:'center'});return}}
  const semVal=sel.filter(d=>d.v&&!V(d.k).value);
  if(semVal.length){erro('Informe a validade de: '+semVal.map(d=>d.n).join(', ')+'.');V(semVal[0].k).focus();return}
- if(!$('#resp').value.trim()&&qz&&qz.dados().resp.nome)$('#resp').value=qz.dados().resp.nome;
- if(!$('#resp').value.trim()){erro('Informe seu nome.');$('#resp').focus();return}
  const qd=qz?qz.dados():null;
  const b=$('#enviar');b.disabled=true;let ok=0;const erros=[];
- const base={token:T,responsavel:$('#resp').value.trim(),email:$('#mail').value.trim(),obs:$('#obs').value.trim()};
+ const base={token:T,responsavel:qz?String(qz.dados().resp.nome||'').trim():'',email:'',obs:''};
  for(const [i,d] of sel.entries()){st.className='sm';st.textContent=`Enviando ${i+1} de ${sel.length}: ${d.n}…`;b.textContent=`Enviando ${i+1}/${sel.length}…`;
   try{const fl=fileOf(d);const r=await post({...base,acao:'enviar',doc:{k:d.k,nome:fl.name,tipo:fl.type,venc:d.v?V(d.k).value:'',dados:await ler(fl)}});
    if(r.ok){ok++;F(d.k).value='';const el=I(d.k);el.textContent='Enviado ✓';el.className='fn ok';el.dataset.env='1'}else erros.push(d.n+': '+(r.erro||'erro'))}

@@ -5,6 +5,7 @@
  * e os entrega ao sistema de homologação, que os anexa na ficha do fornecedor.
  * Versão 2: recebe também o questionário de autoavaliação (aba Questionarios da planilha).
  * Versão 3: recebe documentos marcados pelo fornecedor como não aplicáveis.
+ * Versão 4: envia pelo seu Gmail o e-mail com o link do portal para o fornecedor.
  *
  * Instalação (uma vez):
  *  1. script.google.com › Novo projeto › cole este código (o sistema já preenche a CHAVE) › Salvar.
@@ -15,7 +16,7 @@
  * Para atualizar um script já publicado: cole o código novo › Salvar › Implantar › Gerenciar implantações ›
  * lápis (Editar) › Versão: Nova versão › Implantar. A URL /exec continua a mesma.
  */
-const VERSAO = 3;
+const VERSAO = 4;
 const CHAVE = '__CHAVE__';
 // ID da pasta do Google Drive onde os documentos serão guardados (vazio = cria uma pasta nova).
 const PASTA_ID = '__PASTA__';
@@ -236,6 +237,22 @@ function doPost(e) {
       const pasta = subpasta_(String(fo.razao || 'Sem nome') + ' — ' + String(fo.cnpj || ''));
       const f = pasta.createFile(Utilities.newBlob(bytes, String(b.tipo || 'application/octet-stream'), String(b.nome || 'arquivo').slice(0, 180)));
       return out_({ ok: true, id: f.getId() });
+    }
+
+    // E-mail com o link do portal, enviado pela conta Google dona do script (só o sistema, com a chave).
+    if (b.acao === 'email') {
+      if (b.chave !== CHAVE) return out_({ ok: false, erro: 'Chave inválida.' });
+      const para = String(b.para || '').split(/[;,]/).map(x => x.trim()).filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+      if (!para.length || para.length > 5) return out_({ ok: false, erro: 'E-mail do fornecedor inválido.' });
+      const corpo = String(b.corpo || '').slice(0, 20000);
+      const html = corpo.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
+        .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1">$1</a>').replace(/\n/g, '<br>');
+      const op = { to: para.join(','), subject: String(b.assunto || 'Documentos para homologação').slice(0, 200), body: corpo,
+        htmlBody: '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5">' + html + '</div>' };
+      if (b.nome) op.name = String(b.nome).slice(0, 80);
+      if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(b.responder || ''))) op.replyTo = String(b.responder);
+      MailApp.sendEmail(op);
+      return out_({ ok: true, restantes: MailApp.getRemainingDailyQuota() });
     }
 
     if (b.acao === 'importados') {
