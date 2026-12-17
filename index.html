@@ -298,6 +298,11 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
 .apl input{position:absolute;opacity:0;width:1px!important;height:1px!important;min-height:0!important}.apl span{display:block;text-align:center;font-size:11.5px;font-weight:600;padding:5px 4px;color:var(--mu);white-space:nowrap}
 .apl label+label{border-left:1px solid var(--ru)}.apl input:checked+span{background:var(--ink);color:var(--bg)}.apl input:focus-visible+span{outline:2px solid var(--acc);outline-offset:-2px}
 .dl>div.na>label span,.dl>div.na .fl{opacity:.5}.dl>div.na>label{pointer-events:none}
+#qzRes{transition:background .2s,border-color .2s}
+#qzRes.qr-qual{background:light-dark(#e6f4ea,#1d3325);border-color:light-dark(#a8d5b5,#2f6b43)}#qzRes.qr-qual b{color:light-dark(#1d6b3a,#7fd49b)}
+#qzRes.qr-restr{background:light-dark(#fdf5d6,#3a3214);border-color:light-dark(#ecd27a,#7a6420)}#qzRes.qr-restr b{color:light-dark(#8a6a00,#f0cf5c)}
+#qzRes.qr-nao{background:light-dark(#fbe6e2,#3d1f1a);border-color:light-dark(#efb1a5,#8a3a2c)}#qzRes.qr-nao b{color:light-dark(#b02e17,#ff8a73)}
+#qzRes .meter{background:light-dark(rgb(0 0 0/.08),rgb(255 255 255/.12))}
 .log{list-style:none;margin:0;padding:0}.log li{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--ru)}
 @media(max-width:600px){.g{grid-template-columns:minmax(0,1fr)}.dl>div{grid-template-columns:minmax(0,1fr) auto}.dl>div>span:nth-child(3){grid-column:1/-1}.fl{padding-left:0}.ev>div{grid-template-columns:minmax(0,1fr) 96px}.ev .wt{display:none}.log li{grid-template-columns:minmax(0,1fr)}.drh,.drb,.drf,.mdh,.mdb,.mdf,.tabs{padding-inline:16px}}
 </style>
@@ -1007,7 +1012,7 @@ function montaQuest(f){const box=$('#qz'),d=document.createElement('div');box.re
  $('#qzOrig').innerHTML=q?(q.origem==='manual'?'Preenchido pela equipe':`Recebido ${q.origem==='arquivo'?'por arquivo de retorno':'pelo portal'} em ${esc(brs(q.recebido))}`)+(q.resp&&q.resp.nome?` · respondido por <b>${esc(q.resp.nome)}</b>${q.resp.cargo?' ('+esc(q.resp.cargo)+')':''}`:''):'Ainda não recebido. Ao solicitar documentos, o questionário vai junto no link; ou preencha aqui com as respostas do fornecedor.'}
 function questAtual(){if(!qzForm)return cur&&cur.quest;const a=qzForm.dados(),old=cur&&cur.quest;if(!$('[name="perigosos"]').checked){a.pp=false;a.adocs={};a.aq={}}
  if(!old&&!qTem(a))return undefined;if(!old)a.cad={};return{...(old||{}),...a,origem:(old&&old.origem)||'manual',recebido:(old&&old.recebido)||stamp()}}
-function liveQuest(o){const r=qRes(o.quest),el=$('#qzRes');
+function liveQuest(o){const r=qRes(o.quest),el=$('#qzRes');el.classList.remove('qr-qual','qr-restr','qr-nao');if(r&&r.cls)el.classList.add('qr-'+r.cls);
  if(!r){el.innerHTML='<b>—</b><div><strong>Sem questionário</strong><span class="sm" style="display:block">'+(o.perigosos?'Fornecedor transporta produtos perigosos: o Anexo A será exigido.':'Pontuação: soma das notas ÷ (4 × itens aplicáveis).')+'</span></div>';return}
  const L=qlim();
  el.innerHTML=`<b>${r.pct==null?'—':r.pct+'%'}</b><div><strong class="${r.cls==='nao'?'warn':''}">${r.cls?QCLS[r.cls]:r.falt?`Incompleto · ${r.falt} item(ns) sem resposta`:'Sem itens aplicáveis'}</strong>
