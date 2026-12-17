@@ -12,6 +12,14 @@ Sistema de homologação e qualificação de fornecedores em um único arquivo H
 - Backup/importação em JSON e exportação CSV
 - Tema claro/escuro
 
+## Questionário de autoavaliação (PAF-AQ-02-IMP-04-JV)
+- Ao solicitar documentos, marque **Incluir o questionário de autoavaliação**: o fornecedor responde no mesmo link (ou no portal em arquivo), junto com os documentos.
+- Seções: informações cadastrais, relação de documentos (Sim/Não/N.A.), gestão da qualidade, meio ambiente e saúde e segurança do trabalho (notas 0 a 4 ou N/A).
+- Pontuação = soma das notas ÷ (4 × itens aplicáveis). Qualificado ≥ 73%, com restrições 38% a 72%, não qualificado ≤ 37% (ajustável em Avaliação).
+- **Anexo A — transporte de produtos ou resíduos perigosos**: exigido para fornecedores marcados como transportadores (Cadastro) ou quando o próprio fornecedor indica que transporta. Documentos ANTT/RNTRC, PAE, CIV, CIPP e MOPP; qualquer “Não” em requisito legal sugere reprovação.
+- O resultado entra na aba **Questionário** da ficha, na sugestão de status, na ficha impressa e no CSV. Pode ser impresso no formato do formulário.
+- Script do portal: versão 2 (aba Questionarios). Quem já tinha o portal publicado precisa colar o código novo e publicar uma nova versão da implantação.
+
 ## Dados na nuvem (Firebase)
 - Projeto Firebase **partner-homologacao-forn** (conta Google de Eugenio Moraes Guilherme) (Firestore em São Paulo + Authentication por e-mail e senha).
 - Fornecedores, cadastros, configurações, usuários e matriz de acessos ficam no Firestore e são sincronizados em tempo real entre todos os usuários e dispositivos (funciona offline e envia quando a conexão volta).

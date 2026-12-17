@@ -3,13 +3,18 @@
  *
  * Guarda no seu Google Drive os documentos enviados pelos fornecedores pelo link do portal
  * e os entrega ao sistema de homologação, que os anexa na ficha do fornecedor.
+ * Versão 2: recebe também o questionário de autoavaliação (aba Questionarios da planilha).
  *
  * Instalação (uma vez):
  *  1. script.google.com › Novo projeto › cole este código (o sistema já preenche a CHAVE) › Salvar.
  *  2. Escolha a função "configurar" e clique em Executar; autorize com sua conta Google.
  *  3. Implantar › Nova implantação › Aplicativo da Web · Executar como: Eu · Quem pode acessar: Qualquer pessoa.
  *  4. Copie a URL que termina em /exec e cole em Configurações › Portal online, no sistema.
+ *
+ * Para atualizar um script já publicado: cole o código novo › Salvar › Implantar › Gerenciar implantações ›
+ * lápis (Editar) › Versão: Nova versão › Implantar. A URL /exec continua a mesma.
  */
+const VERSAO = 2;
 const CHAVE = '__CHAVE__';
 // ID da pasta do Google Drive onde os documentos serão guardados (vazio = cria uma pasta nova).
 const PASTA_ID = '__PASTA__';
@@ -42,6 +47,21 @@ function planilha_() {
   p.setProperty('PLANILHA', ss.getId());
   try { DriveApp.getFileById(ss.getId()).moveTo(pasta_()); } catch (e) {}
   return ss;
+}
+
+// Cria a aba se ela ainda não existir (planilhas criadas pela versão 1 não têm a aba Questionarios).
+function aba_(nome, cab) {
+  const ss = planilha_();
+  let sh = ss.getSheetByName(nome);
+  if (!sh) {
+    sh = ss.insertSheet(nome);
+    sh.getRange(1, 1, 1000, cab.length).setNumberFormat('@');
+    sh.appendRow(cab);
+  }
+  return sh;
+}
+function questionarios_() {
+  return aba_('Questionarios', ['id', 'token', 'fornecedorId', 'razao', 'cnpj', 'dados', 'recebido', 'responsavel', 'importado']);
 }
 
 function pasta_() {
@@ -98,12 +118,15 @@ function doGet(e) {
       return out_({ ok: true, dados: d });
     }
     if (p.chave !== CHAVE) return out_({ ok: false, erro: 'Chave inválida. Copie de novo o código do script pelo sistema.' });
-    if (p.acao === 'ping') return out_({ ok: true, versao: 1, pasta: pasta_().getUrl() });
+    if (p.acao === 'ping') return out_({ ok: true, versao: VERSAO, pasta: pasta_().getUrl() });
     if (p.acao === 'pendentes') {
       const itens = linhas_(planilha_().getSheetByName('Recebidos'))
         .filter(x => !x.importado)
         .map(x => { delete x._row; return x; });
-      return out_({ ok: true, itens: itens });
+      const quests = linhas_(questionarios_())
+        .filter(x => !x.importado)
+        .map(x => { delete x._row; return x; });
+      return out_({ ok: true, itens: itens, quests: quests });
     }
     if (p.acao === 'arquivo') {
       const f = DriveApp.getFileById(String(p.id));
@@ -163,6 +186,19 @@ function doPost(e) {
       return out_({ ok: true });
     }
 
+    // Questionário de autoavaliação respondido pelo fornecedor no portal.
+    if (b.acao === 'questionario') {
+      const s = solicitacao_(String(b.token || ''));
+      if (!s) return out_({ ok: false, erro: 'Link inválido ou expirado.' });
+      const d = JSON.parse(s.dados);
+      if (!d.quest) return out_({ ok: false, erro: 'Este link não inclui questionário.' });
+      const txt = JSON.stringify(b.quest || {});
+      if (txt.length > 40000) return out_({ ok: false, erro: 'Questionário grande demais.' });
+      questionarios_().appendRow([Utilities.getUuid(), String(b.token), String(d.fornecedor.id), String(d.fornecedor.razao),
+        String(d.fornecedor.cnpj), txt, agora_(), String(b.responsavel || '').slice(0, 120), '']);
+      return out_({ ok: true });
+    }
+
     if (b.acao === 'concluir') {
       const s = solicitacao_(String(b.token || ''));
       if (!s) return out_({ ok: false, erro: 'Link inválido.' });
@@ -174,9 +210,10 @@ function doPost(e) {
           MailApp.sendEmail(d.emailRetorno,
             'Documentos recebidos — ' + d.fornecedor.razao,
             d.fornecedor.razao + ' (CNPJ ' + d.fornecedor.cnpj + ') enviou ' + Number(b.qtd || 0) +
-            ' documento(s) pelo portal' + (b.responsavel ? ', por ' + b.responsavel : '') + '.\n\n' +
+            ' documento(s)' + (b.quest ? ' e o questionário de autoavaliação' : '') + ' pelo portal' + (b.responsavel ? ', por ' + b.responsavel : '') + '.\n\n' +
             (b.obs ? 'Observações: ' + b.obs + '\n\n' : '') +
-            'Abra o sistema de homologação: os arquivos são anexados automaticamente na ficha do fornecedor para conferência.');
+            'Abra o sistema de homologação: os arquivos são anexados automaticamente na ficha do fornecedor para conferência' +
+            (b.quest ? ', e o questionário entra na aba Questionário já pontuado.' : '.'));
         } catch (x) {}
       }
       return out_({ ok: true });
@@ -196,10 +233,12 @@ function doPost(e) {
 
     if (b.acao === 'importados') {
       if (b.chave !== CHAVE) return out_({ ok: false, erro: 'Chave inválida.' });
-      const sh = planilha_().getSheetByName('Recebidos');
       const ids = new Set((b.ids || []).map(String));
       const t = agora_();
+      const sh = planilha_().getSheetByName('Recebidos');
       linhas_(sh).forEach(r => { if (ids.has(String(r.id))) sh.getRange(r._row, 16).setValue(t); });
+      const sq = questionarios_();
+      linhas_(sq).forEach(r => { if (ids.has(String(r.id))) sq.getRange(r._row, 9).setValue(t); });
       return out_({ ok: true });
     }
 
