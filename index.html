@@ -610,16 +610,39 @@ label.ck{padding:8px 0;font-size:13.5px;border-bottom-color:var(--line)}.ck inpu
 #print{display:none}
 @media print{
  body{background:#fff}body>*:not(#print){display:none!important}
- #print{display:block;color-scheme:light;color:#000;background:#fff;font:10.5pt/1.4 "Schibsted Grotesk",Arial,sans-serif}@page{size:A4;margin:14mm}
- #print .ph{display:flex;align-items:center;gap:16px;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px}#print .ph img{max-height:56px;max-width:180px;object-fit:contain}#print .ph div{flex:1}#print .ph h1{font-size:15pt;margin:2px 0 0}#print .ph span{font-size:9pt;white-space:nowrap}
- #print h2{font-size:15pt;margin:0 0 4px}#print h3{font-size:11.5pt;margin:16px 0 6px}#print p{margin:4px 0}
- #print table{width:100%;border-collapse:collapse;font-size:9.5pt}#print th,#print td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top;color:#000;white-space:normal}#print thead th{background:#eee}
- #print .kv th{width:26%;background:#f4f4f4;font-weight:600}#print .r{text-align:right}#print .tot td{font-weight:700}#print tr{break-inside:avoid;background:none!important}#print .par{white-space:pre-wrap;border:1px solid #999;padding:8px;min-height:60px}
- #print .ass{display:flex;gap:40px;margin-top:56px;break-inside:avoid;justify-content:center}#print .ass div{flex:0 1 45%;border-top:1px solid #000;padding-top:4px;text-align:center;font-size:9pt}
- #print .q-qual td{background:#d7f0dc!important;color:#0b5a1e!important}#print .q-restr td{background:#fff1bf!important;color:#6b4e00!important}#print .q-nao td{background:#fbdad7!important;color:#8f1a12!important}#print .q-qual td,#print .q-restr td,#print .q-nao td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
- #print .ass .sub{display:block;font-size:8pt;color:#444;margin-top:2px}
- #print .c{text-align:center;width:44px}#print .sm{font-size:9pt;color:#555}
- #print .pf{margin-top:24px;font-size:8pt;color:#555;text-align:center}
+ @page{size:A4;margin:13mm 13mm 15mm;@bottom-right{content:"Página " counter(page) " de " counter(pages);font:8pt Arial,sans-serif;color:#6b7280}}
+ #print{display:block;color-scheme:light;color:#1b1f24;background:#fff;font:9.5pt/1.45 "Schibsted Grotesk",Arial,sans-serif;counter-reset:sec}
+ #print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #print .ph{display:flex;align-items:center;gap:16px;border-bottom:3px solid #0b7a43;padding-bottom:10px;margin-bottom:16px}
+ #print .ph img{max-height:52px;max-width:170px;object-fit:contain}#print .ph .tt{flex:1}
+ #print .ph .emp{font-size:8.5pt;color:#4b5563;font-weight:600;letter-spacing:.02em}
+ #print .ph h1{font-size:14pt;margin:1px 0 0;letter-spacing:.01em;color:#0f172a}
+ #print .ph .meta{text-align:right;font-size:8pt;color:#4b5563;line-height:1.5;white-space:nowrap}#print .ph .meta b{color:#0f172a}
+ #print h2{font-size:16pt;margin:0;color:#0f172a}#print p{margin:4px 0}
+ #print .nums h3{counter-increment:sec}#print h3{font-size:10pt;text-transform:uppercase;letter-spacing:.05em;color:#0b5e35;border-bottom:1px solid #cfdcd4;padding-bottom:3px;margin:18px 0 8px;break-after:avoid}
+ #print .nums h3::before{content:counter(sec) ". "}
+ #print .id{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:10px}#print .id .sm{margin-top:2px}
+ #print .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 4px}
+ #print .kpi{border:1px solid #dde3e0;border-radius:6px;padding:7px 9px;background:#f8faf9}#print .kpi small{display:block;font-size:7.5pt;text-transform:uppercase;letter-spacing:.05em;color:#6b7280}
+ #print .kpi b{display:block;font-size:11.5pt;color:#0f172a;margin-top:1px}#print .kpi span{font-size:8pt;color:#4b5563}
+ #print .bd{display:inline-block;padding:3px 10px;border-radius:11px;font-size:8.5pt;font-weight:700;white-space:nowrap;border:1px solid transparent}
+ #print .bd-ok{background:#dcf2e3;color:#0b5a2e;border-color:#a9dcb9}#print .bd-am{background:#fff1c2;color:#6b4e00;border-color:#efd581}#print .bd-no{background:#fbdcd8;color:#8f1a12;border-color:#f1aaa2}#print .bd-ne{background:#e8edf3;color:#334155;border-color:#cbd5e1}
+ #print table{width:100%;border-collapse:collapse;font-size:9pt;margin:2px 0}
+ #print th,#print td{border:0;border-bottom:1px solid #e1e7e3;padding:5px 7px;text-align:left;vertical-align:top;color:#1b1f24;white-space:normal}
+ #print thead th{background:#eef3f0;color:#34413a;font-size:7.5pt;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #c9d6ce}
+ #print tbody tr:nth-child(even) td{background:#fafcfb}#print tr{break-inside:avoid}
+ #print .kv{border-top:1px solid #e1e7e3}#print .kv th{width:24%;background:#f6f8f7;font-weight:600;color:#34413a;font-size:8.5pt}
+ #print .r{text-align:right}#print .c{text-align:center;width:44px}#print .tot td{font-weight:700;background:#eef3f0;border-top:1px solid #c9d6ce}
+ #print .q-qual td{background:#dcf2e3!important;color:#0b5a2e!important}#print .q-restr td{background:#fff1c2!important;color:#6b4e00!important}#print .q-nao td{background:#fbdcd8!important;color:#8f1a12!important}
+ #print .par{white-space:pre-wrap;border:1px solid #dde3e0;border-left:3px solid #0b7a43;border-radius:4px;padding:8px 10px;min-height:44px;background:#fbfcfb}
+ #print .dec{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:6px}#print .dec span{color:#4b5563}
+ #print .fim{break-inside:avoid}
+ #print .ass{display:flex;gap:28px;margin-top:22px;break-inside:avoid;justify-content:center}
+ #print .sig{flex:0 1 48%;text-align:center}#print .sig .ln{border-top:1px solid #1b1f24;margin:30px 8px 4px}#print .sig>b{display:block;font-size:10pt}#print .sig .sub{display:block;font-size:8pt;color:#4b5563}
+ #print .esig{margin-top:8px;border:1px solid #a9dcb9;background:#f1faf4;border-radius:6px;padding:6px 8px;text-align:left;font-size:7.8pt;line-height:1.4;color:#14532d}
+ #print .esig .ttl{font-weight:700;font-size:8.3pt;display:flex;gap:5px;align-items:center}#print .esig code{font:700 8.3pt Consolas,monospace;letter-spacing:.06em;color:#0f172a}
+ #print .sm{font-size:8.5pt;color:#4b5563}
+ #print .pf{margin-top:20px;padding-top:6px;border-top:1px solid #e1e7e3;font-size:7.5pt;color:#6b7280;display:flex;justify-content:space-between;gap:10px}
  #print .fxp svg{width:100%;height:auto;max-height:235mm}
 }
 </style>
@@ -1084,10 +1107,10 @@ function questHtml(f){const q=f.quest||{},r=qRes(q)||{},L=qlim(),SNL={S:'Sim',N:
  <h3>Responsável pelas informações</h3><p>Nome: ${esc((q.resp||{}).nome||'—')} · Cargo: ${esc((q.resp||{}).cargo||'—')} · Data do preenchimento: ${br((q.resp||{}).data)}</p>
  ${q.pp?`<h3 style="break-before:page">${esc(QUEST.anexo.t2)}</h3><table><thead><tr><th>Item</th><th class="c">Sim</th><th class="c">Não</th><th class="c">N.A.</th></tr></thead><tbody>${QUEST.anexo.q.map(([k,t])=>{const v=(q.aq||{})[k];return`<tr><td>${esc(t)}</td><td class="c">${mk(v,'S')}</td><td class="c">${mk(v,'N')}</td><td class="c">${mk(v,'NA')}</td></tr>`}).join('')}</tbody></table>
   <p>Resultado do Anexo A: <b>${r.ax&&r.ax.st?AXST[r.ax.st]:'incompleto'}</b>${r.ax&&r.ax.pct!=null?` · ${r.ax.pct}% de atendimento`:''}</p>`:''}
- <h3>Conclusões</h3><p>Responsável pela avaliação: ${esc(f.avaliador||'—')} · Responsável pela decisão: ${esc(f.resp||'—')} · Data: ${br(f.dataDecisao)}</p>
+ <div class="fim"><h3>Conclusões</h3><p>Responsável pela avaliação: ${esc(f.avaliador||'—')} · Responsável pela decisão: ${esc(f.resp||'—')} · Data: ${br(f.dataDecisao)}</p>
  <p>Qualificado (${dec==='Qualificado'?'X':' '}) · Qualificado com restrições (${dec==='Qualificado com restrições'?'X':' '}) · Não qualificado (${dec==='Não qualificado'?'X':' '})</p>
  <div class="par">${esc(f.parecer||'Restrições e recomendações: —')}</div>
- ${assinaturas(f,nota(f)!=null)}`+rod()}
+ ${assinaturas(f,nota(f)!=null)}</div>`+rod()}
 migrarQuest();
 const allCats=()=>[...new Set([...cad.cats,...items.map(f=>f.categoria).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'pt-BR'));
 
@@ -1351,30 +1374,50 @@ $('#tAva').addEventListener('click',e=>{const b=e.target.closest('[data-del]');i
 /* ---------- relatórios ---------- */
 const DECISOES=['homologado','restricao','reprovado','suspenso'];
 // Assinaturas: só quem tem nome. A decisão fica registrada com o usuário que homologou (f.decisao); o avaliador só aparece se a avaliação foi feita.
-function assinaturas(f,comAval){const a=[];
- let d=f.decisao&&f.decisao.por?f.decisao:null;
- if(!d&&DECISOES.includes(f.status)){const l=(f.log||[]).slice().reverse().find(x=>/^Decisão:/.test(x.m)&&/ · por /.test(x.m));if(l)d={por:l.m.split(' · por ').pop(),em:l.t,status:f.status}}
- if(d)a.push({n:d.por,sub:`Responsável pela decisão · ${ST[d.status]||''} em ${brs(d.em)}`});
- else if(f.resp&&DECISOES.includes(f.status))a.push({n:f.resp,sub:`Responsável pela decisão${f.dataDecisao?' · '+br(f.dataDecisao):''}`});
- if(comAval&&f.avaliador&&!a.some(x=>x.n.trim().toLowerCase()===f.avaliador.trim().toLowerCase()))a.push({n:f.avaliador,sub:`Avaliador${f.dataAval?' · '+br(f.dataAval):''}`});
- return a.length?`<div class="ass">${a.map(x=>`<div>${esc(x.n)}<span class="sub">${esc(x.sub)}</span></div>`).join('')}</div>`:''}
+// Código de verificação estável (mesmos dados → mesmo código)
+function codVerif(t){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+ h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+ return((h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0')).toUpperCase().match(/.{4}/g).join('-')}
+// Registro da decisão: quem lançou no sistema (usuário logado), quando e qual status
+function regDecisao(f){if(!DECISOES.includes(f.status))return null;
+ if(f.decisao&&f.decisao.por)return f.decisao;
+ const l=(f.log||[]).slice().reverse().find(x=>/^Decisão:/.test(x.m)&&/ · por /.test(x.m));return l?{por:l.m.split(' · por ').pop(),em:l.t,status:f.status}:null}
+const stBd=st=>({homologado:'bd-ok',restricao:'bd-am',reprovado:'bd-no',suspenso:'bd-no',vencido:'bd-no'})[st]||'bd-ne';
+// Assinaturas: o responsável pela decisão (do parecer) com a assinatura eletrônica do registro no sistema; o avaliador, se a avaliação foi feita
+function assinaturas(f,comAval){const a=[],d=regDecisao(f),resp=(f.resp||(d&&d.por)||'').trim();
+ if(resp&&DECISOES.includes(f.status)){const cod=d?codVerif([f.id,String(f.cnpj||'').replace(/\D/g,''),d.status,resp,d.por,d.em,f.validade||''].join('|')):'';
+  a.push(`<div class="sig"><div class="ln"></div><b>${esc(resp)}</b><span class="sub">Responsável pela decisão${f.dataDecisao?' · '+br(f.dataDecisao):''}</span>
+   ${d?`<div class="esig"><div class="ttl">✔ Assinado eletronicamente</div>Decisão “${esc(ST[d.status]||'')}” registrada no sistema por <b>${esc(d.por)}</b>${d.email?' ('+esc(d.email)+')':''} em ${esc(brs(d.em))}${d.por.trim().toLowerCase()!==resp.toLowerCase()?', em nome de '+esc(resp):''}.<br>Código de verificação: <code>${cod}</code></div>`:''}</div>`)}
+ if(comAval&&f.avaliador&&f.avaliador.trim().toLowerCase()!==resp.toLowerCase())a.push(`<div class="sig"><div class="ln"></div><b>${esc(f.avaliador)}</b><span class="sub">Avaliador${f.dataAval?' · '+br(f.dataAval):''}</span></div>`);
+ return a.length?`<div class="ass">${a.join('')}</div>`:''}
 const qTotCls=r=>r&&r.cls?' q-'+r.cls:'';
-function cab(t){return`<div class="ph">${cfg.logoRel?`<img src="${esc(cfg.logoRel)}" alt="">`:''}<div>${cfg.empresa?`<b>${esc(cfg.empresa)}</b>`:''}<h1>${esc(t)}</h1></div><span>Emitido em ${esc(brs(stamp()))}</span></div>`}
-const rod=()=>`<p class="pf">Sistema de homologação de fornecedores críticos · © ${ANO} Partner Sistemas Modulares</p>`;
-function fichaHtml(f){const di=docInfo(f),s=nota(f),st=stAt(f),h=hoje(),row=(a,b)=>`<tr><th>${a}</th><td>${esc(b||'—')}</td></tr>`;
- return cab('Ficha de homologação de fornecedor')+`<h2>${esc(f.razao||'Sem nome')}</h2><p>Status: <b>${ST[st]}</b>${s!=null?` · Nota final: <b>${nf(s)}</b>`:''} · Válido até: <b>${br(f.validade)}</b></p>
+function cab(t,ref){return`<div class="ph">${cfg.logoRel?`<img src="${esc(cfg.logoRel)}" alt="">`:''}<div class="tt">${cfg.empresa?`<div class="emp">${esc(cfg.empresa)}</div>`:''}<h1>${esc(t)}</h1></div><div class="meta">Emitido em <b>${esc(brs(stamp()))}</b>${ref?`<br>${ref}`:''}${usu&&usu.nome?`<br>por ${esc(usu.nome)}`:''}</div></div>`}
+const rod=()=>`<div class="pf"><span>Sistema de homologação de fornecedores críticos</span><span>© ${ANO} Partner Sistemas Modulares</span></div>`;
+function fichaHtml(f){const di=docInfo(f),s=nota(f),st=stAt(f),h=hoje(),qr=qRes(f.quest),row=(a,b)=>`<tr><th>${a}</th><td>${esc(b||'—')}</td></tr>`;
+ const ds=cad.docs.filter(d=>visivel(d,f)&&aplica(d,f)),dec=ST[f.status]?f.status:'analise';
+ const kq=qr&&qr.cls?{qual:'bd-ok',restr:'bd-am',nao:'bd-no'}[qr.cls]:'bd-ne';
+ return cab('Ficha de homologação de fornecedor',f.cnpj?'CNPJ '+esc(f.cnpj):'')+`<div class="nums">
+ <div class="id"><div><h2>${esc(f.razao||'Sem nome')}</h2><div class="sm">${[f.fantasia,f.categoria,f.cidade].filter(Boolean).map(esc).join(' · ')}</div></div><span class="bd ${stBd(st)}">${ST[st]}</span></div>
+ <div class="kpis">
+  <div class="kpi"><small>Validade da homologação</small><b>${br(f.validade)}</b><span>${f.validade?(f.validade<h?'vencida':'vigente'):'sem validade'}</span></div>
+  <div class="kpi"><small>Documentos aplicáveis</small><b>${di.ok} de ${di.tot}</b><span>em dia</span></div>
+  <div class="kpi"><small>Questionário</small><b>${qr&&qr.pct!=null?qr.pct+'%':'—'}</b>${qr&&qr.cls?`<span class="bd ${kq}" style="padding:1px 7px;font-size:7.5pt">${QCLS[qr.cls]}</span>`:'<span>não recebido</span>'}</div>
+  <div class="kpi"><small>Avaliação de desempenho</small><b>${s!=null?nf(s):'—'}</b><span>${s!=null?'nota final':'não realizada'}</span></div>
+ </div>
  <h3>Dados cadastrais</h3><table class="kv">${row('Razão social',f.razao)}${row('Nome fantasia',f.fantasia)}${row('CNPJ',f.cnpj)}${row('Categoria',f.categoria)}${row('Contato',[f.contato,f.email,f.tel].filter(Boolean).join(' · '))}${row('Endereço',[f.endereco,f.cep].filter(Boolean).join(' · CEP '))}${row('Cidade / UF',f.cidade)}${row('Produtos ou serviços',f.escopo)}${row('Produtos perigosos',f.perigosos?'Transporta produtos ou resíduos perigosos':'Não')}</table>
- <h3>Documentação — ${di.ok} de ${di.tot} aplicáveis em dia</h3>${(()=>{const ds=cad.docs.filter(d=>visivel(d,f)&&aplica(d,f));return ds.length?`<table><thead><tr><th>Documento</th><th>Situação</th><th>Validade</th><th>Arquivo</th></tr></thead><tbody>${ds.map(d=>{const x=(f.docs||{})[d.k]||{},a=(f.arqs||{})[d.k],venc=d.v&&x.venc&&x.venc<h;
-  return`<tr><td>${esc(d.n)}</td><td>${x.ok&&a?(venc?'Vencido':'Válido'):(a?'Recebido, a conferir':'Pendente')}</td><td>${d.v?br(x.venc):'—'}</td><td>${a?esc(a.nome):'—'}</td></tr>`}).join('')}</tbody></table>`:'<p>Nenhum documento aplicável.</p>'})()}
- ${s!=null?`<h3>Avaliação</h3><table><thead><tr><th>Critério</th><th class="r">Peso</th><th class="r">Nota</th><th class="r">Pontos</th></tr></thead><tbody>${cad.aval.map(c=>{const v=(f.notas||{})[c.k],has=v!==''&&v!=null;
+ <h3>Documentação aplicável</h3>${ds.length?`<table><thead><tr><th>Documento</th><th>Situação</th><th>Validade</th><th>Arquivo</th></tr></thead><tbody>${ds.map(d=>{const x=(f.docs||{})[d.k]||{},a=(f.arqs||{})[d.k],venc=d.v&&x.venc&&x.venc<h;
+  const sit=x.ok&&a?(venc?['Vencido','bd-no']:['Válido','bd-ok']):(a?['A conferir','bd-am']:['Pendente','bd-ne']);
+  return`<tr><td>${esc(d.n)}</td><td><span class="bd ${sit[1]}" style="padding:1px 8px;font-size:7.8pt">${sit[0]}</span></td><td>${d.v?br(x.venc):'—'}</td><td>${a?esc(a.nome):'—'}</td></tr>`}).join('')}</tbody></table>`:'<p class="sm">Nenhum documento aplicável.</p>'}
+ ${s!=null?`<h3>Avaliação de desempenho</h3><table><thead><tr><th>Critério</th><th class="r">Peso</th><th class="r">Nota</th><th class="r">Pontos</th></tr></thead><tbody>${cad.aval.map(c=>{const v=(f.notas||{})[c.k],has=v!==''&&v!=null;
   return`<tr><td>${esc(c.n)}</td><td class="r">${c.w}%</td><td class="r">${has?v:'—'}</td><td class="r">${has?(c.w*v/100).toFixed(2).replace('.',','):'—'}</td></tr>`}).join('')}<tr class="tot"><td>Nota final</td><td class="r">${cad.aval.reduce((a,c)=>a+Number(c.w),0)}%</td><td></td><td class="r">${nf(s)}</td></tr></tbody></table>
- <p>Avaliador: ${esc(f.avaliador||'—')} · Data da avaliação: ${br(f.dataAval)}</p>`:''}
- <h3>Questionário de autoavaliação (${QUEST.cod})</h3>${(()=>{const r=qRes(f.quest);if(!r)return'<p>Não recebido.</p>';
+ <p class="sm">Avaliador: ${esc(f.avaliador||'—')} · Data da avaliação: ${br(f.dataAval)}</p>`:''}
+ <h3>Questionário de autoavaliação <span style="text-transform:none;letter-spacing:0;font-weight:400;color:#6b7280">(${QUEST.cod})</span></h3>${(()=>{const r=qr;if(!r)return'<p class="sm">Não recebido.</p>';
   return`<table><thead><tr><th>Seção</th><th class="r">Pontos</th><th class="r">%</th></tr></thead><tbody>${r.secs.map(x=>`<tr><td>${esc(x.t)}</td><td class="r">${x.s} de ${x.m}</td><td class="r">${x.pct==null?'N/A':x.pct+'%'}</td></tr>`).join('')}<tr class="tot${qTotCls(r)}"><td>Total · ${r.cls?QCLS[r.cls]:'incompleto'}</td><td class="r">${r.s} de ${r.m}</td><td class="r">${r.pct==null?'—':r.pct+'%'}</td></tr></tbody></table>`
-  +(r.ax?`<p>Anexo A (produtos perigosos): <b>${r.ax.st?AXST[r.ax.st]:'incompleto'}</b>${r.ax.nao.length?' · não atendido: '+esc(r.ax.nao.join('; ')):''}</p>`:'')
-  +`<p>Respondido por ${esc((f.quest.resp||{}).nome||'—')}${(f.quest.resp||{}).cargo?' ('+esc(f.quest.resp.cargo)+')':''} · ${br((f.quest.resp||{}).data)}</p>`})()}
- <h3>Parecer</h3><p>Decisão: <b>${ST[ST[f.status]?f.status:'analise']}</b> · Responsável: ${esc(f.resp||'—')} · Data: ${br(f.dataDecisao)}</p><div class="par">${esc(f.parecer||'Sem parecer registrado.')}</div>
- ${assinaturas(f,s!=null)}`+rod()}
+  +(r.ax?`<p class="sm">Anexo A (produtos perigosos): <b>${r.ax.st?AXST[r.ax.st]:'incompleto'}</b>${r.ax.nao.length?' · não atendido: '+esc(r.ax.nao.join('; ')):''}</p>`:'')
+  +`<p class="sm">Respondido por ${esc((f.quest.resp||{}).nome||'—')}${(f.quest.resp||{}).cargo?' ('+esc(f.quest.resp.cargo)+')':''} · ${br((f.quest.resp||{}).data)}</p>`})()}
+ <div class="fim"><h3>Parecer e decisão</h3><div class="dec"><span>Decisão:</span><span class="bd ${stBd(dec)}">${ST[dec]}</span><span>Responsável: <b style="color:#0f172a">${esc(f.resp||'—')}</b></span><span>Data: <b style="color:#0f172a">${br(f.dataDecisao)}</b></span></div>
+ <div class="par">${esc(f.parecer||'Sem parecer registrado.')}</div>
+ ${assinaturas(f,s!=null)}</div></div>`+rod()}
 function listaHtml(r){const c={};r.forEach(f=>{const s=stAt(f);c[s]=(c[s]||0)+1});
  return cab('Relatório de fornecedores')+`<p>${r.length} fornecedor(es)${filtro!=='todos'?' · filtro: '+(filtro==='atencao'?'Atenção':ST[filtro]):''}${$('#fcat').value?' · categoria: '+esc($('#fcat').value):''} · ${Object.keys(ST).filter(k=>c[k]).map(k=>ST[k]+': '+c[k]).join(' · ')}</p>
  <table><thead><tr><th>Fornecedor</th><th>CNPJ</th><th>Categoria</th><th>Docs</th><th class="r">Nota</th><th>Status</th><th>Válido até</th></tr></thead><tbody>${r.map(f=>{const di=docInfo(f);
