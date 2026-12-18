@@ -57,6 +57,15 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['versao', 'json', 'ts'])
         && request.resource.data.json is string;
       allow delete: if pode('config') || pode('dados');
+
+      // Fornecedores de grupo crítico enviados pelo Compras (quem tem a chave só cria; a equipe lê e apaga ao importar)
+      match /solicitacoes/{id} {
+        allow create: if exists(/databases/$(db)/documents/integracaoCompras/$(chave))
+          && request.resource.data.keys().hasOnly(['json', 'ts', 'origem'])
+          && request.resource.data.json is string && request.resource.data.json.size() < 4000;
+        allow read, delete: if logado();
+        allow update: if false;
+      }
     }
 
     match /usuarios/{u} {

@@ -248,7 +248,7 @@ td{padding:12px 14px;border-bottom:1px solid var(--ru);vertical-align:middle}#ro
     <label class="f">Chave de acesso<input id="cChave" autocomplete="off" spellcheck="false"><span class="hint">Já vem no código do script. Só altere para usar a mesma chave em outro computador ou no app do celular.</span></label>
   </section>
   <section data-perm="config"><h3>Integração com o Sistema de Compras</h3>
-    <p class="hint" style="margin:0 0 12px">Envia ao <b>Partner Compras</b> só a lista de fornecedores com CNPJ, status e validade da homologação (sem documentos, notas ou contatos). No Compras, os materiais marcados como <b>críticos</b> só podem ser comprados de fornecedor homologado e dentro da validade. A lista se atualiza sozinha a cada alteração aqui.</p>
+    <p class="hint" style="margin:0 0 12px">Envia ao <b>Partner Compras</b> só a lista de fornecedores com CNPJ, status e validade da homologação (sem documentos, notas ou contatos). No sentido contrário, todo fornecedor cadastrado no Compras que fornece grupo <b>crítico</b> chega aqui sozinho, com status <b>Em análise</b>, para seguir com a homologação. No Compras, os materiais marcados como <b>críticos</b> só podem ser comprados de fornecedor homologado e dentro da validade. A lista se atualiza sozinha a cada alteração aqui.</p>
     <label class="f">Chave de integração<input id="cCompras" readonly placeholder="Nenhuma chave gerada" style="font-family:Consolas,monospace"><span class="hint">Copie e cole no Partner Compras em <b>Configurações › Integração com a Homologação</b>. Gerar uma nova chave desliga a anterior.</span></label>
     <div class="btns"><button class="btn s" type="button" id="cComprasCopiar">Copiar</button><button class="btn s pri" type="button" id="cComprasGerar">Gerar chave</button></div>
     <p id="cComprasSt" class="sm" style="margin:10px 0 0"></p>
@@ -1469,6 +1469,26 @@ async function publicarCompras(forcar){
  const j=JSON.stringify(listaCompras()),k=cfg.chaveCompras+'|'+j;if(!forcar&&k===pubCompras)return;pubCompras=k;
  try{await FB.F.setDoc(dref('integracaoCompras',cfg.chaveCompras),{versao:1,json:j,ts:FB.F.serverTimestamp()});pubComprasEm=new Date();vComprasSt()}
  catch(e){pubCompras='';console.warn('integração Compras',e);if(forcar)throw e}}
+/* Fornecedores cadastrados no Compras que fornecem grupo crítico chegam em integracaoCompras/{chave}/solicitacoes:
+   viram ficha "Em análise" (id fixo pelo CNPJ, sem duplicar) e a solicitação é apagada. */
+let solicOff=null,solicChave='';
+const fmtCnpj=c=>c.length===14?c.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5'):c;
+function ligaSolic(){const k=(db&&usu&&cfg.chaveCompras&&pode('forn.editar'))?cfg.chaveCompras:'';if(k===solicChave)return;
+ if(solicOff){solicOff();solicOff=null}solicChave=k;if(!k)return;
+ solicOff=FB.F.onSnapshot(FB.F.collection(db,'integracaoCompras',k,'solicitacoes'),s=>{if(s.docs.length)receberSolic(s.docs)},e=>console.warn('solicitações do Compras',e))}
+function receberSolic(docs){const novos=[],atual=[];
+ for(const d of docs){let x;try{x=JSON.parse(d.data().json||'{}')}catch(e){x={}}
+  const c=String(x.cnpj||'').replace(/\D/g,'');
+  if(c.length>=11&&x.razao){const t=stamp(),quemPediu=x.por?' por '+String(x.por).slice(0,80):'',ex=items.find(f=>String(f.cnpj||'').replace(/\D/g,'')===c);
+   if(ex){let mud=false;for(const k of['contato','email','tel'])if(!ex[k]&&x[k]){ex[k]=String(x[k]).slice(0,200);mud=true}
+    ex.log=(ex.log||[]).slice(-59);ex.log.push({t,m:'Solicitado novamente pelo Sistema de Compras'+quemPediu+(x.grupos&&x.grupos.length?' · grupos críticos: '+x.grupos.join(', '):'')});ex.atualizado=t;atual.push(ex.razao)}
+   else{const r={};for(const k of FIELDS)r[k]='';
+    Object.assign(r,{id:'cp'+c,razao:String(x.razao).slice(0,200),cnpj:fmtCnpj(c),categoria:String((x.grupos||[])[0]||'').slice(0,100),contato:String(x.contato||'').slice(0,200),email:String(x.email||'').slice(0,200),tel:String(x.tel||'').slice(0,60),
+     escopo:x.grupos&&x.grupos.length?'Grupos críticos no Sistema de Compras: '+x.grupos.join(', '):'',status:'analise',docs:{},notas:{},perigosos:false,quest:null,arqs:{},nota:null,avals:[],
+     log:[{t,m:'Recebido do Sistema de Compras'+quemPediu+' — homologação iniciada'}],criado:t,atualizado:t,origem:'compras'});
+    items.push(r);novos.push(r.razao)}}
+  FB.F.deleteDoc(d.ref).catch(()=>{})}
+ if(novos.length||atual.length){saveLocal();render();toast(novos.length?`Recebido do Compras para homologação: ${novos.join(', ')}.`:`Compras pediu de novo a homologação de: ${atual.join(', ')}.`)}}
 function vComprasSt(){const el=$('#cComprasSt');if(!el)return;const n=listaCompras().length;
  el.textContent=cfg.chaveCompras?`${n} fornecedor(es) com CNPJ publicados${pubComprasEm?' · atualizado às '+pubComprasEm.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''}.`:'Integração desligada: gere a chave para ligar.'}
 function vCompras(){$('#cCompras').value=chaveComprasTxt();$('#cComprasGerar').textContent=cfg.chaveCompras?'Gerar nova chave':'Gerar chave';vComprasSt()}
@@ -1733,7 +1753,7 @@ function ouvir(){const F=FB.F;desliga.forEach(f=>f());desliga=[];
   if(migrarQuest()&&d.exists()&&(pode('cad.documentos')||pode('dados')))saveCad();
   if($('#dr').hidden)buildFicha();render();const v=location.hash.slice(1);({categorias:vCats,documentos:vDocs,avaliacao:vAva,fluxograma:vFluxo})[v]?.()});
  on(dref('sistema','config'),d=>{cfgPronto=true;if(d.exists()){cfg={...CFG0,...cfg,...d.data(),tema:cfg.tema,logoRel:cfg.logoRel,logoTela:cfg.logoTela};cfgSalvo=JSON.stringify(cfgNuvem());idb.set(DB_CFG,cfgNuvem()).catch(()=>{})}
-  aplicaCfg();agendaCompras();if(location.hash==='#configuracoes'&&!document.activeElement.closest('.cfg'))vCfg();
+  aplicaCfg();agendaCompras();ligaSolic();if(location.hash==='#configuracoes'&&!document.activeElement.closest('.cfg'))vCfg();
   if(primeiraSinc){primeiraSinc=false;setTimeout(()=>sincronizar(true),1500)}});
  on(dref('sistema','logos'),d=>{if(d.exists()){const o=d.data();cfg.logoRel=o.logoRel||'';cfg.logoTela=o.logoTela||'';idb.set(DB_LOGOS,o).catch(()=>{})}aplicaCfg()});
  on(dref('sistema','matriz'),d=>{if(d.exists()){const m=d.data();ACC.matriz={master:{...MATRIZ0.master,...m.master},usuario:{...MATRIZ0.usuario,...m.usuario}}}
@@ -1764,7 +1784,7 @@ async function entrar(u){usu=u;ultAtiv=Date.now();
  try{const m=await FB.F.getDoc(dref('sistema','matriz'));if(m.exists()){const d=m.data();ACC.matriz={master:{...MATRIZ0.master,...d.master},usuario:{...MATRIZ0.usuario,...d.usuario}}}}catch(e){}
  ouvir();FB.F.updateDoc(dref('usuarios',u.id),{ultimo:stamp()}).catch(()=>{});
  document.body.classList.remove('locked');$('#login').hidden=true;aplicaPerm();ir(location.hash.slice(1))}
-function sairSessao(msgTxt){desliga.forEach(f=>f());desliga=[];primeiraSinc=true;cfgPronto=cadPronto=false;
+function sairSessao(msgTxt){desliga.forEach(f=>f());desliga=[];if(solicOff){solicOff();solicOff=null;solicChave=''}primeiraSinc=true;cfgPronto=cadPronto=false;
  if(!$('#dr').hidden)fechar();$$('.md').forEach(m=>m.hidden=true);document.body.style.overflow='';
  usu=null;items=[];salvo=new Map();render();if(FB)FB.U.signOut(auth).catch(()=>{});mostraLogin(msgTxt)}
 async function mostraLogin(msgTxt){document.body.classList.add('locked');$('#login').hidden=false;
